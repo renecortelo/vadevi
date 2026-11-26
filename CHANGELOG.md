@@ -194,6 +194,14 @@ has the reasons.
 
 ### Lighter on the database
 
+- **A large Space to measure against**: `pnpm seed:demo --large` writes an
+  invented Space of 2,000 wines with their tastings, cellar, wishlist,
+  prices and events into the local database (`--email` puts it in a local
+  user's own Space). A test writes the same Space and checks the rows each
+  of 19 routes reads against a recorded baseline, failing when one reads
+  more than a tenth over it. It found the statistics pages reading over
+  400,000 rows a view; the figures are in `docs/performance-evidence.md`.
+
 - **Every request measures itself**: the API writes one line per request
   with the route it matched (the pattern, never the URL), its status, how
   long it took, and how many statements it ran on D1 and how many rows

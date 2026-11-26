@@ -115,6 +115,57 @@ Neither of the remaining gaps can be closed from a development machine:
 Until then, what is established is a floor and a lab profile, and this file says
 so rather than ticking a field budget it did not measure.
 
+## The large profile
+
+The numbers above come from a Space with a handful of wines. What a route
+costs grows with the Space, so a large one is kept too: 2,000 wines (the most
+the offline copy keeps), 5,417 tastings, 1,500 bottles, 150 wishlist items,
+3,000 prices and 80 events, all invented and the same on every run
+(`scripts/large-profile.ts`). `pnpm seed:demo --large` writes it into the
+local database, in the demonstration Space or, with `--email <address>`, in
+that local user's active Space, to browse it signed in.
+
+`apps/api/tests/large-profile.test.ts` writes it into the test database and
+requests each route a reader uses most, reading back the metrics line every
+request writes. Rows read are the baseline: the same data and the same plans
+read the same rows on any machine, so the test runs in `pnpm check` and fails
+when a route reads more than a tenth over its baseline. Without the score
+index, the memory sorted by score reads 6,378 rows instead of 133, and the test
+says so. The times are a local Worker on a local D1: a floor, printed and not
+checked.
+
+Measured 26 November 2026:
+
+| Route                    | Queries | Rows read | Time   |
+| ------------------------ | ------- | --------- | ------ |
+| Bootstrap                | 7       | 18        | 2 ms   |
+| Memory, each of 4 orders | 3       | 127–136   | 2 ms   |
+| Memory, filtered         | 3       | 160       | 1 ms   |
+| Memory, text search      | 3       | 2,007     | 2 ms   |
+| Picker lookup            | 2       | 107       | 1 ms   |
+| Picker lookup, search    | 2       | 446       | 1 ms   |
+| Map points               | 4       | 4,177     | 50 ms  |
+| A wine                   | 2       | 7         | 1 ms   |
+| A wine's tastings        | 2       | 64        | 1 ms   |
+| A wine's prices (600)    | 2       | 254       | 3 ms   |
+| Cellar                   | 3       | 2,005     | 3 ms   |
+| Wishlist                 | 2       | 303       | 2 ms   |
+| Events                   | 2       | 2,158     | 2 ms   |
+| An event                 | 2       | 81        | 1 ms   |
+| Statistics of the Space  | 25      | 471,027   | 184 ms |
+| Personal statistics      | 25      | 406,362   | 178 ms |
+
+What it shows:
+
+- **The memory, a wine and the pickers read a page**, not the Space: the
+  indexes of 0053 and 0055 at work.
+- **A text search, the map, the cellar and the events read the whole
+  Space** once: a substring cannot use an index, the map shows every wine, and
+  the cellar and the events are not paged. Linear, and modest at this size.
+- **The statistics read over 400,000 rows a view**: their 25 queries go over
+  the Space's tastings again and again. D1 bills rows read; at this size ten
+  views are about four and a half million rows. The next thing to fix.
+
 ## What the deployment measures by itself
 
 Every API request writes one line (`apps/api/src/middleware/request-metrics.ts`):

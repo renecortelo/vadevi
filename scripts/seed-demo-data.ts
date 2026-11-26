@@ -1,4 +1,9 @@
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { largeProfile, removeLargeProfile } from "./large-profile";
 
 /**
  * Seeds clearly fictional demonstration data (§22.3).
@@ -6,6 +11,13 @@ import { execFileSync } from "node:child_process";
  * Everything here is invented. Producers are named after the synthetic pattern
  * the tests already use, so nobody can mistake a row for a real winery, and no
  * row resembles a real person, address, or purchase.
+ *
+ * `--large` adds the large profile (`scripts/large-profile.ts`): 2,000 wines with
+ * their tastings, a cellar, a wishlist, prices and events, the heaviest reader
+ * the application is built for. With `--email <address>` it goes into that
+ * local user's active Space instead of the demonstration one, so it can be
+ * browsed after signing in to the local app as them; run it again to replace
+ * it, never to add a second copy.
  *
  * This targets the **local** database only. It refuses to run against a remote
  * one, because demonstration data in a real deployment would pollute a Space
@@ -93,7 +105,9 @@ function quote(value: number | string | null): string {
 }
 
 const statements = [
-  // Re-running replaces the demonstration rows rather than duplicating them.
+  // Re-running replaces the demonstration rows rather than duplicating them;
+  // a large profile in the demonstration Space goes first, as it hangs off them.
+  ...removeLargeProfile(spaceId),
   `DELETE FROM tasting_notes WHERE space_id = ${quote(spaceId)}`,
   `DELETE FROM wine_records WHERE space_id = ${quote(spaceId)}`,
   `DELETE FROM space_memberships WHERE space_id = ${quote(spaceId)}`,
@@ -137,23 +151,63 @@ const statements = [
   ),
 ];
 
-console.info(`Seeding ${wines.length} demonstration wines and ${notes.length} notes...`);
-execFileSync(
-  "pnpm",
-  [
-    "exec",
-    "wrangler",
-    "d1",
-    "execute",
-    database,
-    "--local",
-    "--config",
-    configuration,
+function wrangler(...extra: string[]): string {
+  return execFileSync(
+    "pnpm",
+    ["exec", "wrangler", "d1", "execute", database, "--local", "--config", configuration, ...extra],
+    { encoding: "utf8", stdio: extra.includes("--json") ? "pipe" : "inherit" },
+  );
+}
+
+/** The user `--email` names, and their active Space; they must have signed in once. */
+function localUser(email: string): { spaceId: string; userId: string } {
+  const output = wrangler(
+    "--json",
     "--command",
-    statements.join(";\n"),
-  ],
-  { encoding: "utf8", stdio: "inherit" },
-);
+    `SELECT id, active_space_id FROM users WHERE email_normalized = ${quote(email.trim().toLowerCase())}`,
+  );
+  const rows = (
+    JSON.parse(output) as { results: { active_space_id: string | null; id: string }[] }[]
+  )[0]?.results;
+  const row = rows?.[0];
+  if (row === undefined || row.active_space_id === null) {
+    console.error(
+      `No local user signed in as ${email} with an active Space. Sign in to the local app once first.`,
+    );
+    process.exit(1);
+  }
+  return { spaceId: row.active_space_id, userId: row.id };
+}
+
+const emailFlag = process.argv.indexOf("--email");
+const email = emailFlag === -1 ? undefined : process.argv[emailFlag + 1];
+if (email === undefined) {
+  console.info(`Seeding ${wines.length} demonstration wines and ${notes.length} notes...`);
+  wrangler("--command", statements.join(";\n"));
+}
+
+if (process.argv.includes("--large")) {
+  const target = email === undefined ? { spaceId, userId } : localUser(email);
+  // Three digits from the Space, so two Spaces' profiles never share an id.
+  const tag = [...target.spaceId].reduce(
+    (sum, character) => (sum * 31 + character.charCodeAt(0)) % 1000,
+    7,
+  );
+  const profile = largeProfile({ ...target, tag });
+  const directory = mkdtempSync(path.join(tmpdir(), "vadevi-large-"));
+  const file = path.join(directory, "large-profile.sql");
+  writeFileSync(
+    file,
+    [...removeLargeProfile(target.spaceId), ...profile.statements].join(";\n") + ";\n",
+  );
+  console.info(`Seeding the large profile: ${JSON.stringify(profile.counts)}...`);
+  try {
+    wrangler("--file", file);
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+}
+
 console.info(
   "Done. Every producer, wine, and note above is invented; none refers to a real winery or person.",
 );

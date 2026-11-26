@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type DatabaseUsage, meteredDatabase } from "../src/middleware/request-metrics";
 import { randomOpaqueToken } from "../src/security/opaque-token";
 import { emulatorIdToken } from "./fixtures/firebase-token";
+import { linesDuring } from "./fixtures/metrics-lines";
 
 beforeAll(async () => {
   await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
@@ -18,29 +19,6 @@ const token = emulatorIdToken({
   email: "metrics-owner@example.test",
   sub: "firebase-emulator-user-metrics-owner",
 });
-
-type MetricsLine = {
-  d1: DatabaseUsage;
-  message: string;
-  method: string;
-  ms: number;
-  requestId: string;
-  route: string;
-  status: number;
-};
-
-/** The metrics lines written while `act` runs. */
-async function linesDuring(act: () => Promise<unknown>): Promise<MetricsLine[]> {
-  const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-  await act();
-  const lines = log.mock.calls
-    .map(([first]) => (typeof first === "string" ? first : ""))
-    .filter((text) => text.startsWith("{"))
-    .map((text) => JSON.parse(text) as MetricsLine)
-    .filter((line) => line.message === "request");
-  log.mockRestore();
-  return lines;
-}
 
 describe("one line of metrics per request", () => {
   it("names the route's pattern and what the request cost D1", async () => {
