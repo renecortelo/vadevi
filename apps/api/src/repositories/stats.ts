@@ -28,6 +28,12 @@ type Scope = Readonly<{
   canonicalRegions: string;
   /** Each grape name recorded, as one name (see `readGrapes`): JSON, recorded → name. */
   canonicalGrapes: string;
+  /** The same three, read in the Worker, where the wines are counted. */
+  countryByWine: Readonly<Record<string, string>>;
+  regionByWine: Readonly<Record<string, string>>;
+  grapeName: ReadonlyMap<string, string>;
+  /** Every grape recorded on a wine in these Spaces, the name trimmed. */
+  grapes: readonly { name: string; wine_id: string }[];
   /** Each region read as a registered name, as that name → the atlas's id. */
   regionRefs: Readonly<Record<string, string>>;
   /** The rows counted are the reader's own (personal), or everyone's (space). */
@@ -60,9 +66,7 @@ async function placesIn(
   database: D1Database,
   spaceIds: readonly string[],
   locale: string,
-): Promise<
-  Pick<Scope, "canonicalGrapes" | "canonicalRegions" | "inferredCountries" | "regionRefs">
-> {
+): Promise<Omit<Scope, "ownerId" | "spaceIds">> {
   const wines = await database
     .prepare(
       `SELECT id, region, country_code FROM wine_records
@@ -88,23 +92,29 @@ async function placesIn(
     if (reading?.region) regions[wine.id] = reading.region;
     if (reading?.region && reading.regionRef) regionRefs[reading.region] = reading.regionRef;
   }
+  // Every grape of every wine in these Spaces, read once: the names to read as
+  // one name, and the rows the grape counts are made from. A deleted wine's
+  // grapes come too and are left out where the wines are counted.
   const grapeRows = await database
     .prepare(
-      `SELECT DISTINCT trim(grape.name_snapshot) AS name FROM wine_grapes grape
-      JOIN wine_records wine ON wine.id = grape.wine_id AND wine.deleted_at IS NULL
-      WHERE wine.space_id IN (SELECT value FROM json_each(?)) AND trim(grape.name_snapshot) <> ''`,
+      `SELECT grape.wine_id, trim(grape.name_snapshot) AS name FROM wine_grapes grape
+      WHERE grape.space_id IN (SELECT value FROM json_each(?)) AND trim(grape.name_snapshot) <> ''`,
     )
     .bind(JSON.stringify(spaceIds))
-    .all<{ name: string }>();
+    .all<{ name: string; wine_id: string }>();
   const grapes = await readGrapes(
     database,
-    grapeRows.results.map((row) => row.name),
+    [...new Set(grapeRows.results.map((row) => row.name))],
     locale,
   );
   return {
     canonicalGrapes: JSON.stringify(Object.fromEntries(grapes)),
     canonicalRegions: JSON.stringify(regions),
+    countryByWine: countries,
+    grapeName: grapes,
+    grapes: grapeRows.results,
     inferredCountries: JSON.stringify(countries),
+    regionByWine: regions,
     regionRefs,
   };
 }
@@ -310,6 +320,41 @@ function isCurrency(value: string): value is CurrencyCode {
   return (supportedCurrencies as readonly string[]).includes(value);
 }
 
+type ScopedWine = {
+  country_code: string | null;
+  id: string;
+  wine_type: string | null;
+  wine_type_free: string | null;
+};
+
+/**
+ * SQLite's BINARY order, which the counts were sorted by when SQL sorted them:
+ * UTF-8 bytes, which is code points — not JavaScript's UTF-16 units.
+ */
+function binaryOrder(left: string, right: string): number {
+  const a = [...left];
+  const b = [...right];
+  for (let index = 0; index < Math.min(a.length, b.length); index += 1) {
+    const difference = a[index]!.codePointAt(0)! - b[index]!.codePointAt(0)!;
+    if (difference !== 0) return difference;
+  }
+  return a.length - b.length;
+}
+
+/** How many of each key, most first and then by key. */
+function countedBy(keys: readonly string[]): { count: number; key: string }[] {
+  const counts = new Map<string, number>();
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return [...counts]
+    .map(([key, count]) => ({ count, key }))
+    .sort((left, right) => right.count - left.count || binaryOrder(left.key, right.key));
+}
+
+/** Each value once, in order, without the missing ones. */
+function distinctValues(values: readonly (string | null)[]): string[] {
+  return [...new Set(values.filter((value): value is string => value !== null))].sort(binaryOrder);
+}
+
 async function computeStats(
   database: D1Database,
   scope: Scope,
@@ -321,21 +366,28 @@ async function computeStats(
   const bottles = bottlesIn(scope, query);
   const wines = winesIn(scope, query);
   const everyWine = winesIn(scope, unnarrowed(query));
-  const country = countryOf("wine", scope);
-  const region = regionOf("wine", scope);
   const wishlistMatch = wineMatch("item.wine_id", query, scope);
   const statement = (sql: string, binds: Bind[]) => database.prepare(sql).bind(...binds);
 
+  // Narrowed to a type, country, region or grape, the facets still offer
+  // everything in scope; not narrowed, they are the same wines, read once.
+  const narrowed =
+    query.type !== undefined ||
+    query.country !== undefined ||
+    query.region !== undefined ||
+    query.grape !== undefined;
+  const scopedWines = (filter: Filter) =>
+    statement(
+      `SELECT wine.id, wine.wine_type_free, wine.wine_type, wine.country_code
+      FROM wine_records wine WHERE ${filter.sql}`,
+      filter.binds,
+    );
+
   const [
     noteTotals,
-    noteBands,
     noteMonths,
     bestScores,
-    wineTotal,
-    wineTypes,
-    wineCountries,
-    wineRegions,
-    wineGrapes,
+    winesCounted,
     spendTotals,
     spendYears,
     spendMerchants,
@@ -343,10 +395,7 @@ async function computeStats(
     cellarStates,
     cellarDays,
     wishlist,
-    facetTypes,
-    facetCountries,
-    facetRegions,
-    facetGrapes,
+    winesOffered,
   ] = await database.batch([
     statement(
       `SELECT COUNT(*) AS total, COUNT(note.score_100) AS scored,
@@ -359,13 +408,9 @@ async function computeStats(
         SUM(CASE WHEN note.would_drink_again = 'no' THEN 1 ELSE 0 END) AS again_no,
         SUM(CASE WHEN note.would_drink_again = 'unsure' THEN 1 ELSE 0 END) AS again_unsure,
         SUM(CASE WHEN note.memorable = 1 THEN 1 ELSE 0 END) AS memorable,
-        AVG(note.pairing_success) AS pairing_success
+        AVG(note.pairing_success) AS pairing_success,
+        ${bands.map((band) => `SUM(CASE WHEN note.score_100 IS NOT NULL AND ${bandOf} = '${band}' THEN 1 ELSE 0 END) AS band_${band}`).join(",\n        ")}
       FROM tasting_notes note WHERE ${notes.sql}`,
-      notes.binds,
-    ),
-    statement(
-      `SELECT ${bandOf} AS band, COUNT(*) AS count FROM tasting_notes note
-      WHERE ${notes.sql} AND note.score_100 IS NOT NULL GROUP BY band`,
       notes.binds,
     ),
     statement(
@@ -385,41 +430,7 @@ async function computeStats(
       GROUP BY note.wine_id ORDER BY score DESC, wine.display_name LIMIT 2000`,
       notes.binds,
     ),
-    statement(
-      `SELECT COUNT(*) AS total,
-        SUM(CASE WHEN wine.country_code IS NULL AND ${country.sql} IS NOT NULL THEN 1 ELSE 0 END)
-          AS inferred
-      FROM wine_records wine WHERE ${wines.sql}`,
-      [...country.binds, ...wines.binds],
-    ),
-    statement(
-      `SELECT coalesce(wine.wine_type_free, wine.wine_type, 'unknown') AS key, COUNT(*) AS count
-      FROM wine_records wine WHERE ${wines.sql} GROUP BY key ORDER BY count DESC, key`,
-      wines.binds,
-    ),
-    statement(
-      `SELECT coalesce(${country.sql}, 'unknown') AS key, COUNT(*) AS count
-      FROM wine_records wine WHERE ${wines.sql} GROUP BY key ORDER BY count DESC, key LIMIT 15`,
-      [...country.binds, ...wines.binds],
-    ),
-    statement(
-      `SELECT ${region.sql} AS key, COUNT(*) AS count FROM wine_records wine
-      WHERE ${wines.sql} AND ${region.sql} IS NOT NULL
-      GROUP BY key ORDER BY count DESC, key LIMIT 10`,
-      [...region.binds, ...wines.binds, ...region.binds],
-    ),
-    statement(
-      // Grouped by the expression, not "key": json_each has a column of that
-      // name — the name as recorded — and SQLite reads GROUP BY key as it.
-      `SELECT coalesce(grape_name.value, trim(grape.name_snapshot)) AS key,
-        COUNT(DISTINCT grape.wine_id) AS count
-      FROM wine_grapes grape JOIN wine_records wine ON wine.id = grape.wine_id
-      LEFT JOIN json_each(?) grape_name ON grape_name.key = trim(grape.name_snapshot)
-      WHERE ${wines.sql} AND trim(grape.name_snapshot) <> ''
-      GROUP BY coalesce(grape_name.value, trim(grape.name_snapshot))
-      ORDER BY count DESC, coalesce(grape_name.value, trim(grape.name_snapshot)) LIMIT 10`,
-      [scope.canonicalGrapes, ...wines.binds],
-    ),
+    scopedWines(wines),
     statement(
       `SELECT purchase.currency, COUNT(*) AS purchases, SUM(purchase.quantity) AS bottles,
         SUM(purchase.unit_amount_minor * purchase.quantity) AS total_minor
@@ -472,30 +483,8 @@ async function computeStats(
       ],
     ),
     // What the counts can be narrowed to: everything in scope and period.
-    statement(
-      `SELECT DISTINCT coalesce(wine.wine_type_free, wine.wine_type) AS value
-      FROM wine_records wine WHERE ${everyWine.sql}
-        AND coalesce(wine.wine_type_free, wine.wine_type) IS NOT NULL ORDER BY value`,
-      everyWine.binds,
-    ),
-    statement(
-      `SELECT DISTINCT ${country.sql} AS value FROM wine_records wine
-      WHERE ${everyWine.sql} AND ${country.sql} IS NOT NULL ORDER BY value`,
-      [...country.binds, ...everyWine.binds, ...country.binds],
-    ),
-    statement(
-      `SELECT DISTINCT ${region.sql} AS value FROM wine_records wine
-      WHERE ${everyWine.sql} AND ${region.sql} IS NOT NULL ORDER BY value LIMIT 300`,
-      [...region.binds, ...everyWine.binds, ...region.binds],
-    ),
-    statement(
-      `SELECT DISTINCT coalesce(grape_name.value, trim(grape.name_snapshot)) AS value
-      FROM wine_grapes grape JOIN wine_records wine ON wine.id = grape.wine_id
-      LEFT JOIN json_each(?) grape_name ON grape_name.key = trim(grape.name_snapshot)
-      WHERE ${everyWine.sql} AND trim(grape.name_snapshot) <> ''
-      ORDER BY 1 LIMIT 300`,
-      [scope.canonicalGrapes, ...everyWine.binds],
-    ),
+    // Not narrowed, the same wines as above: a statement that reads nothing.
+    narrowed ? scopedWines(everyWine) : statement("SELECT 1 WHERE 0", []),
   ]);
 
   const rows = <T>(result: D1Result | undefined) => (result?.results ?? []) as T[];
@@ -515,7 +504,10 @@ async function computeStats(
       total: number;
     }>(noteTotals)[0] ?? null;
   const bandCounts = new Map(
-    rows<{ band: ScoreBand; count: number }>(noteBands).map((row) => [row.band, row.count]),
+    bands.map((band) => [
+      band,
+      (rows<Record<string, number | null>>(noteTotals)[0]?.[`band_${band}`] ?? 0) as number,
+    ]),
   );
   const scores = rows<{
     display_name: string;
@@ -588,22 +580,37 @@ async function computeStats(
     rows<{ count: number; state: string }>(cellarStates).map((row) => [row.state, row.count]),
   );
   const days = rows<{ days: number | null }>(cellarDays)[0]?.days ?? null;
-  const buckets = (result: D1Result | undefined) =>
-    rows<{ count: number; key: string }>(result).map((row) => ({
-      count: row.count,
-      key: row.key,
-    }));
+  const counted = rows<ScopedWine>(winesCounted);
+  const offered = narrowed ? rows<ScopedWine>(winesOffered) : counted;
+  const countryOfWine = (wine: ScopedWine) =>
+    wine.country_code ?? scope.countryByWine[wine.id] ?? null;
+  const regionOfWine = (wine: ScopedWine) => scope.regionByWine[wine.id] ?? null;
+  const grapesOf = (wines: readonly ScopedWine[]) => {
+    const ids = new Set(wines.map((wine) => wine.id));
+    return scope.grapes
+      .filter((grape) => ids.has(grape.wine_id))
+      .map((grape) => ({
+        key: scope.grapeName.get(grape.name) ?? grape.name,
+        wine: grape.wine_id,
+      }));
+  };
+  const countedGrapes = grapesOf(counted);
+  const facetGrapes = narrowed ? grapesOf(offered) : countedGrapes;
 
-  const values = (result: D1Result | undefined) =>
-    rows<{ value: string }>(result).map((row) => row.value);
+  const byRegion = countedBy(
+    counted.flatMap((wine) => {
+      const region = regionOfWine(wine);
+      return region === null ? [] : [region];
+    }),
+  ).slice(0, 10);
 
   return {
     bestValue,
     facets: {
-      countries: values(facetCountries),
-      grapes: values(facetGrapes),
-      regions: values(facetRegions),
-      types: values(facetTypes),
+      countries: distinctValues(offered.map(countryOfWine)),
+      grapes: distinctValues(facetGrapes.map((grape) => grape.key)).slice(0, 300),
+      regions: distinctValues(offered.map(regionOfWine)).slice(0, 300),
+      types: distinctValues(offered.map((wine) => wine.wine_type_free ?? wine.wine_type)),
     },
     filters: {
       country: query.country ?? null,
@@ -652,13 +659,19 @@ async function computeStats(
       },
     },
     wines: {
-      byCountry: buckets(wineCountries),
-      byGrape: buckets(wineGrapes),
-      byRegion: buckets(wineRegions),
-      byType: buckets(wineTypes),
-      regionPlaces: await regionPlaces(database, buckets(wineRegions), scope),
-      countriesInferred: rows<{ inferred: number | null }>(wineTotal)[0]?.inferred ?? 0,
-      total: rows<{ total: number }>(wineTotal)[0]?.total ?? 0,
+      byCountry: countedBy(counted.map((wine) => countryOfWine(wine) ?? "unknown")).slice(0, 15),
+      byGrape: countedBy(
+        [...new Set(countedGrapes.map((grape) => `${grape.wine}\u0000${grape.key}`))].map((pair) =>
+          pair.slice(pair.indexOf("\u0000") + 1),
+        ),
+      ).slice(0, 10),
+      byRegion: byRegion,
+      byType: countedBy(counted.map((wine) => wine.wine_type_free ?? wine.wine_type ?? "unknown")),
+      regionPlaces: await regionPlaces(database, byRegion, scope),
+      countriesInferred: counted.filter(
+        (wine) => wine.country_code === null && countryOfWine(wine) !== null,
+      ).length,
+      total: counted.length,
     },
     wishlist: { active: rows<{ active: number }>(wishlist)[0]?.active ?? 0 },
   };

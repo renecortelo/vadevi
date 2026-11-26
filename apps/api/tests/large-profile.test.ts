@@ -53,10 +53,10 @@ const baseline: Record<string, { queries: number; rowsRead: number }> = {
   // every event with its wines counted
   sessions: { queries: 2, rowsRead: 2158 },
   session: { queries: 2, rowsRead: 81 },
-  // whole-Space aggregates, recomputed on every view; open in the backlog
-  "space stats": { queries: 25, rowsRead: 471027 },
-  // the same, across the reader's Spaces
-  "personal stats": { queries: 25, rowsRead: 406362 },
+  // Every wine in scope read once and counted in the Worker (471,027 before).
+  "space stats": { queries: 17, rowsRead: 81038 },
+  // The same, across the reader's Spaces (406,362 before).
+  "personal stats": { queries: 17, rowsRead: 61333 },
 };
 
 const tolerance = 1.1;

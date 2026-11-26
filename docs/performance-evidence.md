@@ -136,24 +136,24 @@ checked.
 
 Measured 26 November 2026:
 
-| Route                    | Queries | Rows read | Time   |
-| ------------------------ | ------- | --------- | ------ |
-| Bootstrap                | 7       | 18        | 2 ms   |
-| Memory, each of 4 orders | 3       | 127–136   | 2 ms   |
-| Memory, filtered         | 3       | 160       | 1 ms   |
-| Memory, text search      | 3       | 2,007     | 2 ms   |
-| Picker lookup            | 2       | 107       | 1 ms   |
-| Picker lookup, search    | 2       | 446       | 1 ms   |
-| Map points               | 4       | 4,177     | 50 ms  |
-| A wine                   | 2       | 7         | 1 ms   |
-| A wine's tastings        | 2       | 64        | 1 ms   |
-| A wine's prices (600)    | 2       | 254       | 3 ms   |
-| Cellar                   | 3       | 2,005     | 3 ms   |
-| Wishlist                 | 2       | 303       | 2 ms   |
-| Events                   | 2       | 2,158     | 2 ms   |
-| An event                 | 2       | 81        | 1 ms   |
-| Statistics of the Space  | 25      | 471,027   | 184 ms |
-| Personal statistics      | 25      | 406,362   | 178 ms |
+| Route                    | Queries | Rows read | Time  |
+| ------------------------ | ------- | --------- | ----- |
+| Bootstrap                | 7       | 18        | 2 ms  |
+| Memory, each of 4 orders | 3       | 127–136   | 2 ms  |
+| Memory, filtered         | 3       | 160       | 1 ms  |
+| Memory, text search      | 3       | 2,007     | 2 ms  |
+| Picker lookup            | 2       | 107       | 1 ms  |
+| Picker lookup, search    | 2       | 446       | 1 ms  |
+| Map points               | 4       | 4,177     | 50 ms |
+| A wine                   | 2       | 7         | 1 ms  |
+| A wine's tastings        | 2       | 64        | 1 ms  |
+| A wine's prices (600)    | 2       | 254       | 3 ms  |
+| Cellar                   | 3       | 2,005     | 3 ms  |
+| Wishlist                 | 2       | 303       | 2 ms  |
+| Events                   | 2       | 2,158     | 2 ms  |
+| An event                 | 2       | 81        | 1 ms  |
+| Statistics of the Space  | 17      | 81,038    | 50 ms |
+| Personal statistics      | 17      | 61,333    | 47 ms |
 
 What it shows:
 
@@ -162,9 +162,13 @@ What it shows:
 - **A text search, the map, the cellar and the events read the whole
   Space** once: a substring cannot use an index, the map shows every wine, and
   the cellar and the events are not paged. Linear, and modest at this size.
-- **The statistics read over 400,000 rows a view**: their 25 queries go over
-  the Space's tastings again and again. D1 bills rows read; at this size ten
-  views are about four and a half million rows. The next thing to fix.
+- **The statistics read 81,038 rows a view** (61,333 personal). They read
+  471,027 and 406,362 when first measured: nine of their statements each
+  worked out again which wines were in scope, and two read every grape row
+  against every wine. The wines in scope are now read once and counted by
+  type, country, region and grape in the Worker, the grapes are read once,
+  and the score bands are summed with the totals. What is left is one pass
+  over the tastings per figure and the wines in scope, once.
 
 ## What the deployment measures by itself
 

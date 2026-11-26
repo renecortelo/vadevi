@@ -194,13 +194,22 @@ has the reasons.
 
 ### Lighter on the database
 
+- **Statistics read a sixth of what they did**: a view of a large Space's
+  statistics read 471,027 rows; it now reads 81,038, and 50 ms instead of
+  184 locally (personal statistics: 406,362 to 61,333). Nine statements each
+  worked out which wines were in scope; it is now worked out once and the
+  wines counted by type, country, region and grape in the Worker. Every
+  figure is the same: the old and the new code were run side by side on the
+  large Space with fourteen filters, in both scopes, and agreed on each.
+
 - **A large Space to measure against**: `pnpm seed:demo --large` writes an
   invented Space of 2,000 wines with their tastings, cellar, wishlist,
   prices and events into the local database (`--email` puts it in a local
   user's own Space). A test writes the same Space and checks the rows each
   of 19 routes reads against a recorded baseline, failing when one reads
   more than a tenth over it. It found the statistics pages reading over
-  400,000 rows a view; the figures are in `docs/performance-evidence.md`.
+  400,000 rows a view (fixed, above); the figures are in
+  `docs/performance-evidence.md`.
 
 - **Every request measures itself**: the API writes one line per request
   with the route it matched (the pattern, never the URL), its status, how
