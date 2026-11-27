@@ -8,6 +8,18 @@ has the reasons.
 
 ### The library
 
+- **Glasses**: a new shelf in the library explains nine glasses — the ISO
+  tasting glass, Bordeaux, Burgundy, white wine, flute, coupe, tulip, the
+  sherry copita (and Andalusia's catavino) and the stemless glass — each
+  drawn, with what it is, its history where the source tells it, and the
+  wines it is for. A short introduction says what a wine glass is, where it
+  came from, and that the effect of a glass's shape on taste remains
+  unproven. Every passage is quoted from Wikipedia (English, and Spanish for
+  the catavino) and translated faithfully into the other languages, marked
+  as such. Red, white, sparkling, fortified wine and fino now say which
+  glasses they are served in, linking to each; a kind of wine no source pairs
+  with a glass says nothing.
+
 - **Pinot Meunier's alcohol** (medium) from three still reds: Dalrymple
   (13 %), Oakridge (13.5 %) and Best's Old Vine (12 %, as Campbell
   Mattinson's review gives it).
@@ -192,6 +204,11 @@ has the reasons.
 - **A grape's card names its colour and its origin on two lines.**
 
 ### Logging a wine
+
+- **The glass is chosen by its drawing**: a deep tasting's glass was a
+  drop-down list; it is now a row of drawings, with four more glasses to
+  choose from (ISO tasting glass, white wine glass, coupe, copita) and a
+  link to the library's explanation of each.
 
 - **The producer field knows seven times as many wineries**: 13,303, from
   Wikidata and now OpenStreetMap (© OpenStreetMap contributors, ODbL), not

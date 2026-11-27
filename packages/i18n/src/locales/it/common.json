@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Vitigni",
         "regions": "Denominazioni",
-        "topics": "Stili e metodi"
+        "topics": "Stili e metodi",
+        "glasses": "Bicchieri"
       },
       "search": "Cerca",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Ufficio federale dell’agricoltura (UFAG), vendemmia {{campaign}}",
     "glanceSourceLombardia": "Fonte: Regione Lombardia, superficie rivendicata alla vendemmia {{campaign}} · CC0",
     "glanceSourceUmbria": "Fonte: Regione Umbria, vino idoneo alla DO nel {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (statistica ungherese), vigneti {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (statistica ungherese), vigneti {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "Che cos'è",
+        "history": "Storia",
+        "caveat": "Forma e gusto",
+        "custom": "Usanza"
+      },
+      "missing": "Questo bicchiere non è nella biblioteca.",
+      "drawingNote": "Disegno indicativo dell'app.",
+      "forKinds": "Per quali vini",
+      "kindLink": "Questo tipo di vino",
+      "servedIn": "Si serve in"
+    }
   },
   "space": {
     "switchLabel": "Spazio attivo",
@@ -1400,7 +1414,11 @@
       "above": "Sopra le aspettative",
       "bead_fine": "Fine",
       "bead_medium": "Media",
-      "bead_coarse": "Grossa"
+      "bead_coarse": "Grossa",
+      "iso": "Bicchiere da degustazione ISO",
+      "white_wine": "Calice da vino bianco",
+      "coupe": "Coppa",
+      "copita": "Copita / sherry"
     },
     "hueOption": {
       "straw": "Paglierino",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Nascondi la ruota degli aromi",
       "open": "Scegli sulla ruota degli aromi"
-    }
+    },
+    "glassLibrary": "Che cos'è ogni bicchiere, nella biblioteca"
   },
   "dataRights": {
     "accountScheduled": "L'eliminazione dell'account è pianificata tra {{days}} giorni.",

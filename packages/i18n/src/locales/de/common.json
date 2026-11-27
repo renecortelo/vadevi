@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Rebsorten",
         "regions": "Herkunfts­bezeichnungen",
-        "topics": "Stile und Methoden"
+        "topics": "Stile und Methoden",
+        "glasses": "Gläser"
       },
       "search": "Suchen",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Bundesamt für Landwirtschaft (BLW), Weinlese {{campaign}}",
     "glanceSourceLombardia": "Quelle: Regione Lombardia, beanspruchte Fläche bei der Lese {{campaign}} · CC0",
     "glanceSourceUmbria": "Quelle: Regione Umbria, für die Herkunftsbezeichnung zertifizierter Wein {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (ungarisches Statistikamt), Rebflächen {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (ungarisches Statistikamt), Rebflächen {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "Was es ist",
+        "history": "Geschichte",
+        "caveat": "Form und Geschmack",
+        "custom": "Brauch"
+      },
+      "missing": "Dieses Glas ist nicht in der Bibliothek.",
+      "drawingNote": "Zeichnung der App, zur Orientierung.",
+      "forKinds": "Für welche Weine",
+      "kindLink": "Diese Weinart",
+      "servedIn": "Serviert in"
+    }
   },
   "space": {
     "switchLabel": "Aktiver Bereich",
@@ -1400,7 +1414,11 @@
       "above": "Über den Erwartungen",
       "bead_fine": "Fein",
       "bead_medium": "Mittel",
-      "bead_coarse": "Grob"
+      "bead_coarse": "Grob",
+      "iso": "ISO-Verkostungsglas",
+      "white_wine": "Weißweinglas",
+      "coupe": "Sektschale",
+      "copita": "Copita / Sherry"
     },
     "hueOption": {
       "straw": "Strohgelb",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Aromarad ausblenden",
       "open": "Im Aromarad wählen"
-    }
+    },
+    "glassLibrary": "Was jedes Glas ist, in der Bibliothek"
   },
   "dataRights": {
     "accountScheduled": "Die Kontolöschung ist in {{days}} Tagen geplant.",

@@ -25,6 +25,9 @@ const LibraryWheels = lazy(() =>
 const LibraryAtlas = lazy(() =>
   import("../library/LibraryAtlas").then((module) => ({ default: module.LibraryAtlas })),
 );
+const LibraryGlasses = lazy(() =>
+  import("../library/LibraryGlasses").then((module) => ({ default: module.LibraryGlasses })),
+);
 
 /** The countries the atlas has registered names for. */
 const atlasCountries = [
@@ -159,9 +162,15 @@ export function LibraryPage() {
 
       <LibraryTabs current={tab} onSelect={(option) => update({ q: null, tab: option })} />
 
-      {tab === "wheels" || tab === "atlas" ? (
+      {tab === "wheels" || tab === "atlas" || tab === "glasses" ? (
         <Suspense fallback={<p role="status">{t("library.loading")}</p>}>
-          {tab === "wheels" ? <LibraryWheels /> : <LibraryAtlas />}
+          {tab === "wheels" ? (
+            <LibraryWheels />
+          ) : tab === "glasses" ? (
+            <LibraryGlasses />
+          ) : (
+            <LibraryAtlas />
+          )}
         </Suspense>
       ) : (
         <LibraryShelf locale={locale} query={query} search={search} tab={tab} update={update} />
@@ -177,7 +186,7 @@ function LibraryShelf({
   search,
   tab,
   update,
-}: FilterProps & { query: string; tab: Exclude<Tab, "atlas" | "wheels"> }) {
+}: FilterProps & { query: string; tab: Exclude<Tab, "atlas" | "glasses" | "wheels"> }) {
   const { t } = useTranslation();
   return (
     <>

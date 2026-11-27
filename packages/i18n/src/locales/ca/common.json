@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Raïms",
         "regions": "Denominacions",
-        "topics": "Estils i mètodes"
+        "topics": "Estils i mètodes",
+        "glasses": "Copes"
       },
       "search": "Cerca",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Oficina Federal d’Agricultura de Suïssa (OFAG), verema {{campaign}}",
     "glanceSourceLombardia": "Font: Regione Lombardia, superfície reivindicada a la verema {{campaign}} · CC0",
     "glanceSourceUmbria": "Font: Regione Umbria, vi certificat per a la seva DO el {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (estadística d’Hongria), vinyes {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (estadística d’Hongria), vinyes {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "Què és",
+        "history": "Història",
+        "caveat": "La forma i el gust",
+        "custom": "Costum"
+      },
+      "missing": "Aquesta copa no és a la biblioteca.",
+      "drawingNote": "Dibuix orientatiu de l'aplicació.",
+      "forKinds": "Per a quins vins",
+      "kindLink": "Aquesta mena de vi",
+      "servedIn": "Se serveix en"
+    }
   },
   "space": {
     "switchLabel": "Espai actiu",
@@ -1400,7 +1414,11 @@
       "above": "Per sobre de les expectatives",
       "bead_fine": "Fina",
       "bead_medium": "Mitjana",
-      "bead_coarse": "Grossa"
+      "bead_coarse": "Grossa",
+      "iso": "Copa de tast ISO",
+      "white_wine": "Copa de vi blanc",
+      "coupe": "Coupe",
+      "copita": "Copita / xerès"
     },
     "hueOption": {
       "straw": "Palla",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Amagar la roda d’aromes",
       "open": "Triar a la roda d’aromes"
-    }
+    },
+    "glassLibrary": "Què és cada copa, a la biblioteca"
   },
   "dataRights": {
     "accountScheduled": "L'esborrat del compte està programat d'aquí a {{days}} dies.",

@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Castas",
         "regions": "Denominações",
-        "topics": "Estilos e métodos"
+        "topics": "Estilos e métodos",
+        "glasses": "Copos"
       },
       "search": "Pesquisar",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Serviço Federal da Agricultura da Suíça (OFAG), vindima {{campaign}}",
     "glanceSourceLombardia": "Fonte: Regione Lombardia, área reivindicada na vindima {{campaign}} · CC0",
     "glanceSourceUmbria": "Fonte: Regione Umbria, vinho certificado para a sua DO em {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (estatística da Hungria), vinhas {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (estatística da Hungria), vinhas {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "O que é",
+        "history": "História",
+        "caveat": "A forma e o sabor",
+        "custom": "Costume"
+      },
+      "missing": "Este copo não está na biblioteca.",
+      "drawingNote": "Desenho indicativo da aplicação.",
+      "forKinds": "Para que vinhos",
+      "kindLink": "Este tipo de vinho",
+      "servedIn": "Serve-se em"
+    }
   },
   "space": {
     "switchLabel": "Espaço ativo",
@@ -1400,7 +1414,11 @@
       "above": "Acima das expectativas",
       "bead_fine": "Fina",
       "bead_medium": "Média",
-      "bead_coarse": "Grossa"
+      "bead_coarse": "Grossa",
+      "iso": "Copo de prova ISO",
+      "white_wine": "Copo de vinho branco",
+      "coupe": "Taça coupe",
+      "copita": "Copita / xerez"
     },
     "hueOption": {
       "straw": "Palha",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Ocultar a roda de aromas",
       "open": "Escolher na roda de aromas"
-    }
+    },
+    "glassLibrary": "O que é cada copo, na biblioteca"
   },
   "dataRights": {
     "accountScheduled": "A eliminação da conta está agendada daqui a {{days}} dias.",

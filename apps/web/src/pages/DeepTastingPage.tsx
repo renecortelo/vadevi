@@ -18,6 +18,7 @@ import { MapLink } from "../components/MapLink";
 import { VenuePicker } from "../components/VenuePicker";
 import { VoiceNote } from "../components/VoiceNote";
 import { countryOptionsFor } from "../components/country-options";
+import { GlassPicker } from "../components/GlassPicker";
 import { colorFamiliesFor, hasTannin } from "./deep-tasting-fields";
 import { AromaWheel, HueWheel } from "./deep-tasting-wheels";
 import { useAuth } from "../auth/AuthContext";
@@ -948,38 +949,10 @@ export function DeepTastingPage() {
               />
             </label>
           </div>
-          <div className="form-grid">
-            <label>
-              <span>{t("tasting.field.glass")}</span>
-              <select
-                onChange={(event) =>
-                  updateContext(
-                    "glass",
-                    (event.target.value || undefined) as TastingContext["glass"],
-                  )
-                }
-                value={draft.payload.context?.glass ?? ""}
-              >
-                <option value="">{t("tasting.notSet")}</option>
-                {(
-                  [
-                    "tulip",
-                    "bordeaux",
-                    "burgundy",
-                    "flute",
-                    "small_wine",
-                    "tumbler",
-                    "restaurant_generic",
-                    "other",
-                  ] as const
-                ).map((value) => (
-                  <option key={value} value={value}>
-                    {t(`tasting.value.${value}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <GlassPicker
+            onChange={(value) => updateContext("glass", value)}
+            value={draft.payload.context?.glass}
+          />
         </div>
         <div className="form-group">
           <h3>{t("tasting.contextGroup.place")}</h3>

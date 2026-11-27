@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Druiven",
         "regions": "Benamingen",
-        "topics": "Stijlen en methoden"
+        "topics": "Stijlen en methoden",
+        "glasses": "Glazen"
       },
       "search": "Zoeken",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Zwitsers Federaal Bureau voor Landbouw (FOAG), oogst {{campaign}}",
     "glanceSourceLombardia": "Bron: Regione Lombardia, opgegeven oppervlakte bij de oogst {{campaign}} · CC0",
     "glanceSourceUmbria": "Bron: Regione Umbria, voor de herkomstbenaming gecertificeerde wijn {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (Hongaarse statistiek), wijngaarden {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (Hongaarse statistiek), wijngaarden {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "Wat het is",
+        "history": "Geschiedenis",
+        "caveat": "Vorm en smaak",
+        "custom": "Gebruik"
+      },
+      "missing": "Dit glas staat niet in de bibliotheek.",
+      "drawingNote": "Tekening van de app, ter oriëntatie.",
+      "forKinds": "Voor welke wijnen",
+      "kindLink": "Deze soort wijn",
+      "servedIn": "Geschonken in"
+    }
   },
   "space": {
     "switchLabel": "Actieve Ruimte",
@@ -1400,7 +1414,11 @@
       "above": "Boven verwachting",
       "bead_fine": "Fijn",
       "bead_medium": "Middel",
-      "bead_coarse": "Grof"
+      "bead_coarse": "Grof",
+      "iso": "ISO-proefglas",
+      "white_wine": "Wittewijnglas",
+      "coupe": "Coupe",
+      "copita": "Copita / sherry"
     },
     "hueOption": {
       "straw": "Strogeel",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Aromawiel verbergen",
       "open": "Kiezen op het aromawiel"
-    }
+    },
+    "glassLibrary": "Wat elk glas is, in de bibliotheek"
   },
   "dataRights": {
     "accountScheduled": "De accountverwijdering staat over {{days}} dagen ingepland.",

@@ -5,6 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
+import { GlassDrawing } from "../components/GlassDrawing";
+import { glassLocale, useGlassCatalogue } from "../library/glasses";
+import { GlassPassageText } from "../library/GlassPassageText";
 import { TrailBackLink } from "../library/TrailBackLink";
 import { trailFrom, useLibraryTrail } from "../library/trail";
 import { getLibraryTopic } from "../services/library";
@@ -118,11 +121,46 @@ export function LibraryTopicPage() {
           </p>
         </section>
       )}
+      {entry.category === "kind" ? <ServedIn topicId={topicId} /> : null}
       <p className="section-help">
         <Link className="text-link" to="/vicenc">
           {t("library.askVicenc", { name: entry.name })}
         </Link>
       </p>
+    </section>
+  );
+}
+
+/**
+ * The glasses a kind of wine is served in, where a passage of the glass
+ * catalogue says so — quoted, with its source. A kind no passage speaks of
+ * shows nothing rather than a guess.
+ */
+function ServedIn({ topicId }: { topicId: string }) {
+  const { i18n, t } = useTranslation();
+  const locale = glassLocale(i18n.language);
+  const { catalogue } = useGlassCatalogue();
+  const serving = catalogue?.servedIn.find((entry) => entry.topic === topicId);
+  if (catalogue === null || serving === undefined) return null;
+  return (
+    <section className="settings-card library-summary">
+      <h2>{t("library.glasses.servedIn")}</h2>
+      <ul className="library-glass-links">
+        {serving.glasses.flatMap((id) => {
+          const glass = catalogue.glasses.find((entry) => entry.id === id);
+          return glass === undefined
+            ? []
+            : [
+                <li key={id}>
+                  <Link className="library-glass-card" to={`/library/glasses/${id}`}>
+                    <GlassDrawing code={glass.tastingCode} />
+                    <strong>{glass.names[locale]}</strong>
+                  </Link>
+                </li>,
+              ];
+        })}
+      </ul>
+      <GlassPassageText passage={serving} />
     </section>
   );
 }

@@ -71,6 +71,9 @@ const RegionTidyPage = lazy(() =>
 const StatsPage = lazy(() =>
   import("./pages/StatsPage").then((module) => ({ default: module.StatsPage })),
 );
+const LibraryGlassPage = lazy(() =>
+  import("./pages/LibraryGlassPage").then((module) => ({ default: module.LibraryGlassPage })),
+);
 const LibraryTopicPage = lazy(() =>
   import("./pages/LibraryTopicPage").then((module) => ({ default: module.LibraryTopicPage })),
 );
@@ -300,6 +303,14 @@ export function AuthenticatedRoutes() {
               </DeferredPage>
             }
             path="library/topics/:topicId"
+          />
+          <Route
+            element={
+              <DeferredPage>
+                <LibraryGlassPage />
+              </DeferredPage>
+            }
+            path="library/glasses/:glassId"
           />
           <Route element={<AboutPage />} path="about" />
           <Route

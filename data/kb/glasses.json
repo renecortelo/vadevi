@@ -1,0 +1,498 @@
+{
+  "$comment": "The library's glasses. Every passage is quoted from the article at its `sourceUrl`, in the language named by `from`, and is shown as written there (« … » marks where the article goes on between two quoted parts); in every other language it is a faithful translation of that passage, adding nothing, which the app marks as a translation and links to the original. Wikipedia text is CC BY-SA 4.0, and so are these translations. `tastingCode` is the glass's value in a deep tasting's context, where it has one. `servedIn` says which kind of wine a passage serves in which glasses, only where the passage says it; a kind of wine no passage speaks of has no glass. The drawings are the application's own (apps/web/src/components/GlassDrawing.tsx). Checked by scripts/kb/glasses.test.ts.",
+  "about": {
+    "names": {
+      "en": "Wine glasses",
+      "es": "Copas de vino",
+      "ca": "Copes de vi",
+      "fr": "Verres à vin",
+      "de": "Weingläser",
+      "it": "Bicchieri da vino",
+      "nl": "Wijnglazen",
+      "pt": "Copos de vinho"
+    },
+    "passages": [
+      {
+        "kind": "what",
+        "from": "en",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass",
+        "texts": {
+          "en": "A wine glass is a type of glass that is used for drinking or tasting wine. Most wine glasses are stemware (goblets), composed of three parts: the bowl, stem, and foot. There are a wide variety of slightly different shapes and sizes, some considered especially suitable for particular types of wine.",
+          "es": "Una copa de vino es un tipo de vaso que se usa para beber o catar vino. La mayoría de las copas de vino tienen tallo (son cálices) y constan de tres partes: el cáliz, el tallo y el pie. Hay una gran variedad de formas y tamaños ligeramente distintos, y algunos se consideran especialmente adecuados para determinados tipos de vino.",
+          "ca": "Una copa de vi és un tipus de got que s'utilitza per beure o tastar vi. La majoria de copes de vi tenen tija (són calzes) i consten de tres parts: el calze, la tija i el peu. Hi ha una gran varietat de formes i mides lleugerament diferents, i algunes es consideren especialment adequades per a determinats tipus de vi.",
+          "fr": "Un verre à vin est un type de verre utilisé pour boire ou déguster du vin. La plupart des verres à vin sont des verres à pied (des calices) composés de trois parties : le calice, la jambe et le pied. Il existe une grande variété de formes et de tailles légèrement différentes, dont certaines sont jugées particulièrement adaptées à certains types de vin.",
+          "de": "Ein Weinglas ist eine Art Glas, aus dem Wein getrunken oder verkostet wird. Die meisten Weingläser sind Stielgläser (Kelche) aus drei Teilen: Kelch, Stiel und Fuß. Es gibt eine große Vielfalt leicht unterschiedlicher Formen und Größen, von denen einige als besonders geeignet für bestimmte Weinarten gelten.",
+          "it": "Un bicchiere da vino è un tipo di bicchiere usato per bere o degustare il vino. La maggior parte dei bicchieri da vino ha lo stelo (sono calici) ed è composta da tre parti: la coppa, lo stelo e il piede. Esiste una grande varietà di forme e dimensioni leggermente diverse, alcune considerate particolarmente adatte a determinati tipi di vino.",
+          "nl": "Een wijnglas is een soort glas waaruit wijn wordt gedronken of geproefd. De meeste wijnglazen zijn steelglazen (kelken) en bestaan uit drie delen: de kelk, de steel en de voet. Er bestaat een grote verscheidenheid aan licht verschillende vormen en maten, waarvan sommige als bijzonder geschikt voor bepaalde soorten wijn worden beschouwd.",
+          "pt": "Um copo de vinho é um tipo de copo usado para beber ou provar vinho. A maioria dos copos de vinho tem pé alto (são cálices) e é composta por três partes: o bojo, a haste e o pé. Há uma grande variedade de formas e tamanhos ligeiramente diferentes, alguns considerados especialmente adequados a determinados tipos de vinho."
+        }
+      },
+      {
+        "kind": "history",
+        "from": "en",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass",
+        "texts": {
+          "en": "Before \"glass\" became adopted as a word for a glass drinking vessel, a usage first recorded in English c. 1382, wine was drunk from a wine cup, of which there were a huge variety of shapes over history, in many different materials. Wine cups in precious metals remained in use until the Early Modern period, but as glass got better and cheaper, were generally replaced everywhere except in churches, where chalices are still normally in metal. In wealthy homes in England, glasses replaced silver wine cups of very similar size and shape in the 1600s.",
+          "es": "Antes de que «glass» se adoptara como palabra para un recipiente de vidrio para beber, uso registrado por primera vez en inglés hacia 1382, el vino se bebía en una copa, de la que hubo a lo largo de la historia una enorme variedad de formas, en materiales muy distintos. Las copas de vino de metales preciosos siguieron en uso hasta la Edad Moderna, pero a medida que el vidrio se hizo mejor y más barato fueron sustituidas en general en todas partes salvo en las iglesias, donde los cálices siguen siendo normalmente de metal. En las casas acomodadas de Inglaterra, las copas de vidrio sustituyeron en el siglo XVII a las copas de vino de plata de tamaño y forma muy parecidos.",
+          "ca": "Abans que «glass» s'adoptés com a paraula per a un recipient de vidre per beure, ús documentat per primer cop en anglès cap al 1382, el vi es bevia en una copa, de la qual hi va haver al llarg de la història una enorme varietat de formes, en materials molt diversos. Les copes de vi de metalls preciosos van continuar en ús fins a l'edat moderna, però a mesura que el vidre es va fer millor i més barat van ser substituïdes en general arreu llevat de les esglésies, on els calzes encara solen ser de metall. A les cases benestants d'Anglaterra, les copes de vidre van substituir al segle XVII les copes de vi de plata de mida i forma molt semblants.",
+          "fr": "Avant que « glass » ne désigne en anglais un récipient à boire en verre, usage attesté pour la première fois vers 1382, le vin se buvait dans une coupe, dont il exista au fil de l'histoire une immense variété de formes, en de nombreux matériaux. Les coupes à vin en métaux précieux restèrent en usage jusqu'à l'époque moderne, mais à mesure que le verre devint meilleur et moins cher, elles furent généralement remplacées partout sauf dans les églises, où les calices sont encore d'ordinaire en métal. Dans les maisons aisées d'Angleterre, les verres remplacèrent au XVIIe siècle des coupes à vin en argent de taille et de forme très semblables.",
+          "de": "Bevor „glass“ im Englischen zum Wort für ein gläsernes Trinkgefäß wurde – ein Gebrauch, der erstmals um 1382 belegt ist –, trank man Wein aus einem Weinbecher, den es im Lauf der Geschichte in einer enormen Vielfalt von Formen und aus vielen verschiedenen Materialien gab. Weinbecher aus Edelmetall blieben bis in die Frühe Neuzeit in Gebrauch, wurden aber, als Glas besser und billiger wurde, überall ersetzt außer in den Kirchen, wo Kelche bis heute meist aus Metall sind. In wohlhabenden Häusern Englands ersetzten Gläser im 17. Jahrhundert silberne Weinbecher von sehr ähnlicher Größe und Form.",
+          "it": "Prima che «glass» venisse adottato in inglese come parola per un recipiente di vetro da cui bere, uso attestato per la prima volta intorno al 1382, il vino si beveva da una coppa, di cui nel corso della storia esistette un'enorme varietà di forme, in molti materiali diversi. Le coppe da vino in metalli preziosi rimasero in uso fino all'età moderna, ma man mano che il vetro diventava migliore e più economico furono in genere sostituite ovunque tranne che nelle chiese, dove i calici sono ancora di norma in metallo. Nelle case agiate d'Inghilterra, nel Seicento i bicchieri di vetro sostituirono coppe da vino d'argento di dimensioni e forma molto simili.",
+          "nl": "Voordat „glass” in het Engels het woord werd voor een glazen drinkgerei, een gebruik dat voor het eerst rond 1382 is opgetekend, werd wijn gedronken uit een wijnbeker, waarvan in de loop van de geschiedenis een enorme verscheidenheid aan vormen bestond, in veel verschillende materialen. Wijnbekers van edelmetaal bleven in gebruik tot in de vroegmoderne tijd, maar naarmate glas beter en goedkoper werd, werden ze vrijwel overal vervangen, behalve in kerken, waar kelken nog altijd meestal van metaal zijn. In welgestelde huizen in Engeland vervingen glazen in de zeventiende eeuw zilveren wijnbekers van zeer vergelijkbare grootte en vorm.",
+          "pt": "Antes de «glass» ser adotado em inglês como palavra para um recipiente de vidro para beber, uso registado pela primeira vez por volta de 1382, o vinho bebia-se por uma taça, de que existiu ao longo da história uma enorme variedade de formas, em muitos materiais diferentes. As taças de vinho em metais preciosos continuaram em uso até à Idade Moderna, mas, à medida que o vidro se tornou melhor e mais barato, foram em geral substituídas em toda a parte, exceto nas igrejas, onde os cálices ainda são normalmente de metal. Nas casas abastadas de Inglaterra, os copos de vidro substituíram no século XVII taças de vinho de prata de tamanho e forma muito semelhantes."
+        }
+      },
+      {
+        "kind": "caveat",
+        "from": "en",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Shapes",
+        "texts": {
+          "en": "Studies have shown that the shape of wine glasses has an influence on the aroma and, therefore, the overall flavor of wines. However, the effect of glass shape on the taste of wine, defined as the sensations of sweet, salty, sour, bitter, and umami, has not been demonstrated decisively by any scientific study and remains a matter of debate.",
+          "es": "Hay estudios que muestran que la forma de las copas influye en el aroma y, por tanto, en el sabor general de los vinos. Sin embargo, el efecto de la forma de la copa en el gusto del vino, entendido como las sensaciones de dulce, salado, ácido, amargo y umami, no ha sido demostrado de forma concluyente por ningún estudio científico y sigue siendo objeto de debate.",
+          "ca": "Hi ha estudis que mostren que la forma de les copes influeix en l'aroma i, per tant, en el sabor general dels vins. Tanmateix, l'efecte de la forma de la copa en el gust del vi, entès com les sensacions de dolç, salat, àcid, amarg i umami, no ha estat demostrat de manera concloent per cap estudi científic i continua sent objecte de debat.",
+          "fr": "Des études ont montré que la forme des verres à vin influe sur l'arôme et donc sur la saveur d'ensemble des vins. En revanche, l'effet de la forme du verre sur le goût du vin, entendu comme les sensations de sucré, salé, acide, amer et umami, n'a été démontré de manière décisive par aucune étude scientifique et reste débattu.",
+          "de": "Studien haben gezeigt, dass die Form von Weingläsern das Aroma und damit den Gesamtgeschmack von Weinen beeinflusst. Die Wirkung der Glasform auf den Geschmack des Weins im Sinne der Empfindungen süß, salzig, sauer, bitter und umami ist jedoch von keiner wissenschaftlichen Studie eindeutig nachgewiesen worden und bleibt umstritten.",
+          "it": "Alcuni studi hanno mostrato che la forma dei bicchieri da vino influisce sull'aroma e quindi sul sapore complessivo dei vini. Tuttavia l'effetto della forma del bicchiere sul gusto del vino, inteso come le sensazioni di dolce, salato, acido, amaro e umami, non è stato dimostrato in modo decisivo da alcuno studio scientifico e resta oggetto di dibattito.",
+          "nl": "Studies hebben aangetoond dat de vorm van wijnglazen invloed heeft op het aroma en daarmee op de algehele smaak van wijnen. Het effect van de glasvorm op de smaak van wijn, opgevat als de gewaarwordingen zoet, zout, zuur, bitter en umami, is echter door geen enkel wetenschappelijk onderzoek overtuigend aangetoond en blijft een punt van discussie.",
+          "pt": "Há estudos que mostram que a forma dos copos de vinho influencia o aroma e, portanto, o sabor global dos vinhos. No entanto, o efeito da forma do copo no gosto do vinho, entendido como as sensações de doce, salgado, ácido, amargo e umami, não foi demonstrado de forma decisiva por nenhum estudo científico e continua a ser objeto de debate."
+        }
+      }
+    ]
+  },
+  "glasses": [
+    {
+      "id": "iso",
+      "tastingCode": "iso",
+      "names": {
+        "en": "ISO tasting glass",
+        "es": "Copa de cata ISO",
+        "ca": "Copa de tast ISO",
+        "fr": "Verre de dégustation ISO",
+        "de": "ISO-Verkostungsglas",
+        "it": "Bicchiere da degustazione ISO",
+        "nl": "ISO-proefglas",
+        "pt": "Copo de prova ISO"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#ISO_wine_tasting_glass",
+          "texts": {
+            "en": "The International Organization for Standardization has a specification (ISO 3591:1977) for a wine-tasting glass. It consists of a cup (an \"elongated egg\") supported on a stem resting on a base. … The opening is narrower than the convex part so as to concentrate the bouquet. The capacity is approximately 215 ml, but it is intended to take a 50 ml pour.",
+            "es": "La Organización Internacional de Normalización tiene una especificación (ISO 3591:1977) para una copa de cata de vino. Consiste en un cáliz (un «huevo alargado») sostenido por un tallo que descansa sobre una base. … La boca es más estrecha que la parte convexa para concentrar el buqué. Su capacidad es de unos 215 ml, pero está pensada para servir 50 ml.",
+            "ca": "L'Organització Internacional de Normalització té una especificació (ISO 3591:1977) per a una copa de tast de vi. Consisteix en un calze (un «ou allargat») sostingut per una tija que reposa sobre una base. … La boca és més estreta que la part convexa per concentrar el bouquet. La capacitat és d'uns 215 ml, però està pensada per servir-hi 50 ml.",
+            "fr": "L'Organisation internationale de normalisation dispose d'une spécification (ISO 3591:1977) pour un verre de dégustation du vin. Il se compose d'une coupe (un « œuf allongé ») portée par une jambe reposant sur un pied. … L'ouverture est plus étroite que la partie convexe afin de concentrer le bouquet. Sa contenance est d'environ 215 ml, mais il est prévu pour recevoir 50 ml.",
+            "de": "Die Internationale Organisation für Normung hat eine Spezifikation (ISO 3591:1977) für ein Weinverkostungsglas. Es besteht aus einem Kelch (einem „länglichen Ei“) auf einem Stiel, der auf einem Fuß ruht. … Die Öffnung ist enger als der gewölbte Teil, um das Bukett zu bündeln. Das Fassungsvermögen beträgt etwa 215 ml, gedacht ist es aber für einen Ausschank von 50 ml.",
+            "it": "L'Organizzazione internazionale per la normazione ha una specifica (ISO 3591:1977) per un bicchiere da degustazione del vino. È costituito da una coppa (un «uovo allungato») sorretta da uno stelo che poggia su una base. … L'apertura è più stretta della parte convessa così da concentrare il bouquet. La capacità è di circa 215 ml, ma è pensato per una mescita di 50 ml.",
+            "nl": "De Internationale Organisatie voor Standaardisatie heeft een specificatie (ISO 3591:1977) voor een wijnproefglas. Het bestaat uit een kelk (een „langgerekt ei”) op een steel die op een voet rust. … De opening is nauwer dan het bolle deel om het boeket te bundelen. De inhoud is ongeveer 215 ml, maar het is bedoeld voor een schenking van 50 ml.",
+            "pt": "A Organização Internacional de Normalização tem uma especificação (ISO 3591:1977) para um copo de prova de vinho. É composto por um bojo (um «ovo alongado») sustentado por uma haste assente numa base. … A abertura é mais estreita do que a parte convexa, para concentrar o bouquet. A capacidade é de cerca de 215 ml, mas destina-se a uma dose de 50 ml."
+          }
+        },
+        {
+          "kind": "history",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#ISO_wine_tasting_glass",
+          "texts": {
+            "en": "The glass of reference is the INAO wine glass, a tool defined by specifications of the French Association for Standardization (AFNOR), which was adopted by INAO as the official glass in 1970, received its standard AFNOR in June 1971 and its ISO 3591 standard in 1972. The INAO has not submitted a file at the National Institute of Industrial Property, it is therefore copied en masse and has gradually replaced other tasting glasses in the world.",
+            "es": "La copa de referencia es la copa de vino del INAO, un instrumento definido por especificaciones de la Asociación Francesa de Normalización (AFNOR), que el INAO adoptó como copa oficial en 1970, recibió su norma AFNOR en junio de 1971 y su norma ISO 3591 en 1972. El INAO no la registró en el Instituto Nacional de la Propiedad Industrial, por lo que se copia en masa y ha ido sustituyendo a otras copas de cata en el mundo.",
+            "ca": "La copa de referència és la copa de vi de l'INAO, un instrument definit per especificacions de l'Associació Francesa de Normalització (AFNOR), que l'INAO va adoptar com a copa oficial el 1970, va rebre la norma AFNOR el juny de 1971 i la norma ISO 3591 el 1972. L'INAO no la va registrar a l'Institut Nacional de la Propietat Industrial, de manera que es copia en massa i ha anat substituint altres copes de tast arreu del món.",
+            "fr": "Le verre de référence est le verre INAO, un instrument défini par des spécifications de l'Association française de normalisation (AFNOR), adopté par l'INAO comme verre officiel en 1970, qui a reçu sa norme AFNOR en juin 1971 et sa norme ISO 3591 en 1972. L'INAO n'ayant pas déposé de dossier à l'Institut national de la propriété industrielle, il est copié en masse et a peu à peu remplacé les autres verres de dégustation dans le monde.",
+            "de": "Das Referenzglas ist das INAO-Weinglas, ein durch Spezifikationen der französischen Normungsorganisation (AFNOR) definiertes Werkzeug, das die INAO 1970 als offizielles Glas übernahm, im Juni 1971 seine AFNOR-Norm und 1972 seine Norm ISO 3591 erhielt. Die INAO hat es nicht beim Nationalen Institut für gewerbliches Eigentum angemeldet; es wird daher massenhaft kopiert und hat nach und nach andere Verkostungsgläser in der Welt ersetzt.",
+            "it": "Il bicchiere di riferimento è il bicchiere da vino INAO, uno strumento definito da specifiche dell'Associazione francese di normazione (AFNOR), adottato dall'INAO come bicchiere ufficiale nel 1970, che ha ricevuto la norma AFNOR nel giugno 1971 e la norma ISO 3591 nel 1972. L'INAO non lo ha depositato presso l'Istituto nazionale della proprietà industriale, per cui viene copiato in massa e ha gradualmente sostituito gli altri bicchieri da degustazione nel mondo.",
+            "nl": "Het referentieglas is het INAO-wijnglas, een instrument gedefinieerd door specificaties van de Franse normalisatievereniging (AFNOR), dat het INAO in 1970 als officieel glas aannam, in juni 1971 zijn AFNOR-norm kreeg en in 1972 zijn ISO 3591-norm. Het INAO heeft het niet gedeponeerd bij het Nationaal Instituut voor Industriële Eigendom; het wordt daarom massaal nagemaakt en heeft geleidelijk andere proefglazen in de wereld vervangen.",
+            "pt": "O copo de referência é o copo de vinho do INAO, um instrumento definido por especificações da Associação Francesa de Normalização (AFNOR), que o INAO adotou como copo oficial em 1970, recebeu a sua norma AFNOR em junho de 1971 e a norma ISO 3591 em 1972. O INAO não o registou no Instituto Nacional da Propriedade Industrial, pelo que é copiado em massa e foi substituindo gradualmente outros copos de prova no mundo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bordeaux",
+      "tastingCode": "bordeaux",
+      "names": {
+        "en": "Bordeaux glass",
+        "es": "Copa de Burdeos",
+        "ca": "Copa de Bordeus",
+        "fr": "Verre à bordeaux",
+        "de": "Bordeauxglas",
+        "it": "Calice Bordeaux",
+        "nl": "Bordeauxglas",
+        "pt": "Copo Bordéus"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Red_wine_glasses",
+          "texts": {
+            "en": "Bordeaux glass: tall with a broad bowl, and is designed for full bodied red wines like Cabernet Sauvignon and Syrah as it directs wine to the back of the mouth.",
+            "es": "Copa de Burdeos: alta y de cáliz ancho, está pensada para vinos tintos con cuerpo como Cabernet Sauvignon y Syrah, ya que dirige el vino hacia el fondo de la boca.",
+            "ca": "Copa de Bordeus: alta i de calze ample, està pensada per a vins negres amb cos com el Cabernet Sauvignon i el Syrah, ja que dirigeix el vi cap al fons de la boca.",
+            "fr": "Verre à bordeaux : haut, avec un large calice, il est conçu pour les vins rouges corsés comme le cabernet sauvignon et la syrah, car il dirige le vin vers le fond de la bouche.",
+            "de": "Bordeauxglas: hoch, mit einem breiten Kelch, gedacht für kräftige Rotweine wie Cabernet Sauvignon und Syrah, da es den Wein in den hinteren Teil des Mundes lenkt.",
+            "it": "Calice Bordeaux: alto e con una coppa ampia, è pensato per vini rossi corposi come Cabernet Sauvignon e Syrah, perché dirige il vino verso il fondo della bocca.",
+            "nl": "Bordeauxglas: hoog, met een brede kelk, bedoeld voor volle rode wijnen zoals cabernet sauvignon en syrah, omdat het de wijn naar achter in de mond leidt.",
+            "pt": "Copo Bordéus: alto e de bojo largo, foi pensado para vinhos tintos encorpados como Cabernet Sauvignon e Syrah, porque dirige o vinho para o fundo da boca."
+          }
+        }
+      ]
+    },
+    {
+      "id": "burgundy",
+      "tastingCode": "burgundy",
+      "names": {
+        "en": "Burgundy glass",
+        "es": "Copa de Borgoña",
+        "ca": "Copa de Borgonya",
+        "fr": "Verre à bourgogne",
+        "de": "Burgunderglas",
+        "it": "Calice Borgogna",
+        "nl": "Bourgogneglas",
+        "pt": "Copo Borgonha"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Red_wine_glasses",
+          "texts": {
+            "en": "Burgundy glass: broader than the Bordeaux glass, it has a bigger bowl to accumulate aromas of more delicate red wines such as Pinot noir. This style of glass directs wine to the tip of the tongue.",
+            "es": "Copa de Borgoña: más ancha que la copa de Burdeos, tiene un cáliz más grande para acumular los aromas de vinos tintos más delicados como el Pinot noir. Este estilo de copa dirige el vino a la punta de la lengua.",
+            "ca": "Copa de Borgonya: més ampla que la copa de Bordeus, té un calze més gran per acumular les aromes de vins negres més delicats com el Pinot noir. Aquest estil de copa dirigeix el vi a la punta de la llengua.",
+            "fr": "Verre à bourgogne : plus large que le verre à bordeaux, il a un calice plus grand pour accumuler les arômes de vins rouges plus délicats comme le pinot noir. Ce style de verre dirige le vin vers le bout de la langue.",
+            "de": "Burgunderglas: breiter als das Bordeauxglas, mit einem größeren Kelch, in dem sich die Aromen zarterer Rotweine wie Pinot Noir sammeln. Diese Glasform lenkt den Wein auf die Zungenspitze.",
+            "it": "Calice Borgogna: più largo del calice Bordeaux, ha una coppa più grande per raccogliere gli aromi di vini rossi più delicati come il Pinot nero. Questo stile di bicchiere dirige il vino sulla punta della lingua.",
+            "nl": "Bourgogneglas: breder dan het bordeauxglas, met een grotere kelk om de aroma's van delicatere rode wijnen zoals pinot noir te verzamelen. Deze glasvorm leidt de wijn naar het puntje van de tong.",
+            "pt": "Copo Borgonha: mais largo do que o copo Bordéus, tem um bojo maior para acumular os aromas de vinhos tintos mais delicados, como o Pinot Noir. Este estilo de copo dirige o vinho para a ponta da língua."
+          }
+        }
+      ]
+    },
+    {
+      "id": "white-wine",
+      "tastingCode": "white_wine",
+      "names": {
+        "en": "White wine glass",
+        "es": "Copa de vino blanco",
+        "ca": "Copa de vi blanc",
+        "fr": "Verre à vin blanc",
+        "de": "Weißweinglas",
+        "it": "Calice da vino bianco",
+        "nl": "Wittewijnglas",
+        "pt": "Copo de vinho branco"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#White_wine_glasses",
+          "texts": {
+            "en": "White wine glasses vary enormously in size and shape, from the delicately tapered Champagne flute, to the wide and shallow glasses used to drink Chardonnay. … White wines which are best served slightly oxidized are generally full-flavored wines, such as oaked chardonnay. For lighter, fresher styles of white wine, oxidation is less desirable as it is seen to mask the delicate nuances of the wine. To preserve a crisp, clean flavored wine, many white wine glasses will have a smaller mouth, which reduces surface area and in turn, the rate of oxidization.",
+            "es": "Las copas de vino blanco varían enormemente en tamaño y forma, desde la delicada flauta de champán, que se estrecha hacia arriba, hasta las copas anchas y poco profundas en que se bebe el Chardonnay. … Los vinos blancos que mejor se sirven algo oxidados son en general vinos de mucho sabor, como el chardonnay con roble. En los estilos de vino blanco más ligeros y frescos, la oxidación es menos deseable, porque se considera que enmascara los matices delicados del vino. Para conservar un vino de sabor nítido y limpio, muchas copas de vino blanco tienen una boca más pequeña, que reduce la superficie y, con ella, la velocidad de oxidación.",
+            "ca": "Les copes de vi blanc varien enormement de mida i forma, des de la delicada flauta de xampany, que s'estreny cap amunt, fins a les copes amples i poc fondes en què es beu el Chardonnay. … Els vins blancs que millor se serveixen una mica oxidats són en general vins de molt de sabor, com el chardonnay amb roure. En els estils de vi blanc més lleugers i frescos, l'oxidació és menys desitjable, perquè es considera que emmascara els matisos delicats del vi. Per conservar un vi de sabor nítid i net, moltes copes de vi blanc tenen una boca més petita, que redueix la superfície i, amb ella, la velocitat d'oxidació.",
+            "fr": "Les verres à vin blanc varient énormément en taille et en forme, de la flûte à champagne délicatement effilée aux verres larges et peu profonds dans lesquels on boit le chardonnay. … Les vins blancs qui gagnent à être servis légèrement oxydés sont en général des vins riches en saveur, comme le chardonnay élevé en fût. Pour les styles de vin blanc plus légers et plus frais, l'oxydation est moins souhaitable, car elle est censée masquer les nuances délicates du vin. Pour préserver un vin vif et net, beaucoup de verres à vin blanc ont une ouverture plus petite, qui réduit la surface et donc la vitesse d'oxydation.",
+            "de": "Weißweingläser unterscheiden sich in Größe und Form enorm, von der zart verjüngten Sektflöte bis zu den weiten, flachen Gläsern, aus denen Chardonnay getrunken wird. … Weißweine, die leicht oxidiert am besten zur Geltung kommen, sind meist geschmacksintensive Weine wie im Holz ausgebauter Chardonnay. Bei leichteren, frischeren Weißweinstilen ist Oxidation weniger erwünscht, da sie als Überdeckung der feinen Nuancen des Weins gilt. Um einen frischen, klaren Geschmack zu bewahren, haben viele Weißweingläser eine kleinere Öffnung, die die Oberfläche und damit die Oxidationsgeschwindigkeit verringert.",
+            "it": "I bicchieri da vino bianco variano enormemente per dimensioni e forma, dalla flûte da champagne delicatamente affusolata ai bicchieri larghi e bassi in cui si beve lo Chardonnay. … I vini bianchi che si servono meglio leggermente ossidati sono in genere vini di sapore pieno, come lo chardonnay affinato in legno. Per gli stili di vino bianco più leggeri e freschi, l'ossidazione è meno desiderabile perché si ritiene che copra le sfumature delicate del vino. Per preservare un vino dal sapore fresco e pulito, molti bicchieri da vino bianco hanno un'imboccatura più piccola, che riduce la superficie e quindi la velocità di ossidazione.",
+            "nl": "Wittewijnglazen verschillen enorm in grootte en vorm, van de sierlijk taps toelopende champagneflûte tot de wijde, ondiepe glazen waaruit chardonnay wordt gedronken. … Witte wijnen die het best licht geoxideerd worden geschonken, zijn meestal smaakrijke wijnen, zoals op hout gerijpte chardonnay. Bij lichtere, frissere stijlen van witte wijn is oxidatie minder wenselijk, omdat die de fijne nuances van de wijn zou maskeren. Om een frisse, zuivere smaak te bewaren, hebben veel wittewijnglazen een kleinere opening, die het oppervlak en daarmee de oxidatiesnelheid verkleint.",
+            "pt": "Os copos de vinho branco variam enormemente em tamanho e forma, desde a flûte de champanhe, delicadamente afunilada, até aos copos largos e pouco fundos em que se bebe Chardonnay. … Os vinhos brancos que melhor se servem ligeiramente oxidados são em geral vinhos de sabor intenso, como o chardonnay estagiado em madeira. Nos estilos de vinho branco mais leves e frescos, a oxidação é menos desejável, porque se considera que mascara os matizes delicados do vinho. Para preservar um vinho de sabor fresco e limpo, muitos copos de vinho branco têm uma abertura mais pequena, que reduz a superfície e, com ela, a velocidade de oxidação."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flute",
+      "tastingCode": "flute",
+      "names": {
+        "en": "Champagne flute",
+        "es": "Copa de flauta",
+        "ca": "Copa de flauta",
+        "fr": "Flûte à champagne",
+        "de": "Sektflöte",
+        "it": "Flûte",
+        "nl": "Champagneflûte",
+        "pt": "Flûte"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Champagne_glass#Flute",
+          "texts": {
+            "en": "The champagne flute (French: flûte à champagne) is a stem glass with either a tall tapered conical shape or elongated slender bowl, generally holding about 180 to 200 ml (6.1 to 6.8 US fl oz) of liquid. … This inward taper is designed to retain champagne's signature carbonation by reducing the surface area for it to escape.",
+            "es": "La flauta de champán (en francés, flûte à champagne) es una copa de tallo con forma cónica alta que se estrecha hacia arriba o con un cáliz alargado y esbelto, y suele contener entre 180 y 200 ml de líquido. … Ese estrechamiento hacia dentro está pensado para conservar el gas característico del champán, reduciendo la superficie por la que se escapa.",
+            "ca": "La flauta de xampany (en francès, flûte à champagne) és una copa de tija amb forma cònica alta que s'estreny cap amunt o amb un calze allargat i esvelt, i sol contenir entre 180 i 200 ml de líquid. … Aquest estrenyiment cap endins està pensat per conservar el gas característic del xampany, reduint la superfície per on s'escapa.",
+            "fr": "La flûte à champagne est un verre à pied de forme conique haute et effilée ou au calice allongé et élancé, contenant en général de 180 à 200 ml de liquide. … Ce resserrement vers l'intérieur est conçu pour retenir l'effervescence caractéristique du champagne, en réduisant la surface par laquelle elle s'échappe.",
+            "de": "Die Sektflöte (französisch flûte à champagne) ist ein Stielglas mit hoher, sich verjüngender Kegelform oder mit einem langgestreckten, schlanken Kelch, das meist etwa 180 bis 200 ml Flüssigkeit fasst. … Die Verjüngung nach innen soll die typische Kohlensäure des Champagners halten, indem sie die Oberfläche verkleinert, über die sie entweicht.",
+            "it": "La flûte da champagne (in francese flûte à champagne) è un bicchiere a stelo dalla forma conica alta e affusolata o con una coppa allungata e slanciata, che contiene in genere da 180 a 200 ml di liquido. … Il restringimento verso l'interno serve a trattenere l'effervescenza caratteristica dello champagne, riducendo la superficie da cui sfugge.",
+            "nl": "De champagneflûte (Frans: flûte à champagne) is een steelglas met een hoge, taps toelopende kegelvorm of een langgerekte, slanke kelk, dat meestal zo'n 180 tot 200 ml vloeistof bevat. … De vernauwing naar binnen is bedoeld om de kenmerkende koolzuur van champagne vast te houden door het oppervlak te verkleinen waarlangs die ontsnapt.",
+            "pt": "A flûte de champanhe (em francês, flûte à champagne) é um copo de pé com forma cónica alta e afunilada ou com um bojo alongado e esguio, que leva em geral cerca de 180 a 200 ml de líquido. … Este afunilamento para dentro destina-se a reter o gás característico do champanhe, reduzindo a superfície por onde se escapa."
+          }
+        },
+        {
+          "kind": "history",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Champagne_glass#Flute",
+          "texts": {
+            "en": "The earliest examples of flute-like glasses date back to the Roman era. In modern times those made at Murano near Venice, being of fine craftsmanship, greatly grew in popularity during the 16th century and were subsequently exported and mimicked in England and the Netherlands. During the late 17th century it was aggressively promoted as \"the glass of fashion\" by Charles de Saint-Évremond, while he was in exile at the court of Charles II, and its popularity grew as a champagne glass throughout the 18th century in England and France.",
+            "es": "Los primeros ejemplos de copas parecidas a la flauta se remontan a la época romana. En la Edad Moderna, las fabricadas en Murano, cerca de Venecia, de fina factura, ganaron mucha popularidad en el siglo XVI y después se exportaron e imitaron en Inglaterra y los Países Bajos. A finales del siglo XVII, Charles de Saint-Évremond la promovió con empeño como «la copa de moda» mientras estaba exiliado en la corte de Carlos II, y su popularidad como copa de champán creció a lo largo del siglo XVIII en Inglaterra y Francia.",
+            "ca": "Els primers exemples de copes semblants a la flauta es remunten a l'època romana. A l'edat moderna, les fabricades a Murano, prop de Venècia, de factura fina, van guanyar molta popularitat al segle XVI i després es van exportar i imitar a Anglaterra i els Països Baixos. A finals del segle XVII, Charles de Saint-Évremond la va promoure amb insistència com «la copa de moda» mentre era exiliat a la cort de Carles II, i la seva popularitat com a copa de xampany va créixer al llarg del segle XVIII a Anglaterra i França.",
+            "fr": "Les premiers verres en forme de flûte remontent à l'époque romaine. À l'époque moderne, ceux fabriqués à Murano, près de Venise, d'une facture raffinée, gagnèrent beaucoup en popularité au XVIe siècle avant d'être exportés et imités en Angleterre et aux Pays-Bas. À la fin du XVIIe siècle, Charles de Saint-Évremond la promut avec ardeur comme « le verre à la mode » pendant son exil à la cour de Charles II, et sa popularité comme verre à champagne grandit tout au long du XVIIIe siècle en Angleterre et en France.",
+            "de": "Die frühesten flötenartigen Gläser stammen aus der Römerzeit. In der Neuzeit wurden die in Murano bei Venedig gefertigten, handwerklich feinen Gläser im 16. Jahrhundert sehr beliebt und später nach England und in die Niederlande exportiert und dort nachgeahmt. Im späten 17. Jahrhundert pries Charles de Saint-Évremond sie während seines Exils am Hof Karls II. eifrig als „das Glas der Mode“ an, und ihre Beliebtheit als Champagnerglas wuchs im Lauf des 18. Jahrhunderts in England und Frankreich.",
+            "it": "I primi esempi di bicchieri simili alla flûte risalgono all'epoca romana. In età moderna quelli fabbricati a Murano, vicino a Venezia, di fine fattura, divennero molto popolari nel Cinquecento e furono poi esportati e imitati in Inghilterra e nei Paesi Bassi. Alla fine del Seicento Charles de Saint-Évremond la promosse con insistenza come «il bicchiere alla moda» mentre era in esilio alla corte di Carlo II, e la sua popolarità come bicchiere da champagne crebbe per tutto il Settecento in Inghilterra e in Francia.",
+            "nl": "De vroegste fluitachtige glazen dateren uit de Romeinse tijd. In de nieuwe tijd werden de fijn vervaardigde glazen uit Murano bij Venetië in de zestiende eeuw zeer populair en daarna naar Engeland en de Nederlanden uitgevoerd en daar nagemaakt. Aan het eind van de zeventiende eeuw prees Charles de Saint-Évremond het tijdens zijn ballingschap aan het hof van Karel II nadrukkelijk aan als „het modieuze glas”, en de populariteit ervan als champagneglas groeide in de loop van de achttiende eeuw in Engeland en Frankrijk.",
+            "pt": "Os primeiros exemplos de copos semelhantes à flûte remontam à época romana. Na Idade Moderna, os fabricados em Murano, perto de Veneza, de fino acabamento, ganharam grande popularidade no século XVI e foram depois exportados e imitados em Inglaterra e nos Países Baixos. No final do século XVII, Charles de Saint-Évremond promoveu-o com insistência como «o copo da moda» quando estava exilado na corte de Carlos II, e a sua popularidade como copo de champanhe cresceu ao longo do século XVIII em Inglaterra e em França."
+          }
+        }
+      ]
+    },
+    {
+      "id": "coupe",
+      "tastingCode": "coupe",
+      "names": {
+        "en": "Champagne coupe",
+        "es": "Copa coupe",
+        "ca": "Copa coupe",
+        "fr": "Coupe à champagne",
+        "de": "Sektschale",
+        "it": "Coppa da champagne",
+        "nl": "Champagnecoupe",
+        "pt": "Taça coupe"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Champagne_glass#Coupe",
+          "texts": {
+            "en": "The champagne coupe is a shallow, broad-bowled saucer shaped stemmed glass generally capable of containing 180 to 240 ml (6.1 to 8.1 US fl oz) of liquid.",
+            "es": "La coupe de champán es una copa de tallo con forma de platillo, de cáliz ancho y poco profundo, que suele poder contener entre 180 y 240 ml de líquido.",
+            "ca": "La coupe de xampany és una copa de tija en forma de platet, de calze ample i poc fondo, que sol poder contenir entre 180 i 240 ml de líquid.",
+            "fr": "La coupe à champagne est un verre à pied en forme de soucoupe, au calice large et peu profond, pouvant contenir en général de 180 à 240 ml de liquide.",
+            "de": "Die Sektschale ist ein flaches, untertassenförmiges Stielglas mit weitem Kelch, das meist 180 bis 240 ml Flüssigkeit fassen kann.",
+            "it": "La coppa da champagne è un bicchiere a stelo a forma di piattino, con una coppa larga e bassa, che può contenere in genere da 180 a 240 ml di liquido.",
+            "nl": "De champagnecoupe is een ondiep, schoteltjesvormig steelglas met een brede kelk, dat meestal 180 tot 240 ml vloeistof kan bevatten.",
+            "pt": "A taça coupe de champanhe é um copo de pé em forma de pires, de bojo largo e pouco fundo, que leva em geral entre 180 e 240 ml de líquido."
+          }
+        },
+        {
+          "kind": "history",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Champagne_glass#Coupe",
+          "texts": {
+            "en": "Originally called a tazza (cup), it first appeared circa 1663, when it was created by Venetian glassmakers employed at a Greenwich glass factory owned by the Duke of Buckingham. … The coupe was fashionable in France from its introduction in the 18th century until the 1970s, and in the United States from the 1930s to the 1980s.",
+            "es": "Llamada al principio tazza (taza), apareció hacia 1663, cuando la crearon vidrieros venecianos empleados en una fábrica de vidrio de Greenwich propiedad del duque de Buckingham. … La coupe estuvo de moda en Francia desde su llegada en el siglo XVIII hasta la década de 1970, y en Estados Unidos desde la de 1930 hasta la de 1980.",
+            "ca": "Anomenada al principi tazza (tassa), va aparèixer cap al 1663, quan la van crear vidriers venecians que treballaven en una fàbrica de vidre de Greenwich propietat del duc de Buckingham. … La coupe va estar de moda a França des de la seva arribada al segle XVIII fins a la dècada de 1970, i als Estats Units des de la de 1930 fins a la de 1980.",
+            "fr": "Appelée à l'origine tazza (tasse), elle apparut vers 1663, créée par des verriers vénitiens employés dans une verrerie de Greenwich appartenant au duc de Buckingham. … La coupe fut à la mode en France de son introduction au XVIIIe siècle jusqu'aux années 1970, et aux États-Unis des années 1930 aux années 1980.",
+            "de": "Ursprünglich tazza (Schale) genannt, kam sie um 1663 auf, als venezianische Glasmacher sie in einer Glashütte in Greenwich schufen, die dem Herzog von Buckingham gehörte. … In Frankreich war die Sektschale von ihrer Einführung im 18. Jahrhundert bis in die 1970er Jahre in Mode, in den Vereinigten Staaten von den 1930er bis in die 1980er Jahre.",
+            "it": "Chiamata in origine tazza, comparve intorno al 1663, creata da vetrai veneziani impiegati in una vetreria di Greenwich di proprietà del duca di Buckingham. … La coppa fu di moda in Francia dalla sua introduzione nel Settecento fino agli anni settanta del Novecento, e negli Stati Uniti dagli anni trenta agli anni ottanta.",
+            "nl": "Oorspronkelijk tazza (kom) genoemd, verscheen ze rond 1663, gemaakt door Venetiaanse glasblazers in dienst van een glasfabriek in Greenwich die eigendom was van de hertog van Buckingham. … De coupe was in Frankrijk in de mode vanaf haar introductie in de achttiende eeuw tot de jaren zeventig, en in de Verenigde Staten van de jaren dertig tot de jaren tachtig.",
+            "pt": "Chamada originalmente tazza (taça), surgiu por volta de 1663, criada por vidreiros venezianos empregados numa fábrica de vidro de Greenwich que pertencia ao duque de Buckingham. … A taça coupe esteve na moda em França desde a sua introdução no século XVIII até à década de 1970, e nos Estados Unidos dos anos 1930 aos anos 1980."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tulip",
+      "tastingCode": "tulip",
+      "names": {
+        "en": "Tulip glass",
+        "es": "Copa de tulipa",
+        "ca": "Copa de tulipa",
+        "fr": "Verre tulipe",
+        "de": "Tulpenglas",
+        "it": "Bicchiere a tulipano",
+        "nl": "Tulpglas",
+        "pt": "Copo tulipa"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Champagne_glass#Tulip",
+          "texts": {
+            "en": "Champagne is also served in a tulip glass. The white wine tulip is distinguishable from the champagne flute by its wider, flared body and mouth. Some oenophiles (wine lovers) prefer the tulip glass, as it permits the drinker to get more of the aroma than a traditional flute while the mouth is still narrow enough to avoid quick loss of carbonation.",
+            "es": "El champán también se sirve en copa de tulipa. La tulipa de vino blanco se distingue de la flauta de champán por su cuerpo y su boca más anchos y abiertos. Algunos enófilos prefieren la tulipa, porque deja percibir más aroma que una flauta tradicional y su boca sigue siendo lo bastante estrecha para que el gas no se pierda deprisa.",
+            "ca": "El xampany també se serveix en copa de tulipa. La tulipa de vi blanc es distingeix de la flauta de xampany pel cos i la boca més amples i oberts. Alguns enòfils prefereixen la tulipa, perquè deixa percebre més aroma que una flauta tradicional i la boca continua sent prou estreta perquè el gas no es perdi de pressa.",
+            "fr": "Le champagne se sert aussi dans un verre tulipe. La tulipe à vin blanc se distingue de la flûte à champagne par son corps et son ouverture plus larges et évasés. Certains œnophiles préfèrent la tulipe, qui laisse percevoir davantage d'arômes qu'une flûte traditionnelle tout en gardant une ouverture assez étroite pour éviter une perte rapide de l'effervescence.",
+            "de": "Champagner wird auch im Tulpenglas serviert. Die Weißweintulpe unterscheidet sich von der Sektflöte durch ihren weiteren, ausgestellten Körper und Rand. Manche Weinliebhaber ziehen das Tulpenglas vor, weil es mehr Aroma wahrnehmen lässt als eine herkömmliche Flöte, während die Öffnung eng genug bleibt, um einen schnellen Verlust der Kohlensäure zu vermeiden.",
+            "it": "Lo champagne si serve anche nel bicchiere a tulipano. Il tulipano da vino bianco si distingue dalla flûte da champagne per il corpo e l'imboccatura più larghi e svasati. Alcuni enofili preferiscono il tulipano perché permette di cogliere più aroma di una flûte tradizionale, mentre l'imboccatura resta abbastanza stretta da evitare una rapida perdita dell'effervescenza.",
+            "nl": "Champagne wordt ook in een tulpglas geschonken. De wittewijntulp onderscheidt zich van de champagneflûte door een wijder, uitlopend lichaam en een wijdere opening. Sommige wijnliefhebbers geven de voorkeur aan het tulpglas, omdat het meer aroma laat waarnemen dan een traditionele flûte terwijl de opening nauw genoeg blijft om snel verlies van koolzuur te voorkomen.",
+            "pt": "O champanhe também se serve em copo tulipa. A tulipa de vinho branco distingue-se da flûte de champanhe pelo corpo e pela abertura mais largos e abertos. Alguns enófilos preferem a tulipa, porque permite sentir mais aroma do que uma flûte tradicional, enquanto a abertura continua suficientemente estreita para evitar uma perda rápida do gás."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sherry",
+      "tastingCode": "copita",
+      "names": {
+        "en": "Sherry glass (copita)",
+        "es": "Copa de jerez (copita, catavino)",
+        "ca": "Copa de xerès (copita)",
+        "fr": "Verre à xérès (copita)",
+        "de": "Sherryglas (Copita)",
+        "it": "Bicchiere da sherry (copita)",
+        "nl": "Sherryglas (copita)",
+        "pt": "Copo de xerez (copita)"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Sherry_glass",
+          "texts": {
+            "en": "A sherry glass or schooner is drinkware generally used for serving aromatic alcoholic beverages, such as sherry, port, aperitifs, and liqueurs, and layered shooters. The copita, with its aroma-enhancing narrow taper, is a type of sherry glass.",
+            "es": "La copa de jerez es un recipiente que se usa en general para servir bebidas alcohólicas aromáticas, como el jerez, el oporto, los aperitivos y los licores, y chupitos por capas. La copita, que se estrecha hacia arriba y realza el aroma, es un tipo de copa de jerez.",
+            "ca": "La copa de xerès és un recipient que s'utilitza en general per servir begudes alcohòliques aromàtiques, com el xerès, el porto, els aperitius i els licors, i xarrups per capes. La copita, que s'estreny cap amunt i realça l'aroma, és un tipus de copa de xerès.",
+            "fr": "Le verre à xérès est un récipient généralement utilisé pour servir des boissons alcoolisées aromatiques, comme le xérès, le porto, les apéritifs et les liqueurs, ainsi que des shooters en couches. La copita, effilée pour mettre l'arôme en valeur, est un type de verre à xérès.",
+            "de": "Das Sherryglas ist ein Trinkgefäß, das meist für aromatische alkoholische Getränke wie Sherry, Portwein, Aperitifs und Liköre sowie für geschichtete Shots verwendet wird. Die Copita, die sich zur Betonung des Aromas nach oben verjüngt, ist eine Art Sherryglas.",
+            "it": "Il bicchiere da sherry è un recipiente usato in genere per servire bevande alcoliche aromatiche come sherry, porto, aperitivi e liquori, e shot a strati. La copita, con il suo restringimento che esalta l'aroma, è un tipo di bicchiere da sherry.",
+            "nl": "Het sherryglas is drinkgerei dat meestal wordt gebruikt om aromatische alcoholische dranken te schenken, zoals sherry, port, aperitieven en likeuren, en gelaagde shots. De copita, die taps toeloopt om het aroma te versterken, is een soort sherryglas.",
+            "pt": "O copo de xerez é um recipiente usado em geral para servir bebidas alcoólicas aromáticas, como xerez, vinho do Porto, aperitivos e licores, e shots em camadas. A copita, afunilada para realçar o aroma, é um tipo de copo de xerez."
+          }
+        },
+        {
+          "kind": "custom",
+          "from": "es",
+          "sourceUrl": "https://es.wikipedia.org/wiki/Copa_de_degustaci%C3%B3n",
+          "texts": {
+            "es": "En Andalucía se denomina catavino a una copa de diseño determinado, en la que se sirven los jereces y los vinos de Montilla-Moriles. El vino se escancia en esta copa desde el barril, usando la venencia o la botella.",
+            "en": "In Andalusia, catavino is the name of a glass of a particular design in which sherries and the wines of Montilla-Moriles are served. The wine is poured into this glass from the barrel, with the venencia, or from the bottle.",
+            "ca": "A Andalusia s'anomena catavino una copa d'un disseny determinat, en què se serveixen els xereços i els vins de Montilla-Moriles. El vi s'aboca en aquesta copa des de la bóta, amb la venencia, o des de l'ampolla.",
+            "fr": "En Andalousie, on appelle catavino un verre d'une forme déterminée, dans lequel on sert les xérès et les vins de Montilla-Moriles. Le vin y est versé depuis le tonneau, à l'aide de la venencia, ou depuis la bouteille.",
+            "de": "In Andalusien heißt Catavino ein Glas bestimmter Form, in dem Sherrys und die Weine aus Montilla-Moriles serviert werden. Der Wein wird mit der Venencia aus dem Fass oder aus der Flasche in dieses Glas eingeschenkt.",
+            "it": "In Andalusia si chiama catavino un bicchiere di forma determinata in cui si servono gli sherry e i vini di Montilla-Moriles. Il vino vi si versa dalla botte, con la venencia, o dalla bottiglia.",
+            "nl": "In Andalusië heet catavino een glas van een bepaalde vorm waarin sherry's en de wijnen van Montilla-Moriles worden geschonken. De wijn wordt met de venencia uit het vat of uit de fles in dit glas geschonken.",
+            "pt": "Na Andaluzia chama-se catavino a um copo de desenho determinado, em que se servem os xerezes e os vinhos de Montilla-Moriles. O vinho é deitado neste copo a partir da barrica, com a venencia, ou da garrafa."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tumbler",
+      "tastingCode": "tumbler",
+      "names": {
+        "en": "Stemless glass",
+        "es": "Vaso sin tallo",
+        "ca": "Got sense tija",
+        "fr": "Verre sans pied",
+        "de": "Glas ohne Stiel",
+        "it": "Bicchiere senza stelo",
+        "nl": "Glas zonder steel",
+        "pt": "Copo sem pé"
+      },
+      "passages": [
+        {
+          "kind": "what",
+          "from": "en",
+          "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Shapes",
+          "texts": {
+            "en": "In addition, \"stemless\" wine glasses (tumblers) are available in a variety of sizes and shapes. The latter are typically used more casually than their traditional counterparts.",
+            "es": "Además, hay copas de vino «sin tallo» (vasos) de distintos tamaños y formas. Estas suelen usarse de manera más informal que las tradicionales.",
+            "ca": "A més, hi ha copes de vi «sense tija» (gots) de mides i formes diverses. Aquestes se solen fer servir de manera més informal que les tradicionals.",
+            "fr": "Il existe aussi des verres à vin « sans pied » (gobelets) de tailles et de formes variées. Ils s'emploient en général de façon plus informelle que les verres traditionnels.",
+            "de": "Daneben gibt es „stiellose“ Weingläser (Becher) in vielen Größen und Formen. Sie werden meist zwangloser verwendet als ihre traditionellen Gegenstücke.",
+            "it": "Esistono inoltre bicchieri da vino «senza stelo» (tumbler) di varie dimensioni e forme. Questi si usano di solito in modo più informale dei calici tradizionali.",
+            "nl": "Daarnaast zijn er „steelloze” wijnglazen (tumblers) in allerlei maten en vormen. Die worden meestal informeler gebruikt dan de traditionele glazen.",
+            "pt": "Há também copos de vinho «sem pé» (tumblers) de vários tamanhos e formas. Estes usam-se em geral de modo mais informal do que os tradicionais."
+          }
+        }
+      ]
+    }
+  ],
+  "servedIn": [
+    {
+      "topic": "red-wine",
+      "glasses": [
+        "bordeaux",
+        "burgundy"
+      ],
+      "from": "en",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Red_wine_glasses",
+      "texts": {
+        "en": "Glasses for red wine are characterized by their rounder, wider bowl, which increases exposure to oxygen and promotes oxidation of phenolic compounds.",
+        "es": "Las copas de vino tinto se caracterizan por un cáliz más redondo y ancho, que aumenta la exposición al oxígeno y favorece la oxidación de los compuestos fenólicos.",
+        "ca": "Les copes de vi negre es caracteritzen per un calze més rodó i ample, que augmenta l'exposició a l'oxigen i afavoreix l'oxidació dels compostos fenòlics.",
+        "fr": "Les verres à vin rouge se caractérisent par un calice plus rond et plus large, qui augmente l'exposition à l'oxygène et favorise l'oxydation des composés phénoliques.",
+        "de": "Rotweingläser zeichnen sich durch einen runderen, weiteren Kelch aus, der den Kontakt mit Sauerstoff erhöht und die Oxidation phenolischer Verbindungen fördert.",
+        "it": "I bicchieri da vino rosso si distinguono per una coppa più rotonda e larga, che aumenta l'esposizione all'ossigeno e favorisce l'ossidazione dei composti fenolici.",
+        "nl": "Glazen voor rode wijn kenmerken zich door een rondere, wijdere kelk, die de blootstelling aan zuurstof vergroot en de oxidatie van fenolische verbindingen bevordert.",
+        "pt": "Os copos de vinho tinto caracterizam-se por um bojo mais redondo e largo, que aumenta a exposição ao oxigénio e favorece a oxidação dos compostos fenólicos."
+      }
+    },
+    {
+      "topic": "white-wine",
+      "glasses": [
+        "white-wine"
+      ],
+      "from": "en",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#White_wine_glasses",
+      "texts": {
+        "en": "White wine glasses vary enormously in size and shape, from the delicately tapered Champagne flute, to the wide and shallow glasses used to drink Chardonnay.",
+        "es": "Las copas de vino blanco varían enormemente en tamaño y forma, desde la delicada flauta de champán, que se estrecha hacia arriba, hasta las copas anchas y poco profundas en que se bebe el Chardonnay.",
+        "ca": "Les copes de vi blanc varien enormement de mida i forma, des de la delicada flauta de xampany, que s'estreny cap amunt, fins a les copes amples i poc fondes en què es beu el Chardonnay.",
+        "fr": "Les verres à vin blanc varient énormément en taille et en forme, de la flûte à champagne délicatement effilée aux verres larges et peu profonds dans lesquels on boit le chardonnay.",
+        "de": "Weißweingläser unterscheiden sich in Größe und Form enorm, von der zart verjüngten Sektflöte bis zu den weiten, flachen Gläsern, aus denen Chardonnay getrunken wird.",
+        "it": "I bicchieri da vino bianco variano enormemente per dimensioni e forma, dalla flûte da champagne delicatamente affusolata ai bicchieri larghi e bassi in cui si beve lo Chardonnay.",
+        "nl": "Wittewijnglazen verschillen enorm in grootte en vorm, van de sierlijk taps toelopende champagneflûte tot de wijde, ondiepe glazen waaruit chardonnay wordt gedronken.",
+        "pt": "Os copos de vinho branco variam enormemente em tamanho e forma, desde a flûte de champanhe, delicadamente afunilada, até aos copos largos e pouco fundos em que se bebe Chardonnay."
+      }
+    },
+    {
+      "topic": "sparkling-wine",
+      "glasses": [
+        "flute",
+        "coupe",
+        "tulip"
+      ],
+      "from": "en",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Champagne_glass",
+      "texts": {
+        "en": "A champagne glass is stemware designed for champagne and other sparkling wines. The two most common forms are the flute and coupe, both stemmed; holding the glass by the stem prevents warming the drink. Champagne can also be drunk from a normal wine glass, which allows better appreciation of the flavor, at the expense of accentuating the bubbles less.",
+        "es": "La copa de champán es una copa de tallo pensada para el champán y otros vinos espumosos. Las dos formas más comunes son la flauta y la coupe, ambas con tallo; sujetar la copa por el tallo evita calentar la bebida. El champán también puede beberse en una copa de vino normal, que permite apreciar mejor el sabor, a costa de realzar menos las burbujas.",
+        "ca": "La copa de xampany és una copa de tija pensada per al xampany i altres vins escumosos. Les dues formes més comunes són la flauta i la coupe, totes dues amb tija; agafar la copa per la tija evita escalfar la beguda. El xampany també es pot beure en una copa de vi normal, que permet apreciar millor el sabor, a costa de realçar menys les bombolles.",
+        "fr": "Le verre à champagne est un verre à pied conçu pour le champagne et les autres vins effervescents. Les deux formes les plus courantes sont la flûte et la coupe, toutes deux à pied ; tenir le verre par le pied évite de réchauffer la boisson. Le champagne peut aussi se boire dans un verre à vin ordinaire, qui permet de mieux en apprécier la saveur, au prix de bulles moins mises en valeur.",
+        "de": "Ein Champagnerglas ist ein Stielglas für Champagner und andere Schaumweine. Die beiden häufigsten Formen sind Flöte und Schale, beide mit Stiel; wer das Glas am Stiel hält, wärmt das Getränk nicht an. Champagner kann auch aus einem gewöhnlichen Weinglas getrunken werden, in dem sich der Geschmack besser erschließt, die Perlage aber weniger zur Geltung kommt.",
+        "it": "Il bicchiere da champagne è un bicchiere a stelo pensato per lo champagne e gli altri vini spumanti. Le due forme più comuni sono la flûte e la coppa, entrambe a stelo; tenere il bicchiere per lo stelo evita di scaldare la bevanda. Lo champagne si può bere anche in un normale bicchiere da vino, che permette di apprezzarne meglio il sapore, a scapito di un perlage meno messo in risalto.",
+        "nl": "Een champagneglas is een steelglas voor champagne en andere mousserende wijnen. De twee meest voorkomende vormen zijn de flûte en de coupe, allebei met steel; wie het glas bij de steel vasthoudt, warmt de drank niet op. Champagne kan ook uit een gewoon wijnglas worden gedronken, waarin de smaak beter tot zijn recht komt, ten koste van minder nadruk op de bubbels.",
+        "pt": "O copo de champanhe é um copo de pé pensado para o champanhe e outros vinhos espumantes. As duas formas mais comuns são a flûte e a taça coupe, ambas com pé; segurar o copo pelo pé evita aquecer a bebida. O champanhe também pode beber-se num copo de vinho normal, que permite apreciar melhor o sabor, à custa de realçar menos as bolhas."
+      }
+    },
+    {
+      "topic": "fortified-wine",
+      "glasses": [
+        "sherry"
+      ],
+      "from": "en",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wine_glass#Sherry_glass",
+      "texts": {
+        "en": "A sherry glass or schooner is drinkware generally used for serving aromatic alcoholic beverages, such as sherry, port, aperitifs, and liqueurs, and layered shooters.",
+        "es": "La copa de jerez es un recipiente que se usa en general para servir bebidas alcohólicas aromáticas, como el jerez, el oporto, los aperitivos y los licores, y chupitos por capas.",
+        "ca": "La copa de xerès és un recipient que s'utilitza en general per servir begudes alcohòliques aromàtiques, com el xerès, el porto, els aperitius i els licors, i xarrups per capes.",
+        "fr": "Le verre à xérès est un récipient généralement utilisé pour servir des boissons alcoolisées aromatiques, comme le xérès, le porto, les apéritifs et les liqueurs, ainsi que des shooters en couches.",
+        "de": "Das Sherryglas ist ein Trinkgefäß, das meist für aromatische alkoholische Getränke wie Sherry, Portwein, Aperitifs und Liköre sowie für geschichtete Shots verwendet wird.",
+        "it": "Il bicchiere da sherry è un recipiente usato in genere per servire bevande alcoliche aromatiche come sherry, porto, aperitivi e liquori, e shot a strati.",
+        "nl": "Het sherryglas is drinkgerei dat meestal wordt gebruikt om aromatische alcoholische dranken te schenken, zoals sherry, port, aperitieven en likeuren, en gelaagde shots.",
+        "pt": "O copo de xerez é um recipiente usado em geral para servir bebidas alcoólicas aromáticas, como xerez, vinho do Porto, aperitivos e licores, e shots em camadas."
+      }
+    },
+    {
+      "topic": "fino",
+      "glasses": [
+        "sherry"
+      ],
+      "from": "es",
+      "sourceUrl": "https://es.wikipedia.org/wiki/Copa_de_degustaci%C3%B3n",
+      "texts": {
+        "es": "En Andalucía se denomina catavino a una copa de diseño determinado, en la que se sirven los jereces y los vinos de Montilla-Moriles.",
+        "en": "In Andalusia, catavino is the name of a glass of a particular design in which sherries and the wines of Montilla-Moriles are served.",
+        "ca": "A Andalusia s'anomena catavino una copa d'un disseny determinat, en què se serveixen els xereços i els vins de Montilla-Moriles.",
+        "fr": "En Andalousie, on appelle catavino un verre d'une forme déterminée, dans lequel on sert les xérès et les vins de Montilla-Moriles.",
+        "de": "In Andalusien heißt Catavino ein Glas bestimmter Form, in dem Sherrys und die Weine aus Montilla-Moriles serviert werden.",
+        "it": "In Andalusia si chiama catavino un bicchiere di forma determinata in cui si servono gli sherry e i vini di Montilla-Moriles.",
+        "nl": "In Andalusië heet catavino een glas van een bepaalde vorm waarin sherry's en de wijnen van Montilla-Moriles worden geschonken.",
+        "pt": "Na Andaluzia chama-se catavino a um copo de desenho determinado, em que se servem os xerezes e os vinhos de Montilla-Moriles."
+      }
+    }
+  ]
+}

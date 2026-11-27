@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Grapes",
         "regions": "Appellations",
-        "topics": "Styles and methods"
+        "topics": "Styles and methods",
+        "glasses": "Glasses"
       },
       "search": "Search",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Swiss Federal Office for Agriculture (FOAG), harvest {{campaign}}",
     "glanceSourceLombardia": "Source: Regione Lombardia, area claimed at the {{campaign}} harvest · CC0",
     "glanceSourceUmbria": "Source: Regione Umbria, wine certified for its DO in {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (Hungarian statistics), vineyards {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (Hungarian statistics), vineyards {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "What it is",
+        "history": "History",
+        "caveat": "Shape and taste",
+        "custom": "Custom"
+      },
+      "missing": "This glass is not in the library.",
+      "drawingNote": "Drawn by the app, as a guide.",
+      "forKinds": "What it is for",
+      "kindLink": "This kind of wine",
+      "servedIn": "Served in"
+    }
   },
   "space": {
     "switchLabel": "Active Space",
@@ -1400,7 +1414,11 @@
       "above": "Above expectations",
       "bead_fine": "Fine",
       "bead_medium": "Medium",
-      "bead_coarse": "Coarse"
+      "bead_coarse": "Coarse",
+      "iso": "ISO tasting glass",
+      "white_wine": "White wine glass",
+      "coupe": "Coupe",
+      "copita": "Copita / sherry"
     },
     "hueOption": {
       "straw": "Straw",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Hide the aroma wheel",
       "open": "Choose on the aroma wheel"
-    }
+    },
+    "glassLibrary": "What each glass is, in the library"
   },
   "dataRights": {
     "accountScheduled": "Account deletion is scheduled in {{days}} days.",

@@ -6270,10 +6270,14 @@
                   "glass": {
                     "type": "string",
                     "enum": [
+                      "iso",
                       "tulip",
                       "bordeaux",
                       "burgundy",
+                      "white_wine",
                       "flute",
+                      "coupe",
+                      "copita",
                       "small_wine",
                       "tumbler",
                       "restaurant_generic",
@@ -6830,10 +6834,14 @@
               "glass": {
                 "type": "string",
                 "enum": [
+                  "iso",
                   "tulip",
                   "bordeaux",
                   "burgundy",
+                  "white_wine",
                   "flute",
+                  "coupe",
+                  "copita",
                   "small_wine",
                   "tumbler",
                   "restaurant_generic",
@@ -9890,10 +9898,14 @@
               "glass": {
                 "type": "string",
                 "enum": [
+                  "iso",
                   "tulip",
                   "bordeaux",
                   "burgundy",
+                  "white_wine",
                   "flute",
+                  "coupe",
+                  "copita",
                   "small_wine",
                   "tumbler",
                   "restaurant_generic",

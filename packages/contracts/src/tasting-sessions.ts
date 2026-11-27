@@ -30,12 +30,18 @@ export const TastingContextSchema = z
       .enum(["home", "restaurant", "bar", "winery", "class", "event", "outdoors", "other"])
       .optional(),
     foodText: z.string().trim().max(500).optional(),
+    // The glasses the library explains (`data/kb/glasses.json`) and a few
+    // only a tasting names; each has a drawing in the app.
     glass: z
       .enum([
+        "iso",
         "tulip",
         "bordeaux",
         "burgundy",
+        "white_wine",
         "flute",
+        "coupe",
+        "copita",
         "small_wine",
         "tumbler",
         "restaurant_generic",

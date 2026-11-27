@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Uvas",
         "regions": "Denominaciones",
-        "topics": "Estilos y métodos"
+        "topics": "Estilos y métodos",
+        "glasses": "Copas"
       },
       "search": "Buscar",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Oficina Federal de Agricultura de Suiza (OFAG), vendimia {{campaign}}",
     "glanceSourceLombardia": "Fuente: Regione Lombardia, superficie reivindicada en la vendimia {{campaign}} · CC0",
     "glanceSourceUmbria": "Fuente: Regione Umbria, vino certificado para su DO en {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás: KSH (estadística de Hungría), viñedos {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás: KSH (estadística de Hungría), viñedos {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "Qué es",
+        "history": "Historia",
+        "caveat": "La forma y el sabor",
+        "custom": "Costumbre"
+      },
+      "missing": "Esta copa no está en la biblioteca.",
+      "drawingNote": "Dibujo orientativo de la aplicación.",
+      "forKinds": "Para qué vinos",
+      "kindLink": "Esta clase de vino",
+      "servedIn": "Se sirve en"
+    }
   },
   "space": {
     "switchLabel": "Espacio activo",
@@ -1400,7 +1414,11 @@
       "above": "Por encima de lo esperado",
       "bead_fine": "Fina",
       "bead_medium": "Media",
-      "bead_coarse": "Gruesa"
+      "bead_coarse": "Gruesa",
+      "iso": "Copa de cata ISO",
+      "white_wine": "Copa de vino blanco",
+      "coupe": "Coupe",
+      "copita": "Copita / jerez"
     },
     "hueOption": {
       "straw": "Pajizo",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Ocultar la rueda de aromas",
       "open": "Elegir en la rueda de aromas"
-    }
+    },
+    "glassLibrary": "Qué es cada copa, en la biblioteca"
   },
   "dataRights": {
     "accountScheduled": "La eliminación de la cuenta está programada dentro de {{days}} días.",

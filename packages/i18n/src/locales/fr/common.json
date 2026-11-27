@@ -229,7 +229,8 @@
       "tab": {
         "grapes": "Cépages",
         "regions": "Appellations",
-        "topics": "Styles et méthodes"
+        "topics": "Styles et méthodes",
+        "glasses": "Verres"
       },
       "search": "Rechercher",
       "searchPlaceholder": {
@@ -546,7 +547,20 @@
     "glanceSourceBlw": "Office fédéral de l’agriculture (OFAG), vendange {{campaign}}",
     "glanceSourceLombardia": "Source : Regione Lombardia, surface revendiquée aux vendanges {{campaign}} · CC0",
     "glanceSourceUmbria": "Source : Regione Umbria, vin certifié pour son AOP en {{campaign}} · CC BY 4.0",
-    "glanceSourceKsh": "Forrás : KSH (statistique hongroise), vignobles {{campaign}} · CC BY 4.0"
+    "glanceSourceKsh": "Forrás : KSH (statistique hongroise), vignobles {{campaign}} · CC BY 4.0",
+    "glasses": {
+      "passage": {
+        "what": "Ce que c'est",
+        "history": "Histoire",
+        "caveat": "La forme et le goût",
+        "custom": "Usage"
+      },
+      "missing": "Ce verre n'est pas dans la bibliothèque.",
+      "drawingNote": "Dessin indicatif de l'application.",
+      "forKinds": "Pour quels vins",
+      "kindLink": "Ce type de vin",
+      "servedIn": "Se sert dans"
+    }
   },
   "space": {
     "switchLabel": "Espace actif",
@@ -1400,7 +1414,11 @@
       "above": "Au-dessus des attentes",
       "bead_fine": "Fine",
       "bead_medium": "Moyenne",
-      "bead_coarse": "Grossière"
+      "bead_coarse": "Grossière",
+      "iso": "Verre de dégustation ISO",
+      "white_wine": "Verre à vin blanc",
+      "coupe": "Coupe",
+      "copita": "Copita / xérès"
     },
     "hueOption": {
       "straw": "Paille",
@@ -1456,7 +1474,8 @@
     "aromaWheel": {
       "close": "Masquer la roue des arômes",
       "open": "Choisir sur la roue des arômes"
-    }
+    },
+    "glassLibrary": "Ce qu'est chaque verre, dans la bibliothèque"
   },
   "dataRights": {
     "accountScheduled": "La suppression du compte est programmée dans {{days}} jours.",
