@@ -178,6 +178,13 @@ has the reasons.
 
 ### On a phone
 
+- **The sign-in page loads a quarter less JavaScript**: 164 KiB gzipped
+  instead of 222. The two checks it ran at start — the build's settings and
+  the deployment's runtime configuration — used Zod, which brought Zod and
+  the session contract along (58 KiB). They are now plain checks; a test
+  holds the runtime configuration's to the contract's own answers, and
+  `pnpm bundle:check` fails if Zod reaches the first page again.
+
 - **Typing no longer zooms the page**: iOS zoomed into any field with text
   under 16 px and left the screen shifted; on a touch screen every field is
   now 16 px or more. While the keyboard is up, the bottom bar steps aside

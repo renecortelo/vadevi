@@ -28,13 +28,19 @@ if (!existsSync(indexPath)) {
     ...[...html.matchAll(/<link[^>]+href="([^"]+\.(?:js|css))"/g)].map((match) => match[1]!),
   ]);
 
+  // Zod stays off the signed-out route (P-08): its code carries this name, and
+  // the runtime configuration and the build's settings are checked by hand.
+  const zodOnRoute: string[] = [];
+
   let scriptTotal = 0;
   let styleTotal = 0;
   const rows: { bytes: number; name: string }[] = [];
   for (const asset of assets) {
     const path = resolve(distributionRoot, asset.replace(/^\//, ""));
     if (!existsSync(path)) continue;
-    const bytes = gzipSync(readFileSync(path)).byteLength;
+    const source = readFileSync(path);
+    if (asset.endsWith(".js") && source.includes("$ZodType")) zodOnRoute.push(asset);
+    const bytes = gzipSync(source).byteLength;
     if (asset.endsWith(".css")) styleTotal += bytes;
     else scriptTotal += bytes;
     rows.push({ bytes, name: asset });
@@ -48,6 +54,13 @@ if (!existsSync(indexPath)) {
   const totalKib = (scriptTotal / 1024).toFixed(1);
   const budgetKib = (budgetBytes / 1024).toFixed(0);
   console.info(`${(styleTotal / 1024).toFixed(1)} KiB gzip of render-blocking CSS (not budgeted).`);
+  if (zodOnRoute.length > 0) {
+    console.error(
+      `Zod is on the initial route again (${zodOnRoute.join(", ")}): about 58 KiB gzip ` +
+        `the sign-in page did without. Import a contract's type, not its schema, there.`,
+    );
+    process.exitCode = 1;
+  }
   if (scriptTotal > budgetBytes) {
     console.error(
       `Initial route JavaScript is ${totalKib} KiB gzip, above the ${budgetKib} KiB budget. ` +

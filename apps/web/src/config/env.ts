@@ -1,21 +1,46 @@
-import { z } from "zod";
-
-const WebEnvironmentSchema = z.object({
-  apiBaseUrl: z.string().startsWith("/").default("/api/v1"),
-  firebaseApiKey: z.string().min(1),
-  firebaseAuthDomain: z.string().min(1),
-  firebaseAuthEmulatorHost: z.string().min(1),
-  firebaseProjectId: z.string().min(1),
-  firebaseUseEmulator: z.boolean().default(true),
+/**
+ * The build's browser settings, checked once at start. Plain checks rather
+ * than a Zod schema: this module is on the signed-out route, and Zod is not
+ * (P-08).
+ */
+type WebEnvironment = {
+  apiBaseUrl: string;
+  firebaseApiKey: string;
+  firebaseAuthDomain: string;
+  firebaseAuthEmulatorHost: string;
+  firebaseProjectId: string;
+  firebaseUseEmulator: boolean;
   /**
    * AGPL-3.0 §13 obliges an operator to offer the Corresponding Source to users
    * who interact with the application over a network. A deployment points this
    * at its own source so the offer is real rather than decorative.
    */
-  sourceUrl: z.string().url(),
-});
+  sourceUrl: string;
+};
 
-export const webEnvironment = WebEnvironmentSchema.parse({
+function checked(environment: WebEnvironment): WebEnvironment {
+  const problems: string[] = [];
+  if (!environment.apiBaseUrl.startsWith("/")) problems.push("apiBaseUrl must start with /");
+  for (const key of [
+    "firebaseApiKey",
+    "firebaseAuthDomain",
+    "firebaseAuthEmulatorHost",
+    "firebaseProjectId",
+  ] as const) {
+    if (environment[key].length === 0) problems.push(`${key} is empty`);
+  }
+  try {
+    new URL(environment.sourceUrl);
+  } catch {
+    problems.push("sourceUrl is not a URL");
+  }
+  if (problems.length > 0) {
+    throw new Error(`Invalid web environment: ${problems.join("; ")}.`);
+  }
+  return environment;
+}
+
+export const webEnvironment = checked({
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",
   firebaseApiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? "local-emulator-placeholder",
   firebaseAuthDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? "localhost",

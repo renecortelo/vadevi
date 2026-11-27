@@ -1,9 +1,9 @@
-// The session contract alone, through its own subpath: the package's index
-// re-exports every schema in the application, and a schema is an object, not
-// a function, so nothing tree-shakes — importing one from the index put the
-// whole of it, some 67 KiB gzipped, on the signed-out route for this one
-// response shape.
-import { type RuntimeConfigResponse, RuntimeConfigResponseSchema } from "@vadevi/contracts/session";
+// The session contract's type alone: checking the response with its Zod schema
+// put Zod and the contract in front of the sign-in page, so the shape is checked
+// by hand (`runtime-config-shape.ts`), held to the schema by a test.
+import type { RuntimeConfigResponse } from "@vadevi/contracts/session";
+
+import { readRuntimeConfig } from "./runtime-config-shape";
 
 const runtimeConfigKey = "vadevi.runtimeConfig";
 
@@ -19,7 +19,7 @@ export async function fetchRuntimeConfig(signal?: AbortSignal): Promise<RuntimeC
   });
   if (!response.ok)
     throw new Error(`The runtime configuration request failed (${response.status}).`);
-  return RuntimeConfigResponseSchema.parse(await response.json());
+  return readRuntimeConfig(await response.json());
 }
 
 /**
@@ -31,7 +31,7 @@ export function rememberedRuntimeConfig(): RuntimeConfigResponse | null {
   try {
     const stored = globalThis.localStorage?.getItem(runtimeConfigKey);
     if (stored === null || stored === undefined) return null;
-    return RuntimeConfigResponseSchema.parse(JSON.parse(stored));
+    return readRuntimeConfig(JSON.parse(stored));
   } catch {
     return null;
   }

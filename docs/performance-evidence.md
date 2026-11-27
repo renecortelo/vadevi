@@ -13,7 +13,9 @@ shared runner would turn them into noise rather than evidence.
 
 Re-measured 24 October 2026, after zod 4.6 (its English messages alone in the
 browser), firebase 13 and Vitest 5. Nothing regressed. The initial route's
-JavaScript is 222.0 KiB gzip of its 250 KiB budget.
+JavaScript is 222.0 KiB gzip of its 250 KiB budget. Since 26 November it is
+164.3 KiB: Zod no longer loads before the sign-in page (P-08); the timings
+below are from before that.
 
 | Measure                              | Median | p95     | Budget  | Verdict |
 | ------------------------------------ | ------ | ------- | ------- | ------- |
