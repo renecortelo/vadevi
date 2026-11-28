@@ -1,6 +1,5 @@
-import type { LibraryTopic } from "@vadevi/contracts";
+import { useQuery } from "@tanstack/react-query";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
@@ -10,6 +9,7 @@ import { glassLocale, useGlassCatalogue } from "../library/glasses";
 import { GlassPassageText } from "../library/GlassPassageText";
 import { TrailBackLink } from "../library/TrailBackLink";
 import { trailFrom, useLibraryTrail } from "../library/trail";
+import { libraryStaleTime } from "../lib/query-client";
 import { getLibraryTopic } from "../services/library";
 
 /**
@@ -23,22 +23,16 @@ export function LibraryTopicPage() {
   const { user } = useAuth();
   const { topicId = "" } = useParams();
   const trail = useLibraryTrail();
-  const [topic, setTopic] = useState<{ key: string; value: LibraryTopic | null } | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-  const key = `${topicId}:${locale}`;
+  const topic = useQuery({
+    enabled: user !== null,
+    queryFn: ({ signal }) => getLibraryTopic(user!, topicId, locale, signal),
+    queryKey: ["library", "topic", topicId, locale],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  const failed = topic.isError;
 
-  useEffect(() => {
-    if (user === null) return;
-    const controller = new AbortController();
-    getLibraryTopic(user, topicId, locale, controller.signal)
-      .then((value) => setTopic({ key, value }))
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(key);
-      });
-    return () => controller.abort();
-  }, [key, locale, topicId, user]);
-
-  const entry = topic?.key === key ? topic.value : undefined;
+  const entry = topic.data;
   if (entry === undefined || entry === null) {
     return (
       <section className="library-page">
@@ -46,8 +40,8 @@ export function LibraryTopicPage() {
           <div>
             <p className="eyebrow">{t("library.home.tab.topics")}</p>
             <h1>{t("library.home.title")}</h1>
-            <p role={failed === key ? "alert" : "status"}>
-              {failed === key
+            <p role={failed ? "alert" : "status"}>
+              {failed
                 ? t("library.error")
                 : entry === null
                   ? t("library.topicMissing")

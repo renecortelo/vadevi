@@ -8,7 +8,8 @@ import { completeOnboarding, signIn } from "./fixtures/sign-in";
  * A grape's card at a glance: its aromas drawn and named in the reader's
  * language, and as a small ring of their families, and acidity, tannin and body as three steps — a value no source
  * gives says so instead of showing an empty bar. Grenache's sources give low
- * acidity and tannin, and five producers' wines a medium body.
+ * tannin and five producers' wines a medium body; on its acidity they
+ * disagree, and the bar says that rather than picking one.
  */
 test("a grape card shows its aromas and its structure at a glance", async ({ page }) => {
   test.setTimeout(120_000);
@@ -67,8 +68,9 @@ test("a grape card shows its aromas and its structure at a glance", async ({ pag
 
   const bars = page.locator(".library-bar");
   await expect(bars).toHaveCount(5);
-  await expect(bars.nth(0)).toContainText("Baja");
-  await expect(bars.nth(0).locator(".library-gauge i")).toHaveAttribute("style", /--to: 25%/);
+  await expect(bars.nth(0)).toContainText("las fuentes no coinciden");
+  await expect(bars.nth(1)).toContainText("Baja");
+  await expect(bars.nth(1).locator(".library-gauge i")).toHaveAttribute("style", /--to: 25%/);
   // The bars carry the value alone; where it comes from is at the foot of
   // the page, under «Fuente de cada dato».
   await expect(bars.nth(2)).toContainText("Media");
@@ -133,18 +135,19 @@ test("a grape card shows its aromas and its structure at a glance", async ({ pag
   ).toHaveAttribute("href", "/library/regions/hu-tokaj");
 
   // A fact from a page that is not openly licensed is the fact and who says
-  // it, linked, never the page's sentence: Chinuri's alcohol, from the
-  // Georgian Wine Association.
-  await page.goto("/library/grapes/chinuri");
-  const chinuri = page.locator(".library-evidence");
-  await expect(chinuri).toBeVisible({ timeout: 15_000 });
-  await chinuri.locator("summary").click();
-  const alcohol = chinuri.locator("li", { hasText: "Georgian Wine Association" });
-  await expect(alcohol.getByRole("link", { name: "(Georgian Wine Association)" })).toHaveAttribute(
+  // it, linked, never the page's sentence: Kisi's acidity, from Wineland's
+  // page on the grape. (The Georgian Wine Association, the example before,
+  // left the library when its robots.txt turned out to exclude ClaudeBot.)
+  await page.goto("/library/grapes/kisi");
+  const kisi = page.locator(".library-evidence");
+  await expect(kisi).toBeVisible({ timeout: 15_000 });
+  await kisi.locator("summary").click();
+  const acidity = kisi.locator("li", { hasText: "Wineland" }).first();
+  await expect(acidity.getByRole("link", { name: "(Wineland)" })).toHaveAttribute(
     "href",
-    "https://gwa.ge/en/yurdznis-jishebi/",
+    "https://wineland.ge/academy/grapes/kisi",
   );
-  await expect(alcohol).not.toContainText("moderate alcohol levels");
+  await expect(acidity).not.toContainText("“");
 
   // A fact the grape's single-variety wines agree on names how many producers
   // say it, and lists their wines: Grillo with fish, from four.
@@ -180,7 +183,9 @@ test("a grape card shows its aromas and its structure at a glance", async ({ pag
   const degree = /^\d+(,\d)?\s%$/;
   const span = rieslingAlcohol.locator(".library-bar__span");
   await expect(span).toBeVisible({ timeout: 15_000 });
-  if ((await span.locator(".library-bar__start").count()) > 0) {
+  // Two labels when the fill is wide enough; otherwise one, at whichever end
+  // has room, that names both degrees.
+  if ((await span.locator("span").count()) === 2) {
     await expect(span.locator(".library-bar__start")).toHaveText(degree);
     await expect(span.locator(".library-bar__end")).toHaveText(degree);
   } else {

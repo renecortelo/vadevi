@@ -1,6 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import type { LibraryTopic } from "@vadevi/contracts";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
@@ -9,6 +9,7 @@ import { GlassDrawing } from "../components/GlassDrawing";
 import { glassLocale, useGlassCatalogue } from "../library/glasses";
 import { GlassPassageText } from "../library/GlassPassageText";
 import { TrailBackLink } from "../library/TrailBackLink";
+import { libraryStaleTime } from "../lib/query-client";
 import { listLibraryTopics } from "../services/library";
 
 /**
@@ -23,18 +24,15 @@ export function LibraryGlassPage() {
   const { user } = useAuth();
   const { glassId = "" } = useParams();
   const { catalogue, failed } = useGlassCatalogue();
-  const [topics, setTopics] = useState<LibraryTopic[]>([]);
-
-  useEffect(() => {
-    if (user === null) return;
-    const controller = new AbortController();
-    listLibraryTopics(user, appLocale, controller.signal)
-      .then(setTopics)
-      .catch(() => {
-        // Without names the kinds are still listed, by the passage alone.
-      });
-    return () => controller.abort();
-  }, [appLocale, user]);
+  // The kinds' names, from the same cached list the library's shelf reads.
+  const topicList = useQuery({
+    enabled: user !== null,
+    queryFn: ({ signal }) => listLibraryTopics(user!, appLocale, signal),
+    queryKey: ["library", "list", `topics:${appLocale}:${user?.uid ?? ""}`],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  const topics: LibraryTopic[] = topicList.data ?? [];
 
   const glass = catalogue?.glasses.find((entry) => entry.id === glassId);
   if (catalogue === null || glass === undefined) {

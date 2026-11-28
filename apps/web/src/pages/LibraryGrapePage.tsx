@@ -1,4 +1,4 @@
-import type { LibraryGrape } from "@vadevi/contracts";
+import { useQuery } from "@tanstack/react-query";
 import { aromaFromTerm, resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { type CSSProperties, Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { flagOf } from "../library/flag";
 import { TrailBackLink } from "../library/TrailBackLink";
 import { trailFrom, useLibraryTrail } from "../library/trail";
 import { getLibraryGrape, searchLibraryGrapes } from "../services/library";
+import { libraryStaleTime } from "../lib/query-client";
 
 /**
  * A grape's card from the wine library: what the open sources say about it,
@@ -40,35 +41,47 @@ export function LibraryGrapePage() {
   const { grapeId } = useParams();
   const [search] = useSearchParams();
   const name = search.get("name");
-  const [grape, setGrape] = useState<LibraryGrape | null>(null);
-  const [state, setState] = useState<"error" | "loading" | "missing" | "ready">("loading");
-
+  // The card itself, from the cache when it was opened before (P-04).
+  const card = useQuery({
+    enabled: user !== null && grapeId !== undefined,
+    queryFn: ({ signal }) => getLibraryGrape(user!, grapeId!, locale, signal),
+    queryKey: ["library", "grape", grapeId, locale],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  // Asked for by name (a link from a wine): found, then opened by its id.
+  const [lookup, setLookup] = useState<"error" | "loading" | "missing">("loading");
   useEffect(() => {
-    if (user === null) return;
+    if (user === null || grapeId !== undefined) return;
     const controller = new AbortController();
     const load = async () => {
-      setState("loading");
+      setLookup("loading");
       try {
-        if (grapeId === undefined) {
-          const found =
-            name === null ? [] : await searchLibraryGrapes(user, name, locale, controller.signal);
-          if (found[0] === undefined) {
-            setState("missing");
-            return;
-          }
-          void navigate(`/library/grapes/${found[0].id}`, { replace: true, state: trail });
+        const found =
+          name === null ? [] : await searchLibraryGrapes(user, name, locale, controller.signal);
+        if (found[0] === undefined) {
+          setLookup("missing");
           return;
         }
-        const card = await getLibraryGrape(user, grapeId, locale, controller.signal);
-        setGrape(card);
-        setState(card === null ? "missing" : "ready");
+        void navigate(`/library/grapes/${found[0].id}`, { replace: true, state: trail });
       } catch {
-        if (!controller.signal.aborted) setState("error");
+        if (!controller.signal.aborted) setLookup("error");
       }
     };
     void load();
     return () => controller.abort();
   }, [grapeId, locale, name, navigate, trail, user]);
+  const grape = card.data ?? null;
+  const state: "error" | "loading" | "missing" | "ready" =
+    grapeId === undefined
+      ? lookup
+      : card.isPending
+        ? "loading"
+        : card.isError
+          ? "error"
+          : grape === null
+            ? "missing"
+            : "ready";
 
   const country = (code: string | null) =>
     code === null

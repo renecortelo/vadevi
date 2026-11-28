@@ -1,4 +1,4 @@
-import type { LibraryRegion } from "@vadevi/contracts";
+import { useQuery } from "@tanstack/react-query";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { flagOf } from "../library/flag";
 import { TrailBackLink } from "../library/TrailBackLink";
 import { trailFrom, useLibraryTrail } from "../library/trail";
 import { getLibraryRegion, searchLibraryRegions } from "../services/library";
+import { libraryStaleTime } from "../lib/query-client";
 
 /**
  * A registered wine name from the atlas: what the EU register records about
@@ -33,35 +34,47 @@ export function LibraryRegionPage() {
   const [search] = useSearchParams();
   const name = search.get("name");
   const country = search.get("country");
-  const [region, setRegion] = useState<LibraryRegion | null>(null);
-  const [state, setState] = useState<"error" | "loading" | "missing" | "ready">("loading");
-
+  // The card itself, from the cache when it was opened before (P-04).
+  const card = useQuery({
+    enabled: user !== null && regionId !== undefined,
+    queryFn: ({ signal }) => getLibraryRegion(user!, regionId!, locale, signal),
+    queryKey: ["library", "region", regionId, locale],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  // Asked for by name (a link from a wine): found, then opened by its id.
+  const [lookup, setLookup] = useState<"error" | "loading" | "missing">("loading");
   useEffect(() => {
-    if (user === null) return;
+    if (user === null || regionId !== undefined) return;
     const controller = new AbortController();
     const load = async () => {
-      setState("loading");
+      setLookup("loading");
       try {
-        if (regionId === undefined) {
-          const found =
-            name === null ? [] : await searchLibraryRegions(user, name, country, controller.signal);
-          if (found[0] === undefined) {
-            setState("missing");
-            return;
-          }
-          void navigate(`/library/regions/${found[0].id}`, { replace: true, state: trail });
+        const found =
+          name === null ? [] : await searchLibraryRegions(user, name, country, controller.signal);
+        if (found[0] === undefined) {
+          setLookup("missing");
           return;
         }
-        const entry = await getLibraryRegion(user, regionId, locale, controller.signal);
-        setRegion(entry);
-        setState(entry === null ? "missing" : "ready");
+        void navigate(`/library/regions/${found[0].id}`, { replace: true, state: trail });
       } catch {
-        if (!controller.signal.aborted) setState("error");
+        if (!controller.signal.aborted) setLookup("error");
       }
     };
     void load();
     return () => controller.abort();
   }, [country, locale, name, navigate, regionId, trail, user]);
+  const region = card.data ?? null;
+  const state: "error" | "loading" | "missing" | "ready" =
+    regionId === undefined
+      ? lookup
+      : card.isPending
+        ? "loading"
+        : card.isError
+          ? "error"
+          : region === null
+            ? "missing"
+            : "ready";
 
   if (state !== "ready" || region === null) {
     return (

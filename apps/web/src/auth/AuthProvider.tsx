@@ -10,9 +10,11 @@ import {
   signOut as firebaseSignOut,
   type Auth,
 } from "firebase/auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { webEnvironment } from "../config/env";
+import { readerChanged } from "../lib/query-client";
 import {
   fetchRuntimeConfig,
   rememberedRuntimeConfig,
@@ -92,6 +94,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { promise, resolve };
   });
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const queryClient = useQueryClient();
+  // Whose answers the cache holds. When the account changes or signs out it is
+  // emptied, so the next reader on this device never sees the last one's —
+  // several keys (a taste profile, statistics) name a Space or nothing, not
+  // the reader.
+  const cacheOwner = useRef<string | null>(null);
+  useEffect(() => {
+    const uid = user?.uid ?? null;
+    if (readerChanged(cacheOwner.current, uid)) queryClient.clear();
+    cacheOwner.current = uid;
+  }, [queryClient, user]);
   const [error, setError] = useState<string | null>(null);
   const [runtimeConfig, setRuntimeConfig] = useState<RuntimeConfigResponse | null>(null);
 
@@ -205,12 +218,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         const auth = authRef.current;
         if (user !== null) await clearOfflineDataForUser(user.uid);
+        queryClient.clear();
         if (auth !== null) await firebaseSignOut(auth);
       },
       status,
       user,
     }),
-    [error, ready, runtimeConfig, status, user],
+    [error, queryClient, ready, runtimeConfig, status, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

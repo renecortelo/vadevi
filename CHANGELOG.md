@@ -150,6 +150,11 @@ has the reasons.
 
 ### Security
 
+- **Signing out empties what the app remembered**: answers kept in memory
+  (a taste profile, statistics) are now dropped when you sign out or another
+  account signs in on the same device, so the next person never sees the
+  last one's, even for a moment.
+
 - **Hono 4.13.18** for the API (was 4.13.13). It closes five advisories,
   among them one where the router could skip wildcard middleware for some
   routes (GHSA-h7mg-cq63-vhpq): the API puts sign-in and the access list on
@@ -189,6 +194,12 @@ has the reasons.
   every five minutes.
 
 ### On a phone
+
+- **The library opens again at once**: back from a grape, a region, a
+  style or a glass, the shelf is drawn from what the app already has instead
+  of asking the server again, and a card opened twice is asked for once; the
+  library is kept for an hour. Every other answer the app keeps is used for
+  half a minute and asked for again after any change you make.
 
 - **Measured every night**: the performance budgets (`pnpm perf`: the
   sign-in page on a throttled phone profile, the common reads, the memory's

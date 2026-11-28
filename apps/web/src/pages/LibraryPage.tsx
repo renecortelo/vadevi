@@ -1,6 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import type { LibrarySearchResponse, LibraryTopic, RegionDesignation } from "@vadevi/contracts";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
 
@@ -12,6 +13,7 @@ import { LibraryTabs } from "../library/LibraryTabs";
 import { type LibraryShelf, libraryShelves } from "../library/shelves";
 import { useLibraryTrail } from "../library/trail";
 import { TrailBackLink } from "../library/TrailBackLink";
+import { libraryStaleTime } from "../lib/query-client";
 import { useViewTransition } from "../motion/useViewTransition";
 import { listLibraryGrapes, listLibraryRegions, listLibraryTopics } from "../services/library";
 
@@ -288,22 +290,22 @@ function RegionFilters({ locale, search, update }: FilterProps) {
 }
 
 /** Loads a list once per key, and says when it is loading or failed. */
+/**
+ * A shelf's list, cached for the library's lifetime (P-04): back from a card,
+ * the gallery is drawn at once instead of asked for again. The key names the
+ * list — shelf, filters, language — and nothing personal.
+ */
 function useList<T>(key: string, load: (signal: AbortSignal) => Promise<T[]>) {
-  const [state, setState] = useState<{ items: T[]; key: string; status: "error" | "ready" } | null>(
-    null,
-  );
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal)
-      .then((items) => setState({ items, key, status: "ready" }))
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ items: [], key, status: "error" });
-      });
-    return () => controller.abort();
-    // `load` is rebuilt every render; the key says when the list changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state?.key === key ? state : null;
+  const list = useQuery({
+    queryFn: ({ signal }) => load(signal),
+    queryKey: ["library", "list", key],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  if (list.isPending) return null;
+  return list.isError
+    ? { items: [] as T[], key, status: "error" as const }
+    : { items: list.data, key, status: "ready" as const };
 }
 
 function Status({ state }: { state: { status: "error" | "ready" } | null }) {

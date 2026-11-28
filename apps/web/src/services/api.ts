@@ -47,6 +47,8 @@ import {
   type WineSummary,
 } from "@vadevi/contracts";
 
+import { afterWrite } from "../lib/query-client";
+
 export type TokenSource = {
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
 };
@@ -93,7 +95,12 @@ export async function authenticatedFetch(
       },
     });
 
-    if (response.status !== 401 || attempt === 1) return response;
+    if (response.status !== 401 || attempt === 1) {
+      // A write that went through: what the screens cached may now be old.
+      const method = (init.method ?? "GET").toUpperCase();
+      if (response.ok && method !== "GET" && method !== "HEAD") afterWrite();
+      return response;
+    }
   }
 
   throw new Error("Unreachable authentication retry state.");
