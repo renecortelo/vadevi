@@ -7,25 +7,33 @@ pnpm perf
 ```
 
 It is deliberately outside `pnpm e2e`: the numbers depend on the machine, so a
-shared runner would turn them into noise rather than evidence.
+shared runner would turn them into noise rather than evidence on any one push.
+Night after night on the same kind of runner they are a series, though, and
+that is how it runs in CI: `.github/workflows/performance.yml`, every night on
+the public repository (and on demand), fails only if a figure is over its
+budget and keeps each night's figures as `performance.json` for 90 days, with a
+table in the run's summary. A change that makes something slower shows up as a
+step in that series. Rows read per route, which do not depend on the machine,
+are checked on every push (`apps/api/tests/large-profile.test.ts`, below).
 
 ## What was measured
 
-Re-measured 24 October 2026, after zod 4.6 (its English messages alone in the
-browser), firebase 13 and Vitest 5. Nothing regressed. The initial route's
-JavaScript is 222.0 KiB gzip of its 250 KiB budget. Since 26 November it is
-164.3 KiB: Zod no longer loads before the sign-in page (P-08); the timings
-below are from before that.
+Re-measured 28 November 2026, after Zod left the sign-in page (P-08): the
+initial route's JavaScript is 164.3 KiB gzip of its 250 KiB budget (222.0 KiB
+before). Nothing regressed; the sign-in LCP's p95 fell from 1960 to 1664 ms.
 
 | Measure                              | Median | p95     | Budget  | Verdict |
 | ------------------------------------ | ------ | ------- | ------- | ------- |
-| LCP — sign-in, Slow 4G, 4× CPU       | 276 ms | 1960 ms | 2500 ms | within  |
-| API read `GET /me/bootstrap`         | 14 ms  | 28 ms   | 500 ms  | within  |
-| API read `GET /spaces/{id}/wines`    | 13 ms  | 20 ms   | 500 ms  | within  |
-| API read `GET /spaces/{id}/sessions` | 10 ms  | 19 ms   | 500 ms  | within  |
-| API read `GET /library/grapes`       | 15 ms  | 34 ms   | 500 ms  | within  |
-| Interaction — Memory view switch     | 85 ms  | 99 ms   | 200 ms  | within  |
-| Quick-log save, online               | 64 ms  | 80 ms   | 800 ms  | within  |
+| LCP — sign-in, Slow 4G, 4× CPU       | 296 ms | 1664 ms | 2500 ms | within  |
+| API read `GET /me/bootstrap`         | 14 ms  | 25 ms   | 500 ms  | within  |
+| API read `GET /spaces/{id}/wines`    | 10 ms  | 17 ms   | 500 ms  | within  |
+| API read `GET /spaces/{id}/sessions` | 11 ms  | 16 ms   | 500 ms  | within  |
+| API read `GET /library/grapes`       | 15 ms  | 35 ms   | 500 ms  | within  |
+| Interaction — Memory view switch     | 81 ms  | 93 ms   | 200 ms  | within  |
+| Quick-log save, online               | 62 ms  | 65 ms   | 800 ms  | within  |
+
+On 24 October, with Zod still on the sign-in page: LCP 276/1960 ms, the reads
+10–15 ms medians, the view switch 85/99 ms, the save 64/80 ms.
 
 **The quick-log save was measured short before.** The test stopped its clock
 at the first `role="status"` on the page, and the draft's autosave line is one

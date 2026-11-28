@@ -190,6 +190,12 @@ has the reasons.
 
 ### On a phone
 
+- **Measured every night**: the performance budgets (`pnpm perf`: the
+  sign-in page on a throttled phone profile, the common reads, the memory's
+  view switch, a quick-log save) run every night in CI on the public
+  repository, keeping each night's figures for 90 days with a table in the
+  run's summary, so a slowdown shows as a step in the series.
+
 - **The sign-in page loads a quarter less JavaScript**: 164 KiB gzipped
   instead of 222. The two checks it ran at start — the build's settings and
   the deployment's runtime configuration — used Zod, which brought Zod and

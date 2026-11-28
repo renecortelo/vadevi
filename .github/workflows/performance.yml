@@ -1,0 +1,63 @@
+name: Performance
+
+# The §18.4 budgets, measured every night (Q-03.6): `pnpm perf` — the sign-in
+# page's LCP on a throttled phone profile, the common API reads, the memory's
+# view switch and a quick-log save — on a fresh runner against the production
+# build. Its figures are kept for 90 days (`performance.json`) and shown in the
+# run's summary, so a slow change shows up as a step in the series rather than
+# waiting for someone to notice.
+#
+# A lab, and a shared one: a runner is not a phone, and two runners are not
+# the same machine. The job fails only when a figure is over its budget; the
+# series is what to read. Rows read per route, which do not depend on the
+# machine, are checked on every push instead (`large-profile.test.ts`).
+
+on:
+  schedule:
+    # Once a night, off the hour (scheduled runs queue at the top of it).
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  perf:
+    # Nightly on the public repository only, where Actions cost nothing; a
+    # private copy runs it when asked, never on its own.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # Measured against the production build, as a reader gets it.
+      - run: pnpm --filter @vadevi/web build
+      - run: pnpm perf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-${{ github.run_number }}
+          path: test-results/performance.json
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: performance-report-${{ github.run_number }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

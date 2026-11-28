@@ -1,3 +1,5 @@
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+
 import { expect, test } from "./fixtures/server";
 
 import { completeOnboarding, signIn } from "./fixtures/sign-in";
@@ -48,11 +50,48 @@ function percentile(values: number[], fraction: number): number {
   return sorted[Math.max(0, index)] ?? 0;
 }
 
+type Measure = { budget: number; label: string; median: number; p95: number; samples: number };
+
+/** Every measure of the run, for the file the nightly job keeps (Q-03.6). */
+const measures: Measure[] = [];
+
 function report(label: string, values: number[], budget: number): string {
   const p95 = Math.round(percentile(values, 0.95));
   const median = Math.round(percentile(values, 0.5));
+  measures.push({ budget, label, median, p95, samples: values.length });
   const verdict = p95 <= budget ? "within" : "OVER";
   return `${label}: median ${median} ms, p95 ${p95} ms (budget ${budget} ms) — ${verdict}`;
+}
+
+/**
+ * The run written down: `test-results/performance.json` for the nightly job
+ * to keep, and, on GitHub Actions, a table in the run's summary. The same
+ * runner every night makes the figures a series, comparable night to night;
+ * they are still a lab, and a shared one.
+ */
+function record(): void {
+  mkdirSync("test-results", { recursive: true });
+  writeFileSync(
+    "test-results/performance.json",
+    `${JSON.stringify({ measuredAt: new Date().toISOString(), measures }, null, 2)}\n`,
+  );
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary === undefined || summary === "") return;
+  appendFileSync(
+    summary,
+    [
+      "### Performance, lab measurement",
+      "",
+      "| Measure | Median | p95 | Budget | Verdict |",
+      "| --- | ---: | ---: | ---: | --- |",
+      ...measures.map(
+        (measure) =>
+          `| ${measure.label} | ${measure.median} ms | ${measure.p95} ms | ${measure.budget} ms | ` +
+          `${measure.p95 <= measure.budget ? "within" : "**over**"} |`,
+      ),
+      "",
+    ].join("\n"),
+  );
 }
 
 test.describe("performance budgets", () => {
@@ -164,6 +203,7 @@ test.describe("performance budgets", () => {
     lines.push(report("Quick-log save (online)", saves, budgets.quickLogSaveP95));
 
     console.log(`\n=== §18.4 performance, lab measurement ===\n${lines.join("\n")}\n`);
+    record();
 
     // The run is evidence first and a gate second: it fails only if something
     // is over budget, so the numbers still get printed either way.
