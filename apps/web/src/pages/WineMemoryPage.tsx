@@ -1,5 +1,6 @@
 import type { RegionPointsResponse, TastingSessionResponse, WineSummary } from "@vadevi/contracts";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 
@@ -16,6 +17,7 @@ import { useAuth } from "../auth/AuthContext";
 import { offlineDatabase, type SyncConflict } from "../offline/database";
 import { memoryChangedEvent, sessionsChangedEvent } from "../offline/events";
 import { useOfflineSync } from "../offline/OfflineSyncContext";
+import { useNextPage, useServerOrCopy, useShowCopy } from "../lib/offline-query";
 import { createUlid } from "../security/ulid";
 import { getRegionPoints, getWineMemory } from "../services/api";
 import { mergeWines } from "../services/data-rights";
@@ -63,6 +65,58 @@ const emptyFilters: MemoryFilterState = {
   vintageFrom: "",
   vintageTo: "",
 };
+
+interface MemoryList {
+  nextCursor: string | null;
+  wines: WineSummary[];
+}
+
+/** What the list is asked for. */
+interface MemoryAsk {
+  filters: MemoryFilterState;
+  query: string;
+  wineType: string;
+}
+
+const noWines: WineSummary[] = [];
+
+/** The ask as the API takes it: only what is set. */
+function memoryParameters({ filters, query, wineType }: MemoryAsk) {
+  return {
+    query,
+    ...(wineType.length === 0 ? {} : { wineType }),
+    ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value.length > 0)),
+  };
+}
+
+/** The ask applied to the device's copy, as near the server's as it can be. */
+function matches({ filters, query, wineType }: MemoryAsk) {
+  const normalizedQuery = normalize(query);
+  const normalizedRegion = normalize(filters.region);
+  return (wine: WineSummary) =>
+    (normalizedQuery.length === 0 ||
+      normalize(`${wine.producerName} ${wine.displayName}`).includes(normalizedQuery)) &&
+    (wineType.length === 0 || wine.wineType === wineType) &&
+    (filters.countryCode.length === 0 ||
+      wine.countryCode?.toUpperCase() === filters.countryCode.toUpperCase()) &&
+    (normalizedRegion.length === 0 || normalize(wine.region ?? "").includes(normalizedRegion)) &&
+    (filters.vintageFrom.length === 0 || (wine.vintageYear ?? 0) >= Number(filters.vintageFrom)) &&
+    (filters.vintageTo.length === 0 || (wine.vintageYear ?? 0) <= Number(filters.vintageTo)) &&
+    (filters.minScore.length === 0 || (wine.score100 ?? -1) >= Number(filters.minScore)) &&
+    (filters.maxScore.length === 0 ||
+      (wine.score100 ?? Number.POSITIVE_INFINITY) <= Number(filters.maxScore)) &&
+    (filters.hasMedia.length === 0 || (filters.hasMedia === "true") === (wine.mediaId !== null));
+}
+
+/** `value` once it has held for `ms`; the first one at once. */
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timeout = globalThis.setTimeout(() => setSettled(value), ms);
+    return () => globalThis.clearTimeout(timeout);
+  }, [ms, value]);
+  return settled;
+}
 
 function duplicateKey(wine: WineSummary): string {
   return [
@@ -249,19 +303,16 @@ export function WineMemoryPage() {
   const { clearOfflineData, flush, pendingCount, refreshStatus, status } = useOfflineSync();
   const spaceId = bootstrap.data.user.activeSpaceId;
   const userId = user?.uid ?? "";
-  const [wines, setWines] = useState<WineSummary[]>([]);
-  // A linked region reads in the app's language; anything else as typed.
-  const names = useLibraryNames(wines.map((wine) => wine.regionRef));
+  const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
-  // The page the server says comes next. The list used to ask for a hundred and
-  // ignore the cursor entirely, so a cellar past a hundred bottles simply lost
-  // the rest with nothing on screen to say so.
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [mapKind, setMapKind] = useState<"region" | "venue">("venue");
   const [regionPoints, setRegionPoints] = useState<RegionPointsResponse["data"]>([]);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [wineType, setWineType] = useState("");
   const [filters, setFilters] = useState<MemoryFilterState>(emptyFilters);
+  // What the list is asked for: the search and filters once they have held
+  // for a fifth of a second, so typing a name does not ask once a letter.
+  const wanted = useMemo(() => ({ filters, query, wineType }), [filters, query, wineType]);
+  const asked = useSettled(wanted, 200);
   // Sort order is excluded on purpose: it reorders the list but never hides a
   // wine, so counting it would overstate how narrow the view is.
   const activeFilterCount =
@@ -273,15 +324,74 @@ export function WineMemoryPage() {
   const [mergeStatus, setMergeStatus] = useState<"error" | "merged" | null>(null);
   const [view, setView] = useState<"cards" | "map" | "sessions" | "table" | "timeline">("cards");
   const [sessions, setSessions] = useState<TastingSessionResponse["data"][]>([]);
-  const [usingCache, setUsingCache] = useState(false);
   const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
   const [confirmClear, setConfirmClear] = useState(false);
   const [editing, setEditing] = useState<WineSummary | null>(null);
-  // Bumped after a correction. The list is fetched by an effect keyed on the
-  // filters, so this is how a change made on this screen asks for it again.
-  const [reloadToken, setReloadToken] = useState(0);
-  const listTicket = useRef(0);
-  const cursorTicket = useRef(0);
+
+  // The list, read through the app's cache: coming back to the memory shows
+  // it as it was, pages loaded and all, rather than asking for it again
+  // (B-02). Under its filters in the key, so each filtered list is its own.
+  const memoryKey = useMemo(() => ["memory", userId, spaceId, asked], [asked, spaceId, userId]);
+  const readLocal = useCallback(async (): Promise<MemoryList> => {
+    const snapshots = await offlineDatabase.snapshots
+      .where("[userId+spaceId]")
+      .equals([userId, spaceId])
+      .toArray();
+    return {
+      nextCursor: null,
+      wines: snapshots.map((snapshot) => snapshot.wine).filter(matches(asked)),
+    };
+  }, [asked, spaceId, userId]);
+  const memory = useServerOrCopy<MemoryList>(
+    memoryKey,
+    {
+      ask: async (signal) => {
+        const response = await getWineMemory(
+          user!,
+          spaceId,
+          { limit: 100, ...memoryParameters(asked) },
+          signal,
+        );
+        return { nextCursor: response.page.nextCursor, wines: response.data };
+      },
+      copy: readLocal,
+    },
+    {
+      enabled: user !== null,
+      // Other filters keep the last list on screen while theirs comes; another
+      // reader's or Space's never.
+      keepPreviousWhile: (previousKey) =>
+        previousKey[0] === "memory" && previousKey[1] === userId && previousKey[2] === spaceId,
+    },
+  );
+  const wines = memory.data?.value.wines ?? noWines;
+  // The page the server says comes next. The list used to ask for a hundred and
+  // ignore the cursor entirely, so a cellar past a hundred bottles simply lost
+  // the rest with nothing on screen to say so. Not while the last filters'
+  // list stands in: its cursor is not this list's.
+  const nextCursor = memory.isPlaceholderData ? null : (memory.data?.value.nextCursor ?? null);
+  const usingCache = memory.data?.fromCopy ?? false;
+  const { loading: loadingMore, nextPage } = useNextPage<MemoryList>(memoryKey);
+  const showCopy = useShowCopy<MemoryList>(memoryKey);
+  // A linked region reads in the app's language; anything else as typed.
+  const names = useLibraryNames(wines.map((wine) => wine.regionRef));
+
+  const loadConflicts = useCallback(async () => {
+    if (userId.length === 0) return;
+    setConflicts(
+      await offlineDatabase.conflicts.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
+    );
+  }, [spaceId, userId]);
+  useEffect(() => {
+    queueMicrotask(() => void loadConflicts());
+  }, [loadConflicts]);
+
+  /** Every list of this Space's memory asked again — online from the server,
+   *  offline from the device's copy — after a change made here or the sync. */
+  const reloadMemory = useCallback(() => {
+    void loadConflicts();
+    return queryClient.invalidateQueries({ queryKey: ["memory", userId, spaceId] });
+  }, [loadConflicts, queryClient, spaceId, userId]);
   // The table lets a reader order by any column, on top of whatever order the
   // list arrived in. It sorts what is loaded rather than asking the server, so
   // it stays instant and works offline; the dropdown still decides the fetch.
@@ -329,45 +439,6 @@ export function WineMemoryPage() {
     );
   }, [spaceId, userId]);
 
-  const loadLocal = useCallback(
-    async (showCacheNotice = true) => {
-      if (userId.length === 0) return;
-      const [snapshots, nextConflicts] = await Promise.all([
-        offlineDatabase.snapshots.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
-        offlineDatabase.conflicts.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
-      ]);
-      const normalizedQuery = normalize(query);
-      const normalizedRegion = normalize(filters.region);
-      setWines(
-        snapshots
-          .map((snapshot) => snapshot.wine)
-          .filter(
-            (wine) =>
-              (normalizedQuery.length === 0 ||
-                normalize(`${wine.producerName} ${wine.displayName}`).includes(normalizedQuery)) &&
-              (wineType.length === 0 || wine.wineType === wineType) &&
-              (filters.countryCode.length === 0 ||
-                wine.countryCode?.toUpperCase() === filters.countryCode.toUpperCase()) &&
-              (normalizedRegion.length === 0 ||
-                normalize(wine.region ?? "").includes(normalizedRegion)) &&
-              (filters.vintageFrom.length === 0 ||
-                (wine.vintageYear ?? 0) >= Number(filters.vintageFrom)) &&
-              (filters.vintageTo.length === 0 ||
-                (wine.vintageYear ?? 0) <= Number(filters.vintageTo)) &&
-              (filters.minScore.length === 0 ||
-                (wine.score100 ?? -1) >= Number(filters.minScore)) &&
-              (filters.maxScore.length === 0 ||
-                (wine.score100 ?? Number.POSITIVE_INFINITY) <= Number(filters.maxScore)) &&
-              (filters.hasMedia.length === 0 ||
-                (filters.hasMedia === "true") === (wine.mediaId !== null)),
-          ),
-      );
-      setConflicts(nextConflicts);
-      setUsingCache(showCacheNotice);
-    },
-    [filters, query, spaceId, userId, wineType],
-  );
-
   useEffect(() => {
     if (user === null || view !== "map" || mapKind !== "region") return;
     const controller = new AbortController();
@@ -377,78 +448,24 @@ export function WineMemoryPage() {
     return () => controller.abort();
   }, [i18n.language, mapKind, spaceId, user, view]);
 
-  /** The next page, appended. Filters and sort are already in the state the
-   *  first page was fetched with, so only the cursor moves. */
-  async function loadMore() {
-    if (user === null || nextCursor === null || loadingMore) return;
-    // A cursor belongs to the list it came from, and an answer to the list it
-    // was asked for: filters changed since, and neither may touch the new one.
-    const list = listTicket.current;
-    if (cursorTicket.current !== list) return;
-    setLoadingMore(true);
-    try {
-      const response = await getWineMemory(user, spaceId, {
-        cursor: nextCursor,
-        limit: 100,
-        query,
-        ...(wineType.length === 0 ? {} : { wineType }),
-        ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value.length > 0)),
-      });
-      if (listTicket.current !== list) return;
+  /** The next page, appended. Filters and sort are those the first page was
+   *  asked with, so only the cursor moves. */
+  function loadMore() {
+    if (user === null || nextCursor === null) return;
+    const cursor = nextCursor;
+    void nextPage(
+      () => getWineMemory(user, spaceId, { cursor, limit: 100, ...memoryParameters(asked) }),
       // Appended rather than replaced, and de-duplicated by id: a wine added
       // between the two reads can otherwise arrive on both pages.
-      setWines((current) => {
-        const seen = new Set(current.map((wine) => wine.id));
-        return [...current, ...response.data.filter((wine) => !seen.has(wine.id))];
-      });
-      setNextCursor(response.page.nextCursor);
-    } catch {
-      // Leave what is already on screen; the button stays for another try.
-    } finally {
-      setLoadingMore(false);
-    }
+      (current, response) => {
+        const seen = new Set(current.wines.map((wine) => wine.id));
+        return {
+          nextCursor: response.page.nextCursor,
+          wines: [...current.wines, ...response.data.filter((wine) => !seen.has(wine.id))],
+        };
+      },
+    );
   }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    listTicket.current += 1;
-    const list = listTicket.current;
-    const timeout = globalThis.setTimeout(() => {
-      if (user === null || !navigator.onLine) {
-        void loadLocal();
-        return;
-      }
-      void getWineMemory(
-        user,
-        spaceId,
-        {
-          limit: 100,
-          query,
-          ...(wineType.length === 0 ? {} : { wineType }),
-          ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value.length > 0)),
-        },
-        controller.signal,
-      )
-        .then((response) => {
-          setWines(response.data);
-          setNextCursor(response.page.nextCursor);
-          cursorTicket.current = list;
-          setUsingCache(false);
-        })
-        // An abort is this list giving way to the next, not the network
-        // failing: the cache must not answer for it.
-        .catch(() => (controller.signal.aborted ? undefined : loadLocal()));
-      void offlineDatabase.conflicts
-        .where("[userId+spaceId]")
-        .equals([user.uid, spaceId])
-        .toArray()
-        .then(setConflicts);
-    }, 200);
-    return () => {
-      controller.abort();
-      globalThis.clearTimeout(timeout);
-    };
-  }, [filters, loadLocal, query, reloadToken, spaceId, user, wineType]);
 
   useEffect(() => {
     const memoryChanged = (event: Event) => {
@@ -456,8 +473,7 @@ export function WineMemoryPage() {
       if (detail.spaceId !== spaceId) return;
       // Online the list is the server's, in the order asked for: the local
       // copy stands in for it only when there is no connection.
-      if (navigator.onLine) setReloadToken((current) => current + 1);
-      else void loadLocal();
+      void reloadMemory();
       void loadSessionCache();
     };
     const sessionsChanged = (event: Event) => {
@@ -470,7 +486,7 @@ export function WineMemoryPage() {
       globalThis.removeEventListener(memoryChangedEvent, memoryChanged);
       globalThis.removeEventListener(sessionsChangedEvent, sessionsChanged);
     };
-  }, [loadLocal, loadSessionCache, spaceId]);
+  }, [loadSessionCache, reloadMemory, spaceId]);
 
   useEffect(() => {
     queueMicrotask(() => void loadSessionCache());
@@ -520,8 +536,8 @@ export function WineMemoryPage() {
       });
       setMergePlan(null);
       setMergeStatus("merged");
-      // Through the loader, so the filters on screen still hold.
-      setReloadToken((current) => current + 1);
+      // Through the cache, so the filters on screen still hold.
+      void reloadMemory();
     } catch {
       setMergeStatus("error");
     }
@@ -536,7 +552,7 @@ export function WineMemoryPage() {
     // synced comes straight back instead of looking deleted until the next
     // visit. Offline, the loader reads the now-empty cache, which is the honest
     // state until the connection returns.
-    setReloadToken((current) => current + 1);
+    void reloadMemory();
   }
 
   return (
@@ -649,7 +665,7 @@ export function WineMemoryPage() {
         <EditWineDialog
           onClose={() => setEditing(null)}
           onSaved={() => {
-            setReloadToken((current) => current + 1);
+            void reloadMemory();
           }}
           wine={editing}
         />
@@ -659,7 +675,8 @@ export function WineMemoryPage() {
         conflicts={conflicts}
         onChanged={async () => {
           await refreshStatus();
-          await loadLocal();
+          await loadConflicts();
+          await showCopy(readLocal, true, true);
         }}
       />
 
@@ -1129,7 +1146,7 @@ export function WineMemoryPage() {
             <button
               className="action-link action-link--secondary"
               disabled={loadingMore}
-              onClick={() => void loadMore()}
+              onClick={() => loadMore()}
               type="button"
             >
               {loadingMore ? t("memory.loadingMore") : t("memory.loadMore")}

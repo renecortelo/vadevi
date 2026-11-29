@@ -7,7 +7,7 @@ import {
   type WishlistItem,
   type WishlistListResponse,
 } from "@vadevi/contracts";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { parseDecimalInput } from "../lib/decimal";
@@ -19,8 +19,18 @@ import { createWishlistItem, getWishlist, updateWishlistItem } from "../services
 import { WinePicker } from "../components/WinePicker";
 import { useSession } from "../session/SessionContext";
 import { LoadMoreButton } from "../components/LoadMoreButton";
-import { useLatestLoad } from "../lib/latest-load";
-import { useLoadMore } from "../lib/load-more";
+import { useNextPage, useRefresh, useServerOrCopy } from "../lib/offline-query";
+
+const emptyWishlist: WishlistListResponse = { data: [], hasMore: false, nextCursor: null };
+
+interface WishlistScreen {
+  items: WishlistListResponse;
+  /** The wines an item can be for. */
+  wines: WineLookupItem[];
+}
+
+/** One empty list, so a screen with no wines yet does not make a new one each render. */
+const noWines: WineLookupItem[] = [];
 
 export function WishlistPage() {
   const { t } = useTranslation();
@@ -28,14 +38,8 @@ export function WishlistPage() {
   const { bootstrap } = useSession();
   const spaceId = bootstrap.data.user.activeSpaceId;
   const userId = user?.uid ?? "";
-  const [response, setResponse] = useState<WishlistListResponse>({
-    data: [],
-    hasMore: false,
-    nextCursor: null,
-  });
-  const [wines, setWines] = useState<WineLookupItem[]>([]);
-  const [usingCache, setUsingCache] = useState(false);
-  const [error, setError] = useState(false);
+  const [searched, setSearched] = useState<WineLookupItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [wineId, setWineId] = useState("");
   const [reason, setReason] = useState("");
@@ -43,51 +47,50 @@ export function WishlistPage() {
   const [targetPrice, setTargetPrice] = useState("");
   const [targetCurrency, setTargetCurrency] = useState<CurrencyCode>("EUR");
 
-  const loadCache = useCallback(async () => {
-    if (userId.length === 0) return;
-    const [wishlist, memory] = await Promise.all([
-      offlineDatabase.wishlist.get(partitionId(userId, spaceId)),
-      offlineDatabase.snapshots.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
-    ]);
-    if (wishlist !== undefined) setResponse(wishlist.response);
-    setWines(memory.map((snapshot) => snapshot.wine));
-    setUsingCache(true);
-  }, [spaceId, userId]);
-
-  const startLoad = useLatestLoad();
-  const { loading: loadingMore, loadMore, restart } = useLoadMore();
-  const load = useCallback(async () => {
-    const isLatest = startLoad();
-    restart();
-    setError(false);
-    if (user === null || !navigator.onLine) return loadCache();
-    try {
-      const [wishlist, memory] = await Promise.all([
-        getWishlist(user, spaceId),
-        lookupWines(user, spaceId),
-      ]);
-      // A Space switched mid-load: this answer is the old Space's.
-      if (!isLatest()) return;
-      setResponse(wishlist);
-      setWines(memory);
-      setUsingCache(false);
-      await offlineDatabase.wishlist.put({
-        id: partitionId(user.uid, spaceId),
-        response: wishlist,
-        spaceId,
-        updatedAt: new Date().toISOString(),
-        userId: user.uid,
-      });
-    } catch {
-      if (!isLatest()) return;
-      setError(true);
-      await loadCache();
-    }
-  }, [loadCache, restart, spaceId, startLoad, user]);
-
-  useEffect(() => {
-    queueMicrotask(() => void load());
-  }, [load]);
+  // The Space's in the key: a Space switched mid-read cannot show the old
+  // one's answer under the new one's name.
+  const queryKey = useMemo(() => ["wishlist", userId, spaceId], [spaceId, userId]);
+  const wishlist = useServerOrCopy<WishlistScreen>(
+    queryKey,
+    {
+      ask: async (signal) => {
+        const [items, wines] = await Promise.all([
+          getWishlist(user!, spaceId, undefined, signal),
+          lookupWines(user!, spaceId, undefined, signal),
+        ]);
+        return { items, wines };
+      },
+      copy: async () => {
+        const [kept, memory] = await Promise.all([
+          offlineDatabase.wishlist.get(partitionId(userId, spaceId)),
+          offlineDatabase.snapshots.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
+        ]);
+        return {
+          items: kept?.response ?? emptyWishlist,
+          wines: memory.map((snapshot) => snapshot.wine),
+        };
+      },
+      keep: ({ items }) =>
+        offlineDatabase.wishlist.put({
+          id: partitionId(userId, spaceId),
+          response: items,
+          spaceId,
+          updatedAt: new Date().toISOString(),
+          userId,
+        }),
+    },
+    { enabled: user !== null },
+  );
+  const response = wishlist.data?.value.items ?? emptyWishlist;
+  const wines = searched ?? wishlist.data?.value.wines ?? noWines;
+  const usingCache = wishlist.data?.fromCopy ?? false;
+  const error = failed || (wishlist.data?.failed ?? false);
+  const refresh = useRefresh(queryKey);
+  const { loading: loadingMore, nextPage } = useNextPage<WishlistScreen>(queryKey);
+  async function load() {
+    setSearched(null);
+    await refresh();
+  }
 
   const wineById = useMemo(
     () => new Map(wines.map((wine): [string, WineLookupItem] => [wine.id, wine])),
@@ -99,7 +102,7 @@ export function WishlistPage() {
     if (user === null || !navigator.onLine || wineId.length === 0) return;
     const parsedTarget = parseDecimalInput(targetPrice);
     setSaving(true);
-    setError(false);
+    setFailed(false);
     try {
       await createWishlistItem(
         user,
@@ -118,7 +121,7 @@ export function WishlistPage() {
       setTargetPrice("");
       await load();
     } catch {
-      setError(true);
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -131,28 +134,31 @@ export function WishlistPage() {
       await updateWishlistItem(user, spaceId, item.id, { state, version: item.version });
       await load();
     } catch {
-      setError(true);
+      setFailed(true);
     } finally {
       setSaving(false);
     }
   }
 
-  /** Refresh the pickable wines from the server as the reader types. Without
-   *  this the picker can only offer the page of wines already loaded, which is
-   *  where the old hundred-wine ceiling still bit. */
   function showMore() {
     const cursor = response.nextCursor;
     if (user === null || cursor === null) return;
-    void loadMore(
+    void nextPage(
       () => getWishlist(user, spaceId, undefined, undefined, cursor),
-      (page) => setResponse((current) => ({ ...page, data: [...current.data, ...page.data] })),
+      (current, page) => ({
+        ...current,
+        items: { ...page, data: [...current.items.data, ...page.data] },
+      }),
     );
   }
 
+  /** Refresh the pickable wines from the server as the reader types. Without
+   *  this the picker can only offer the page of wines already loaded, which is
+   *  where the old hundred-wine ceiling still bit. */
   async function searchWines(query: string) {
     if (user === null || !navigator.onLine) return;
     try {
-      setWines(await lookupWines(user, spaceId, query));
+      setSearched(await lookupWines(user, spaceId, query));
     } catch {
       // Keep whatever is already offered; the reader can still pick from it.
     }

@@ -20,14 +20,20 @@ import { QueryClient } from "@tanstack/react-query";
  *   emptied when the signed-in account changes or signs out (`AuthProvider`).
  */
 export const libraryStaleTime = 60 * 60_000;
+export const defaultStaleTime = 30_000;
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
         gcTime: 10 * 60_000,
+        // Asked even when the browser says it is offline. The default holds a
+        // query until the connection is back, and a screen then said «loading»
+        // for as long as the reader stayed offline — where before it said the
+        // server could not be reached, or showed the device's copy.
+        networkMode: "always",
         refetchOnWindowFocus: false,
-        staleTime: 30_000,
+        staleTime: defaultStaleTime,
       },
     },
   });

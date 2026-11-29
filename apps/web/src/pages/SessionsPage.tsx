@@ -1,12 +1,12 @@
 import type { TastingSessionResponse } from "@vadevi/contracts";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
 import { LoadMoreButton } from "../components/LoadMoreButton";
 import { MapLink } from "../components/MapLink";
-import { useLoadMore } from "../lib/load-more";
+import { useNextPage, useServerOrCopy, useShowCopy } from "../lib/offline-query";
 import { offlineDatabase } from "../offline/database";
 import { sessionsChangedEvent } from "../offline/events";
 import { cacheSessionList } from "../offline/phase3";
@@ -16,70 +16,70 @@ import { SmoothLink } from "../motion/SmoothLink";
 
 type SessionSummary = TastingSessionResponse["data"];
 
+interface SessionList {
+  nextCursor: string | null;
+  sessions: SessionSummary[];
+}
+
 export function SessionsPage() {
   const { i18n, t } = useTranslation();
   const { user } = useAuth();
   const { bootstrap } = useSession();
   const spaceId = bootstrap.data.user.activeSpaceId;
   const userId = user?.uid ?? "";
-  const [sessions, setSessions] = useState<SessionSummary[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const { loading: loadingMore, loadMore, restart } = useLoadMore();
-  const [usingCache, setUsingCache] = useState(false);
-
-  const loadCached = useCallback(
-    async (showCacheNotice = true) => {
-      if (userId.length === 0) return;
-      const snapshots = await offlineDatabase.tastingSessions
-        .where("[userId+spaceId]")
-        .equals([userId, spaceId])
-        .toArray();
-      setSessions(
-        snapshots
-          .map((snapshot) => snapshot.detail.data.session)
-          .sort((left, right) => right.startsAt.localeCompare(left.startsAt)),
-      );
-      setNextCursor(null);
-      setUsingCache(showCacheNotice);
+  const queryKey = useMemo(() => ["sessions", userId, spaceId], [spaceId, userId]);
+  const readCopy = useCallback(async (): Promise<SessionList> => {
+    const snapshots = await offlineDatabase.tastingSessions
+      .where("[userId+spaceId]")
+      .equals([userId, spaceId])
+      .toArray();
+    return {
+      nextCursor: null,
+      sessions: snapshots
+        .map((snapshot) => snapshot.detail.data.session)
+        .sort((left, right) => right.startsAt.localeCompare(left.startsAt)),
+    };
+  }, [spaceId, userId]);
+  const list = useServerOrCopy<SessionList>(
+    queryKey,
+    {
+      ask: async (signal) => {
+        const response = await listTastingSessions(user!, spaceId, signal);
+        return { nextCursor: response.nextCursor, sessions: response.data };
+      },
+      copy: readCopy,
+      keep: ({ sessions }) => cacheSessionList(userId, spaceId, sessions),
     },
-    [spaceId, userId],
+    { enabled: user !== null },
   );
+  const sessions = list.data?.value.sessions ?? [];
+  const nextCursor = list.data?.value.nextCursor ?? null;
+  const usingCache = list.data?.fromCopy ?? false;
+  const { loading: loadingMore, nextPage } = useNextPage<SessionList>(queryKey);
+  const showCopy = useShowCopy<SessionList>(queryKey);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    restart();
-    if (user === null || !navigator.onLine) {
-      queueMicrotask(() => void loadCached());
-    } else {
-      void listTastingSessions(user, spaceId, controller.signal)
-        .then(async (response) => {
-          setSessions(response.data);
-          setNextCursor(response.nextCursor);
-          setUsingCache(false);
-          await cacheSessionList(user.uid, spaceId, response.data);
-        })
-        .catch(() => (controller.signal.aborted ? undefined : loadCached()));
-    }
-    return () => controller.abort();
-  }, [loadCached, restart, spaceId, user]);
-
+  // The device's copy changed — a tasting saved here, or the sync: the list
+  // is the copy's, as it was before the cache (sessions saved on this device
+  // and not yet sent are only there).
   useEffect(() => {
     const changed = (event: Event) => {
       const detail = (event as CustomEvent<{ spaceId: string }>).detail;
-      if (detail.spaceId === spaceId) void loadCached(!navigator.onLine);
+      if (detail.spaceId === spaceId && userId.length > 0) {
+        void showCopy(readCopy, !navigator.onLine);
+      }
     };
     globalThis.addEventListener(sessionsChangedEvent, changed);
     return () => globalThis.removeEventListener(sessionsChangedEvent, changed);
-  }, [loadCached, spaceId]);
+  }, [readCopy, showCopy, spaceId, userId]);
 
   function showMore() {
     if (user === null || nextCursor === null) return;
-    void loadMore(
+    void nextPage(
       () => listTastingSessions(user, spaceId, undefined, nextCursor),
-      (page) => {
-        setSessions((current) => [...current, ...page.data]);
-        setNextCursor(page.nextCursor);
-      },
+      (current, page) => ({
+        nextCursor: page.nextCursor,
+        sessions: [...current.sessions, ...page.data],
+      }),
     );
   }
 

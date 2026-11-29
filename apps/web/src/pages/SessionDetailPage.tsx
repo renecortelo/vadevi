@@ -12,6 +12,7 @@ import { useAuth } from "../auth/AuthContext";
 import { offlineDatabase } from "../offline/database";
 import { sessionsChangedEvent } from "../offline/events";
 import { useOfflineSync } from "../offline/OfflineSyncContext";
+import { useRefresh, useServerOrCopy, useShowCopy } from "../lib/offline-query";
 import {
   cacheSessionDetail,
   queueSessionOrder,
@@ -28,8 +29,17 @@ import { MapLink } from "../components/MapLink";
 import { NewWineInline } from "../components/NewWineInline";
 
 type SessionWine = TastingSessionDetailResponse["data"]["wines"][number];
+
+interface SessionScreen {
+  comparison: SessionComparisonResponse | null;
+  /** Null when the server cannot be asked and the device has no copy. */
+  detail: TastingSessionDetailResponse | null;
+}
 type ComparisonWine = SessionComparisonResponse["data"]["wines"][number];
 type ComparisonParticipant = ComparisonWine["participants"][number];
+
+/** One empty list, so a screen with no wines yet does not make a new one each render. */
+const noWines: WineLookupItem[] = [];
 
 export function SessionDetailPage() {
   const { i18n, t } = useTranslation();
@@ -40,84 +50,93 @@ export function SessionDetailPage() {
   const spaceId = bootstrap.data.user.activeSpaceId;
   const userId = user?.uid ?? "";
   const locale = resolveSupportedLocale(i18n.language);
-  const [detail, setDetail] = useState<TastingSessionDetailResponse | null>(null);
-  const [comparison, setComparison] = useState<SessionComparisonResponse | null>(null);
-  // Labels only; the whole wines are read for the ones chosen, on adding.
-  const [availableWines, setAvailableWines] = useState<WineLookupItem[]>([]);
   const choice = useWineChoice<WineLookupItem>();
-  const [usingCache, setUsingCache] = useState(false);
   const [error, setError] = useState(false);
 
-  const loadCached = useCallback(
-    async (showCacheNotice = true) => {
-      if (userId.length === 0 || sessionId.length === 0) return;
-      const snapshot = await offlineDatabase.tastingSessions.get(
-        sessionSnapshotId(userId, spaceId, sessionId),
-      );
-      if (snapshot !== undefined) {
-        setDetail(snapshot.detail);
-        setComparison(snapshot.comparison);
-        setUsingCache(showCacheNotice);
-      }
-    },
+  const queryKey = useMemo(
+    () => ["session", userId, spaceId, sessionId],
     [sessionId, spaceId, userId],
   );
+  const readCopy = useCallback(async (): Promise<SessionScreen> => {
+    const snapshot = await offlineDatabase.tastingSessions.get(
+      sessionSnapshotId(userId, spaceId, sessionId),
+    );
+    return { comparison: snapshot?.comparison ?? null, detail: snapshot?.detail ?? null };
+  }, [sessionId, spaceId, userId]);
+  const screen = useServerOrCopy<SessionScreen>(
+    queryKey,
+    {
+      ask: async (signal) => {
+        const detail = await getTastingSession(user!, spaceId, sessionId, signal);
+        const comparison = await getSessionComparison(user!, spaceId, sessionId, signal).catch(
+          () => null,
+        );
+        return { comparison, detail };
+      },
+      copy: readCopy,
+      keep: ({ comparison, detail }) =>
+        detail === null
+          ? Promise.resolve()
+          : cacheSessionDetail(userId, spaceId, detail, comparison),
+    },
+    { enabled: user !== null && sessionId.length > 0 },
+  );
+  const detail = screen.data?.value.detail ?? null;
+  const comparison = screen.data?.value.comparison ?? null;
+  // A tasting with no copy on this device has nothing to stand in for it.
+  const usingCache = (screen.data?.fromCopy ?? false) && detail !== null;
+  const showCopy = useShowCopy<SessionScreen>(queryKey);
+  // What the device holds, once a change was saved to it first.
+  const showSaved = () =>
+    showCopy(
+      async () => {
+        const copy = await readCopy();
+        return copy.detail === null ? undefined : copy;
+      },
+      true,
+      true,
+    );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    if (user === null || !navigator.onLine) {
-      queueMicrotask(() => void loadCached());
-    } else {
-      void getTastingSession(user, spaceId, sessionId, controller.signal)
-        .then(async (response) => {
-          const nextComparison = await getSessionComparison(
-            user,
-            spaceId,
-            sessionId,
-            controller.signal,
-          ).catch(() => null);
-          setDetail(response);
-          setComparison(nextComparison);
-          setUsingCache(false);
-          await cacheSessionDetail(user.uid, spaceId, response, nextComparison);
-        })
-        .catch(() => (controller.signal.aborted ? undefined : loadCached()));
-    }
-    return () => controller.abort();
-  }, [loadCached, sessionId, spaceId, user]);
-
+  // Labels only; the whole wines are read for the ones chosen, on adding.
+  const [searched, setSearched] = useState<WineLookupItem[] | null>(null);
+  const lookupKey = useMemo(() => ["wine-lookup", userId, spaceId], [spaceId, userId]);
+  const lookup = useServerOrCopy<WineLookupItem[]>(
+    lookupKey,
+    {
+      ask: (signal) => lookupWines(user!, spaceId, undefined, signal),
+      copy: async () => {
+        const snapshots = await offlineDatabase.snapshots
+          .where("[userId+spaceId]")
+          .equals([userId, spaceId])
+          .toArray();
+        return snapshots.map((snapshot) => snapshot.wine);
+      },
+    },
+    { enabled: user !== null },
+  );
+  const availableWines = searched ?? lookup.data?.value ?? noWines;
+  const refreshLookup = useRefresh(lookupKey);
   // Named, so adding a wine from this screen can ask for the list again.
-  const loadAvailableWines = useCallback(async () => {
-    const loadCachedWines = async () => {
-      const snapshots = await offlineDatabase.snapshots
-        .where("[userId+spaceId]")
-        .equals([userId, spaceId])
-        .toArray();
-      setAvailableWines(snapshots.map((snapshot) => snapshot.wine));
-    };
-    if (user === null || !navigator.onLine) {
-      await loadCachedWines();
-      return;
-    }
-    try {
-      setAvailableWines(await lookupWines(user, spaceId));
-    } catch {
-      await loadCachedWines();
-    }
-  }, [spaceId, user, userId]);
+  async function loadAvailableWines() {
+    setSearched(null);
+    await refreshLookup();
+  }
 
-  useEffect(() => {
-    queueMicrotask(() => void loadAvailableWines());
-  }, [loadAvailableWines]);
-
+  // The device's copy changed — the sync, or a change saved here: the
+  // tasting is the copy's. Online it is the server's, freshly kept, so the
+  // notice stays off.
   useEffect(() => {
     const changed = (event: Event) => {
       const eventSpace = (event as CustomEvent<{ spaceId: string }>).detail.spaceId;
-      if (eventSpace === spaceId) void loadCached(!navigator.onLine);
+      if (eventSpace !== spaceId || userId.length === 0 || sessionId.length === 0) return;
+      void showCopy(async () => {
+        const copy = await readCopy();
+        return copy.detail === null ? undefined : copy;
+      }, !navigator.onLine);
     };
     globalThis.addEventListener(sessionsChangedEvent, changed);
     return () => globalThis.removeEventListener(sessionsChangedEvent, changed);
-  }, [loadCached, spaceId]);
+  }, [readCopy, sessionId, showCopy, spaceId, userId]);
 
   const winesNotInFlight = useMemo(() => {
     const used = new Set(detail?.data.wines.map((entry: SessionWine) => entry.wine.id) ?? []);
@@ -143,7 +162,7 @@ export function SessionDetailPage() {
         userId: user.uid,
       });
       await refreshStatus();
-      await loadCached();
+      await showSaved();
       if (navigator.onLine) void flush(spaceId);
     } catch {
       setError(true);
@@ -164,7 +183,7 @@ export function SessionDetailPage() {
       });
       choice.clear();
       await refreshStatus();
-      await loadCached();
+      await showSaved();
       if (navigator.onLine) void flush(spaceId);
     } catch {
       setError(true);
@@ -175,7 +194,7 @@ export function SessionDetailPage() {
   async function searchWines(query: string) {
     if (user === null || !navigator.onLine) return;
     try {
-      setAvailableWines(await lookupWines(user, spaceId, query));
+      setSearched(await lookupWines(user, spaceId, query));
     } catch {
       // Keep whatever is already offered.
     }

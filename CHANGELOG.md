@@ -195,6 +195,16 @@ has the reasons.
 
 ### On a phone
 
+- **Your cellar, wishlist, tastings and memory come back as you left
+  them**: back on one of them — or on a tasting or a wine's page — it is
+  drawn at once from what the app already has, pages loaded with «Load more»
+  included, instead of a blank list that asked for its first page again.
+  Without a connection they show this device's copy as before, and the next
+  look asks the server again. The tastings list keeps its «Load more» button
+  online; it used to vanish as soon as the list was saved to the device. And
+  offline, a screen that has no copy says the server could not be reached
+  rather than «loading» for as long as the connection stays away.
+
 - **The library opens again at once**: back from a grape, a region, a
   style or a glass, the shelf is drawn from what the app already has instead
   of asking the server again, and a card opened twice is asked for once; the

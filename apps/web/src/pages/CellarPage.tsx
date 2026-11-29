@@ -6,7 +6,7 @@ import {
   toMinorUnits,
   type WineLookupItem,
 } from "@vadevi/contracts";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { parseDecimalInput } from "../lib/decimal";
@@ -18,17 +18,25 @@ import { lookupWines } from "../services/api";
 import { createPurchase, getBottles, updateBottle } from "../services/cellar";
 import { useSession } from "../session/SessionContext";
 import { LoadMoreButton } from "../components/LoadMoreButton";
-import { useLatestLoad } from "../lib/latest-load";
-import { useLoadMore } from "../lib/load-more";
+import { useNextPage, useRefresh, useServerOrCopy } from "../lib/offline-query";
 
-const emptyInventory: BottleListResponse["data"]["inventory"] = {
-  finished: 0,
-  gifted: 0,
-  opened: 0,
-  owned: 0,
-  removed: 0,
-  totalAvailable: 0,
+const emptyCellar: BottleListResponse = {
+  data: {
+    bottles: [],
+    hasMore: false,
+    inventory: { finished: 0, gifted: 0, opened: 0, owned: 0, removed: 0, totalAvailable: 0 },
+    nextCursor: null,
+  },
 };
+
+interface CellarScreen {
+  bottles: BottleListResponse;
+  /** The wines a purchase can be for. */
+  wines: WineLookupItem[];
+}
+
+/** One empty list, so a screen with no wines yet does not make a new one each render. */
+const noWines: WineLookupItem[] = [];
 
 export function CellarPage() {
   const { t } = useTranslation();
@@ -36,13 +44,8 @@ export function CellarPage() {
   const { bootstrap } = useSession();
   const spaceId = bootstrap.data.user.activeSpaceId;
   const userId = user?.uid ?? "";
-  const [response, setResponse] = useState<BottleListResponse>({
-    data: { bottles: [], hasMore: false, inventory: emptyInventory, nextCursor: null },
-  });
-  const [wines, setWines] = useState<WineLookupItem[]>([]);
-  const [usingCache, setUsingCache] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [searched, setSearched] = useState<WineLookupItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [wineId, setWineId] = useState("");
   const [merchantName, setMerchantName] = useState("");
@@ -50,58 +53,51 @@ export function CellarPage() {
   const [currency, setCurrency] = useState<CurrencyCode>("EUR");
   const [quantity, setQuantity] = useState("1");
 
-  const loadCache = useCallback(async () => {
-    if (userId.length === 0) return;
-    const [cellar, memory] = await Promise.all([
-      offlineDatabase.cellar.get(partitionId(userId, spaceId)),
-      offlineDatabase.snapshots.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
-    ]);
-    if (cellar !== undefined) setResponse(cellar.response);
-    setWines(memory.map((snapshot) => snapshot.wine));
-    setUsingCache(true);
-  }, [spaceId, userId]);
-
-  const startLoad = useLatestLoad();
-  const { loading: loadingMore, loadMore, restart } = useLoadMore();
-  const load = useCallback(async () => {
-    const isLatest = startLoad();
-    restart();
-    setLoading(true);
-    setError(false);
-    if (user === null || !navigator.onLine) {
-      await loadCache();
-      setLoading(false);
-      return;
-    }
-    try {
-      const [cellar, memory] = await Promise.all([
-        getBottles(user, spaceId),
-        lookupWines(user, spaceId),
-      ]);
-      // A Space switched mid-load: this answer is the old Space's.
-      if (!isLatest()) return;
-      setResponse(cellar);
-      setWines(memory);
-      setUsingCache(false);
-      await offlineDatabase.cellar.put({
-        id: partitionId(user.uid, spaceId),
-        response: cellar,
-        spaceId,
-        updatedAt: new Date().toISOString(),
-        userId: user.uid,
-      });
-    } catch {
-      if (!isLatest()) return;
-      setError(true);
-      await loadCache();
-    } finally {
-      if (isLatest()) setLoading(false);
-    }
-  }, [loadCache, restart, spaceId, startLoad, user]);
-
-  useEffect(() => {
-    queueMicrotask(() => void load());
-  }, [load]);
+  // The Space's in the key: a Space switched mid-read cannot show the old
+  // one's answer under the new one's name.
+  const queryKey = useMemo(() => ["cellar", userId, spaceId], [spaceId, userId]);
+  const cellar = useServerOrCopy<CellarScreen>(
+    queryKey,
+    {
+      ask: async (signal) => {
+        const [bottles, wines] = await Promise.all([
+          getBottles(user!, spaceId, undefined, signal),
+          lookupWines(user!, spaceId, undefined, signal),
+        ]);
+        return { bottles, wines };
+      },
+      copy: async () => {
+        const [kept, memory] = await Promise.all([
+          offlineDatabase.cellar.get(partitionId(userId, spaceId)),
+          offlineDatabase.snapshots.where("[userId+spaceId]").equals([userId, spaceId]).toArray(),
+        ]);
+        return {
+          bottles: kept?.response ?? emptyCellar,
+          wines: memory.map((snapshot) => snapshot.wine),
+        };
+      },
+      keep: ({ bottles }) =>
+        offlineDatabase.cellar.put({
+          id: partitionId(userId, spaceId),
+          response: bottles,
+          spaceId,
+          updatedAt: new Date().toISOString(),
+          userId,
+        }),
+    },
+    { enabled: user !== null },
+  );
+  const response = cellar.data?.value.bottles ?? emptyCellar;
+  const wines = searched ?? cellar.data?.value.wines ?? noWines;
+  const usingCache = cellar.data?.fromCopy ?? false;
+  const loading = cellar.isPending;
+  const error = failed || (cellar.data?.failed ?? false);
+  const refresh = useRefresh(queryKey);
+  const { loading: loadingMore, nextPage } = useNextPage<CellarScreen>(queryKey);
+  async function load() {
+    setSearched(null);
+    await refresh();
+  }
 
   const wineById = useMemo(
     () => new Map(wines.map((wine): [string, WineLookupItem] => [wine.id, wine])),
@@ -111,12 +107,14 @@ export function CellarPage() {
   function showMore() {
     const cursor = response.data.nextCursor;
     if (user === null || cursor === null) return;
-    void loadMore(
+    void nextPage(
       () => getBottles(user, spaceId, { cursor }),
-      (page) =>
-        setResponse((current) => ({
-          data: { ...page.data, bottles: [...current.data.bottles, ...page.data.bottles] },
-        })),
+      (current, page) => ({
+        ...current,
+        bottles: {
+          data: { ...page.data, bottles: [...current.bottles.data.bottles, ...page.data.bottles] },
+        },
+      }),
     );
   }
 
@@ -126,11 +124,11 @@ export function CellarPage() {
     const parsedAmount = parseDecimalInput(amount) ?? Number.NaN;
     const parsedQuantity = Number.parseInt(quantity, 10);
     if (!Number.isFinite(parsedAmount) || parsedAmount < 0 || parsedQuantity < 1) {
-      setError(true);
+      setFailed(true);
       return;
     }
     setSaving(true);
-    setError(false);
+    setFailed(false);
     try {
       await createPurchase(
         user,
@@ -151,7 +149,7 @@ export function CellarPage() {
       setQuantity("1");
       await load();
     } catch {
-      setError(true);
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -160,7 +158,7 @@ export function CellarPage() {
   async function transition(bottle: Bottle, state: Bottle["state"]) {
     if (user === null || !navigator.onLine) return;
     setSaving(true);
-    setError(false);
+    setFailed(false);
     try {
       await updateBottle(user, spaceId, bottle.id, {
         occurredAt: new Date().toISOString(),
@@ -169,7 +167,7 @@ export function CellarPage() {
       });
       await load();
     } catch {
-      setError(true);
+      setFailed(true);
     } finally {
       setSaving(false);
     }
@@ -181,7 +179,7 @@ export function CellarPage() {
   async function searchWines(query: string) {
     if (user === null || !navigator.onLine) return;
     try {
-      setWines(await lookupWines(user, spaceId, query));
+      setSearched(await lookupWines(user, spaceId, query));
     } catch {
       // Keep whatever is already offered; the reader can still pick from it.
     }

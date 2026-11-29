@@ -6,7 +6,8 @@ import type {
   WineFactsResponse,
   WineSummary,
 } from "@vadevi/contracts";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
 
@@ -21,6 +22,8 @@ import { BottlePhotoPicker } from "../components/BottlePhotoPicker";
 import { ModalDialog } from "../components/ModalDialog";
 import { PrivateWineImage } from "../components/PrivateWineImage";
 import { useAuth } from "../auth/AuthContext";
+import { libraryStaleTime } from "../lib/query-client";
+import { useRefresh } from "../lib/offline-query";
 import { createIdempotencyKey } from "../security/idempotency";
 import { getWine } from "../services/api";
 import {
@@ -230,15 +233,24 @@ export function WineEvidencePage() {
   const spaceId = bootstrap.data.user.activeSpaceId;
   const sharedSpace =
     bootstrap.data.spaces.find((space) => space.id === spaceId)?.type !== "personal";
-  const [response, setResponse] = useState<WineFactsResponse | null>(null);
-  const [wine, setWine] = useState<WineSummary | null>(null);
+  const userId = user?.uid ?? "";
+  const wineKey = useMemo(() => ["wine", userId, spaceId, wineId], [spaceId, userId, wineId]);
+  // Fetched by id. This used to list a hundred wines and filter here, which
+  // quietly lost the title, the producer and the last venue for any wine past
+  // the hundredth while the facts below carried on loading.
+  const wineQuery = useQuery({
+    enabled: user !== null && wineId.length > 0,
+    queryFn: ({ signal }): Promise<WineSummary> => getWine(user!, spaceId, wineId, signal),
+    queryKey: wineKey,
+    retry: 1,
+  });
+  const wine = wineQuery.data ?? null;
+  const refreshWine = useRefresh(wineKey);
   const names = useLibraryNames([wine?.regionRef]);
   // Corrected here, as from the list: the dialog, and a reload when saved.
   const [editingWine, setEditingWine] = useState(false);
-  const [wineReload, setWineReload] = useState(0);
-  const [loading, setLoading] = useState(true);
   // A catalogue key, translated where it is shown.
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setError] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [pendingDiscard, setPendingDiscard] = useState<Fact | null>(null);
   const [rewriting, setRewriting] = useState(false);
@@ -266,65 +278,38 @@ export function WineEvidencePage() {
   // a new one in the new language, and the curiosities and pairings stayed as
   // they were. The language is a dependency here, so switching it reloads.
   const locale = researchLocale(i18n.language, bootstrap.data.user.preferredLocale);
-  const loadFacts = useCallback(
-    async (signal?: AbortSignal) => {
-      if (user === null || wineId.length === 0) return;
-      const facts = await getWineFacts(user, spaceId, wineId, signal, locale);
-      setResponse(facts);
-    },
-    [locale, spaceId, user, wineId],
+  const factsKey = useMemo(
+    () => ["wine-facts", userId, spaceId, wineId, locale],
+    [locale, spaceId, userId, wineId],
   );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void (async () => {
-      try {
-        await loadFacts(controller.signal);
-      } catch {
-        if (!controller.signal.aborted) setError("evidence.loadError");
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    })();
-    return () => controller.abort();
-    // The error is kept as a key and translated at render, so `t` is not a
-    // dependency here. It was, and a language change re-ran this twice — once
-    // when the catalogue arrived and once when the language did — sending the
-    // same read, and the same translation, to the server two times over.
-  }, [loadFacts]);
-
-  useEffect(() => {
-    if (user === null || wineId.length === 0) return;
-    const controller = new AbortController();
-    // Fetched by id. This used to list a hundred wines and filter here, which
-    // quietly lost the title, the producer and the last venue for any wine past
-    // the hundredth while the facts below carried on loading.
-    void getWine(user, spaceId, wineId, controller.signal)
-      .then(setWine)
-      .catch(() => setWine(null));
-    return () => controller.abort();
-  }, [spaceId, user, wineId, wineReload]);
+  const factsQuery = useQuery({
+    enabled: user !== null && wineId.length > 0,
+    queryFn: ({ signal }): Promise<WineFactsResponse> =>
+      getWineFacts(user!, spaceId, wineId, signal, locale),
+    queryKey: factsKey,
+    retry: 1,
+  });
+  const response = factsQuery.data ?? null;
+  const loading = factsQuery.isPending && factsQuery.fetchStatus !== "idle";
+  // The error is kept as a key and translated at render.
+  const error = actionError ?? (factsQuery.isError ? "evidence.loadError" : null);
+  const loadFacts = useRefresh(factsKey);
 
   // The wine's region, when the atlas has it as a registered name: a link is
-  // shown only for a name that resolves, never one that leads nowhere.
-  // Kept with the name it answers, so a stale answer is never shown for
-  // another wine's region.
-  const [atlasMatch, setAtlasMatch] = useState<{
-    key: string;
-    region: { id: string; name: string } | null;
-  } | null>(null);
+  // shown only for a name that resolves, never one that leads nowhere. Kept
+  // under the name it answers, so a stale answer is never shown for another
+  // wine's region.
   const wineRegion = wine?.region ?? null;
   const wineCountry = wine?.countryCode ?? null;
-  const atlasKey = `${wineCountry ?? ""}:${wineRegion ?? ""}`;
-  const atlasRegion = atlasMatch?.key === atlasKey ? atlasMatch.region : null;
-  useEffect(() => {
-    if (user === null || wineRegion === null) return;
-    const controller = new AbortController();
-    void searchLibraryRegions(user, wineRegion, wineCountry, controller.signal)
-      .then((found) => setAtlasMatch({ key: atlasKey, region: found[0] ?? null }))
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [atlasKey, user, wineCountry, wineRegion]);
+  const atlasQuery = useQuery({
+    enabled: user !== null && wineRegion !== null,
+    queryFn: async ({ signal }) =>
+      (await searchLibraryRegions(user!, wineRegion ?? "", wineCountry, signal))[0] ?? null,
+    queryKey: ["library", "region-search", wineCountry, wineRegion],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  const atlasRegion = atlasQuery.data ?? null;
 
   // The generated/gathered narrative is rendered on its own at the top, so it is
   // pulled out of the per-predicate grouping. The most recent live one wins.
@@ -457,7 +442,7 @@ export function WineEvidencePage() {
       {wine === null || !editingWine ? null : (
         <EditWineDialog
           onClose={() => setEditingWine(false)}
-          onSaved={() => setWineReload((current) => current + 1)}
+          onSaved={() => void refreshWine()}
           wine={wine}
         />
       )}
