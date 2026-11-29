@@ -17,7 +17,10 @@ import { createIdempotencyKey } from "../security/idempotency";
 import { lookupWines } from "../services/api";
 import { createPurchase, getBottles, updateBottle } from "../services/cellar";
 import { useSession } from "../session/SessionContext";
+import { LoadError } from "../components/LoadError";
 import { LoadMoreButton } from "../components/LoadMoreButton";
+import { NeedsConnection } from "../components/NeedsConnection";
+import { useOnlineStatus } from "../lib/online-status";
 import { useNextPage, useRefresh, useServerOrCopy } from "../lib/offline-query";
 
 const emptyCellar: BottleListResponse = {
@@ -46,6 +49,8 @@ export function CellarPage() {
   const userId = user?.uid ?? "";
   const [searched, setSearched] = useState<WineLookupItem[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // A price or quantity that is not one, said beside the fields (U-05).
+  const [invalid, setInvalid] = useState(false);
   const [saving, setSaving] = useState(false);
   const [wineId, setWineId] = useState("");
   const [merchantName, setMerchantName] = useState("");
@@ -91,7 +96,7 @@ export function CellarPage() {
   const wines = searched ?? cellar.data?.value.wines ?? noWines;
   const usingCache = cellar.data?.fromCopy ?? false;
   const loading = cellar.isPending;
-  const error = failed || (cellar.data?.failed ?? false);
+  const online = useOnlineStatus();
   const refresh = useRefresh(queryKey);
   const { loading: loadingMore, nextPage } = useNextPage<CellarScreen>(queryKey);
   async function load() {
@@ -120,13 +125,14 @@ export function CellarPage() {
 
   async function submitPurchase(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (user === null || !navigator.onLine || wineId.length === 0) return;
+    if (user === null || !online || wineId.length === 0) return;
     const parsedAmount = parseDecimalInput(amount) ?? Number.NaN;
     const parsedQuantity = Number.parseInt(quantity, 10);
-    if (!Number.isFinite(parsedAmount) || parsedAmount < 0 || parsedQuantity < 1) {
-      setFailed(true);
+    if (!Number.isFinite(parsedAmount) || parsedAmount < 0 || !(parsedQuantity >= 1)) {
+      setInvalid(true);
       return;
     }
+    setInvalid(false);
     setSaving(true);
     setFailed(false);
     try {
@@ -156,7 +162,7 @@ export function CellarPage() {
   }
 
   async function transition(bottle: Bottle, state: Bottle["state"]) {
-    if (user === null || !navigator.onLine) return;
+    if (user === null || !online) return;
     setSaving(true);
     setFailed(false);
     try {
@@ -177,7 +183,7 @@ export function CellarPage() {
    *  this the picker can only offer the page of wines already loaded, which is
    *  where the old hundred-wine ceiling still bit. */
   async function searchWines(query: string) {
-    if (user === null || !navigator.onLine) return;
+    if (user === null || !online) return;
     try {
       setSearched(await lookupWines(user, spaceId, query));
     } catch {
@@ -196,7 +202,14 @@ export function CellarPage() {
       </header>
 
       {usingCache ? <p className="offline-banner">{t("cellar.cached")}</p> : null}
-      {error ? <p className="form-error">{t("cellar.error")}</p> : null}
+      {cellar.data?.failed === true ? (
+        <LoadError
+          message={t("cellar.error")}
+          onRetry={() => void cellar.refetch()}
+          retrying={cellar.isFetching}
+        />
+      ) : null}
+      {failed ? <p className="form-error">{t("cellar.saveError")}</p> : null}
 
       <section aria-label={t("cellar.inventoryTitle")} className="inventory-grid">
         {(["owned", "opened", "finished", "gifted"] as const).map((state) => (
@@ -213,7 +226,7 @@ export function CellarPage() {
 
       <section className="phase5-form-card">
         <h2>{t("cellar.purchaseTitle")}</h2>
-        <p>{navigator.onLine ? t("cellar.purchaseBody") : t("cellar.onlineRequired")}</p>
+        <p>{online ? t("cellar.purchaseBody") : t("cellar.onlineRequired")}</p>
         <form className="phase5-form" onSubmit={(event) => void submitPurchase(event)}>
           <WinePicker
             onSearch={searchWines}
@@ -236,6 +249,8 @@ export function CellarPage() {
           <label>
             {t("cellar.unitPrice")}
             <input
+              aria-describedby={invalid ? "purchase-invalid" : undefined}
+              aria-invalid={invalid}
               inputMode="decimal"
               onChange={(event) => setAmount(event.target.value)}
               required
@@ -266,12 +281,15 @@ export function CellarPage() {
               value={quantity}
             />
           </label>
-          <button
-            className="primary-button"
-            disabled={saving || !navigator.onLine || wines.length === 0}
-          >
+          <button className="primary-button" disabled={saving || !online || wines.length === 0}>
             {saving ? t("cellar.saving") : t("cellar.recordPurchase")}
           </button>
+          <NeedsConnection />
+          {invalid ? (
+            <p className="form-error" id="purchase-invalid" role="alert">
+              {t("cellar.invalidAmount")}
+            </p>
+          ) : null}
         </form>
       </section>
 
@@ -300,14 +318,14 @@ export function CellarPage() {
                     {bottle.state === "owned" ? (
                       <>
                         <button
-                          disabled={saving || !navigator.onLine}
+                          disabled={saving || !online}
                           onClick={() => void transition(bottle, "opened")}
                           type="button"
                         >
                           {t("cellar.openBottle")}
                         </button>
                         <button
-                          disabled={saving || !navigator.onLine}
+                          disabled={saving || !online}
                           onClick={() => void transition(bottle, "gifted")}
                           type="button"
                         >
@@ -317,7 +335,7 @@ export function CellarPage() {
                     ) : null}
                     {bottle.state === "opened" ? (
                       <button
-                        disabled={saving || !navigator.onLine}
+                        disabled={saving || !online}
                         onClick={() => void transition(bottle, "finished")}
                         type="button"
                       >
@@ -326,12 +344,15 @@ export function CellarPage() {
                     ) : null}
                     {bottle.state === "owned" || bottle.state === "opened" ? (
                       <button
-                        disabled={saving || !navigator.onLine}
+                        disabled={saving || !online}
                         onClick={() => void transition(bottle, "removed")}
                         type="button"
                       >
                         {t("cellar.removeBottle")}
                       </button>
+                    ) : null}
+                    {bottle.state === "owned" || bottle.state === "opened" ? (
+                      <NeedsConnection />
                     ) : null}
                   </div>
                 </article>

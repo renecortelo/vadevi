@@ -1,10 +1,13 @@
-import type { LibraryPairingsResponse, LibrarySearchResponse } from "@vadevi/contracts";
+import type { LibraryPairingsResponse } from "@vadevi/contracts";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
+import { LoadError } from "../components/LoadError";
+import { libraryStaleTime } from "../lib/query-client";
 import {
   getLibraryAromaCounts,
   getLibraryPairings,
@@ -19,6 +22,8 @@ type Kind = "aromas" | "colours" | "pairings";
 const suggestedShown = 12;
 type Pairings = Map<string, LibraryPairingsResponse["data"][number]["grapes"]>;
 type Aromas = Map<string, { grapeCount: number; label: string }>;
+const noPairings: Pairings = new Map();
+const noAromas: Aromas = new Map();
 
 /**
  * The library's wheels, a shelf of its page like the grapes: the aroma
@@ -37,50 +42,53 @@ export function LibraryWheels() {
   // The pairing rules can suggest dozens of grapes for a dish: the best known
   // first, and the rest on request.
   const [allSuggested, setAllSuggested] = useState(false);
-  const [aromas, setAromas] = useState<{ key: string; map: Aromas } | null>(null);
-  const [grapes, setGrapes] = useState<{
-    term: string;
-    list: LibrarySearchResponse["data"];
-  } | null>(null);
-  const key = `${locale}:${user?.uid ?? ""}`;
-  const [pairings, setPairings] = useState<{ key: string; map: Pairings } | null>(null);
-  useEffect(() => {
-    if (user === null || kind !== "pairings") return;
-    const controller = new AbortController();
-    getLibraryPairings(user, locale, controller.signal)
-      .then((data) =>
-        setPairings({ key, map: new Map(data.map((entry) => [entry.family, entry.grapes])) }),
-      )
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [key, kind, locale, user]);
-
-  useEffect(() => {
-    if (user === null) return;
-    const controller = new AbortController();
-    getLibraryAromaCounts(user, locale, controller.signal)
-      .then((data) =>
-        setAromas({
-          key,
-          map: new Map(data.map((aroma) => [aroma.term, aroma])),
-        }),
-      )
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [key, locale, user]);
+  // Library data, kept for the hour the library keeps; a failed read says so
+  // and can be tried again, where the wheel used to stay greyed out — every
+  // aroma and dish «no grape yet» — as if the library had none (U-06).
+  const pairingQuery = useQuery({
+    enabled: user !== null && kind === "pairings",
+    queryFn: async ({ signal }): Promise<Pairings> =>
+      new Map(
+        (await getLibraryPairings(user!, locale, signal)).map((entry) => [
+          entry.family,
+          entry.grapes,
+        ]),
+      ),
+    queryKey: ["library", "pairings", locale],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
+  const aromaQuery = useQuery({
+    enabled: user !== null,
+    queryFn: async ({ signal }): Promise<Aromas> =>
+      new Map(
+        (await getLibraryAromaCounts(user!, locale, signal)).map((aroma) => [aroma.term, aroma]),
+      ),
+    queryKey: ["library", "aroma-counts", locale],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
 
   const term = selected?.startsWith("aroma:") === true ? selected.slice("aroma:".length) : null;
-  useEffect(() => {
-    if (user === null || term === null) return;
-    const controller = new AbortController();
-    listGrapesWithAroma(user, term, locale, controller.signal)
-      .then((list) => setGrapes({ list, term }))
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [locale, term, user]);
+  const grapeQuery = useQuery({
+    enabled: user !== null && term !== null,
+    queryFn: ({ signal }) => listGrapesWithAroma(user!, term ?? "", locale, signal),
+    queryKey: ["library", "grapes-with-aroma", term, locale],
+    retry: 1,
+    staleTime: libraryStaleTime,
+  });
 
-  const map: Aromas = aromas?.key === key ? aromas.map : new Map();
-  const dishes: Pairings = pairings?.key === key ? pairings.map : new Map();
+  const map: Aromas = aromaQuery.data ?? noAromas;
+  const dishes: Pairings = pairingQuery.data ?? noPairings;
+  // The read the wheel on screen depends on, when it failed.
+  const failedRead =
+    kind === "aromas" && aromaQuery.isError
+      ? aromaQuery
+      : kind === "pairings" && pairingQuery.isError
+        ? pairingQuery
+        : term !== null && grapeQuery.isError
+          ? grapeQuery
+          : null;
   const root: WheelNode =
     kind === "aromas"
       ? aromaWheel(
@@ -96,7 +104,7 @@ export function LibraryWheels() {
     setSelected(null);
   };
 
-  const list = grapes?.term === term ? grapes.list : null;
+  const list = term === null ? null : (grapeQuery.data ?? null);
   const hue = selected?.startsWith("hue:") === true ? selected.slice("hue:".length) : null;
   const dish = selected?.startsWith("dish:") === true ? selected.slice("dish:".length) : null;
   const goWith = dish === null ? [] : (dishes.get(dish) ?? []);
@@ -152,6 +160,13 @@ export function LibraryWheels() {
           root={root}
           selected={selected}
         />
+        {failedRead === null ? null : (
+          <LoadError
+            message={t("library.wheels.loadError")}
+            onRetry={() => void failedRead.refetch()}
+            retrying={failedRead.isFetching}
+          />
+        )}
         <div aria-live="polite" className="wheel-choice">
           {selected === null ? <p className="section-help">{t("library.wheels.pick")}</p> : null}
           {term !== null && list !== null && list.length > 0 ? (
@@ -172,7 +187,7 @@ export function LibraryWheels() {
           ) : null}
           {/* A dish chosen: its grapes, what their sources say apart from
               what the rules suggest. */}
-          {dish === null ? null : goWith.length === 0 ? (
+          {dish === null || pairingQuery.isError ? null : goWith.length === 0 ? (
             <p className="section-help">{t("library.wheels.noPairing")}</p>
           ) : (
             [true, false].map((said) => {

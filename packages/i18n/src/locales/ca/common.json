@@ -538,7 +538,8 @@
       "pairingSuggested": "Suggerits per les regles de maridatge, pel seu estil:",
       "noPairing": "Cap raïm de la biblioteca no hi va encara.",
       "showAll": "Veure-les totes ({{count}})",
-      "showFewer": "Veure'n menys"
+      "showFewer": "Veure'n menys",
+      "loadError": "No s'han pogut carregar els raïms d'aquesta roda."
     },
     "glanceSourceFederalRegister": "Federal Register dels EUA, la norma que va crear l’AVA ({{campaign}})",
     "glanceSourceAbs": "Oficina d’Estadística d’Austràlia (ABS), vinyes {{campaign}} (CC BY 4.0)",
@@ -748,7 +749,9 @@
     "clearAction": "Buidar el formulari",
     "clearTitle": "Vols buidar el formulari?",
     "clearBody": "S'esborra tot el que hi ha escrit i no desat, per començar el vi següent de zero.",
-    "clearConfirm": "Buidar"
+    "clearConfirm": "Buidar",
+    "winesError": "No s'han pogut carregar els teus vins desats, així que no se'n pot partir de cap.",
+    "eventsError": "No s'han pogut carregar els teus esdeveniments, així que no se'n pot triar cap."
   },
   "memory": {
     "eyebrow": "Historial privat",
@@ -852,7 +855,8 @@
     "mapRegion": "D'on venen",
     "mapRegionEmpty": "Encara no hi ha regions situades. Se situen en obrir el mapa si la cerca de llocs està activa.",
     "mapTilesAttribution": "Rajoles © col·laboradors d'OpenStreetMap",
-    "mapSchematicNotice": "Mapa esquemàtic. El mapa amb carrers no està activat en aquest desplegament (MAP_TILES_PROVIDER)."
+    "mapSchematicNotice": "Mapa esquemàtic. El mapa amb carrers no està activat en aquest desplegament (MAP_TILES_PROVIDER).",
+    "loadError": "No s'han pogut actualitzar els teus vins. Es mostra la còpia desada en aquest dispositiu."
   },
   "evidence": {
     "openAction": "Evidència",
@@ -1107,7 +1111,9 @@
       "finished": "Acabada",
       "gifted": "Regalada",
       "removed": "Retirada"
-    }
+    },
+    "saveError": "No s'ha pogut desar aquest canvi. Torna-ho a provar.",
+    "invalidAmount": "Escriu el preu unitari com un nombre, per exemple 12,50, i una quantitat d’almenys una."
   },
   "wishlist": {
     "eyebrow": "Per a un altre dia",
@@ -1138,7 +1144,8 @@
       "active": "Actiu",
       "purchased": "Comprat",
       "dismissed": "Descartat"
-    }
+    },
+    "loadError": "No s'ha pogut actualitzar la llista de desitjos. La còpia desada continua disponible."
   },
   "shop": {
     "eyebrow": "Observat, no promès",
@@ -1261,7 +1268,9 @@
     "notEnoughScores": "Calen dues puntuacions",
     "buyAgain": "El comprarien",
     "overlap": "Descriptors compartits: {{descriptors}}",
-    "mostDivisive": "Més divisori"
+    "mostDivisive": "Més divisori",
+    "loadError": "No s'han pogut actualitzar els teus esdeveniments. Es mostra la còpia desada en aquest dispositiu.",
+    "detailLoadError": "No s'ha pogut obrir aquest esdeveniment: el servidor no ha respost i no n'hi ha cap còpia en aquest dispositiu."
   },
   "tasting": {
     "eyebrow": "La teva impressió",
@@ -2084,5 +2093,10 @@
     "declined": "No s’utilitzen dades amb una llicència que prohibeix l’ús comercial (el cadastre vitícola de Xile, WorldClim).",
     "noCommercial": "No es copia res d’obres comercials sobre vi.",
     "readme": "La llista completa, al codi font"
+  },
+  "connection": {
+    "needed": "Cal connexió",
+    "retry": "Torna-ho a provar",
+    "retrying": "Tornant-ho a provar…"
   }
 }

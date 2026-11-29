@@ -538,7 +538,8 @@
       "pairingSuggested": "Suggested by the pairing rules, from its style:",
       "noPairing": "No grape of the library goes with it yet.",
       "showAll": "Show all {{count}}",
-      "showFewer": "Show fewer"
+      "showFewer": "Show fewer",
+      "loadError": "The grapes for this wheel could not be loaded."
     },
     "glanceSourceFederalRegister": "US Federal Register, the rule establishing the AVA ({{campaign}})",
     "glanceSourceAbs": "Australian Bureau of Statistics, vineyards {{campaign}} (CC BY 4.0)",
@@ -748,7 +749,9 @@
     "clearAction": "Clear the form",
     "clearTitle": "Clear the form?",
     "clearBody": "Everything written here and not saved is removed, so the next wine starts from nothing.",
-    "clearConfirm": "Clear"
+    "clearConfirm": "Clear",
+    "winesError": "Your saved wines could not be loaded, so none can be offered to start from.",
+    "eventsError": "Your events could not be loaded, so none can be chosen."
   },
   "memory": {
     "eyebrow": "Private history",
@@ -852,7 +855,8 @@
     "mapRegion": "Where they're from",
     "mapRegionEmpty": "No regions placed yet. They are located as the map opens, if place lookup is on.",
     "mapTilesAttribution": "Tiles © OpenStreetMap contributors",
-    "mapSchematicNotice": "Schematic map. The street map is not enabled for this deployment (MAP_TILES_PROVIDER)."
+    "mapSchematicNotice": "Schematic map. The street map is not enabled for this deployment (MAP_TILES_PROVIDER).",
+    "loadError": "Your wines could not be refreshed. The copy saved on this device is shown."
   },
   "evidence": {
     "openAction": "Evidence",
@@ -1107,7 +1111,9 @@
       "finished": "Finished",
       "gifted": "Gifted",
       "removed": "Removed"
-    }
+    },
+    "saveError": "That change could not be saved. Try again.",
+    "invalidAmount": "Write the unit price as a number, such as 12.50, and a quantity of at least one."
   },
   "wishlist": {
     "eyebrow": "For another day",
@@ -1138,7 +1144,8 @@
       "active": "Active",
       "purchased": "Purchased",
       "dismissed": "Dismissed"
-    }
+    },
+    "loadError": "The wishlist could not be refreshed. Any cached copy remains available."
   },
   "shop": {
     "eyebrow": "Observed, not promised",
@@ -1261,7 +1268,9 @@
     "notEnoughScores": "Needs two scores",
     "buyAgain": "Would buy",
     "overlap": "Shared descriptors: {{descriptors}}",
-    "mostDivisive": "Most divisive"
+    "mostDivisive": "Most divisive",
+    "loadError": "Your events could not be refreshed. The copy saved on this device is shown.",
+    "detailLoadError": "This event could not be opened: the server did not answer and there is no copy of it on this device."
   },
   "tasting": {
     "eyebrow": "Your own impression",
@@ -2084,5 +2093,10 @@
     "declined": "Data whose licence forbids commercial reuse is not used (Chile's vineyard survey, WorldClim).",
     "noCommercial": "Nothing is copied from commercial wine references.",
     "readme": "The full list, in the source code"
+  },
+  "connection": {
+    "needed": "Needs a connection",
+    "retry": "Try again",
+    "retrying": "Trying again…"
   }
 }

@@ -1,19 +1,10 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { useOnlineStatus } from "../lib/online-status";
 
 export function ConnectionStatus() {
   const { t } = useTranslation();
-  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-
-  useEffect(() => {
-    const updateStatus = () => setIsOnline(navigator.onLine);
-    window.addEventListener("online", updateStatus);
-    window.addEventListener("offline", updateStatus);
-    return () => {
-      window.removeEventListener("online", updateStatus);
-      window.removeEventListener("offline", updateStatus);
-    };
-  }, []);
+  const isOnline = useOnlineStatus();
 
   return (
     <span aria-live="polite" className="connection-status" data-online={isOnline}>

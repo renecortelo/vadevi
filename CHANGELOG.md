@@ -195,6 +195,19 @@ has the reasons.
 
 ### On a phone
 
+- **Buttons that need a connection say so, and come back with it**: in the
+  cellar, the wishlist, prices and «Load more», an action disabled offline
+  now reads «Needs a connection» beside it, and is enabled again the moment
+  the connection returns — it used to stay disabled until something else
+  redrew the screen. A purchase with a price or quantity that is not one
+  says so beside the fields.
+
+- **A list that did not load says so, with «Try again»**: the library's
+  wheels, the quick log's wines and events, the cellar, the wishlist, your
+  events and your wines used to stay empty or greyed out when the server did
+  not answer, as if there were nothing to show. An event with no copy on the
+  device no longer says it is «opening» for ever.
+
 - **Your cellar, wishlist, tastings and memory come back as you left
   them**: back on one of them — or on a tasting or a wine's page — it is
   drawn at once from what the app already has, pages loaded with «Load more»

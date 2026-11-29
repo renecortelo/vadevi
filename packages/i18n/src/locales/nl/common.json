@@ -538,7 +538,8 @@
       "pairingSuggested": "Voorgesteld door de combinatieregels, op basis van zijn stijl:",
       "noPairing": "Nog geen druif van de bibliotheek past erbij.",
       "showAll": "Alle {{count}} tonen",
-      "showFewer": "Minder tonen"
+      "showFewer": "Minder tonen",
+      "loadError": "De druiven voor dit wiel konden niet worden geladen."
     },
     "glanceSourceFederalRegister": "Amerikaanse Federal Register, de regel die de AVA instelde ({{campaign}})",
     "glanceSourceAbs": "Australisch Bureau voor de Statistiek (ABS), wijngaarden {{campaign}} (CC BY 4.0)",
@@ -748,7 +749,9 @@
     "clearAction": "Formulier leegmaken",
     "clearTitle": "Formulier leegmaken?",
     "clearBody": "Alles wat hier staat en niet bewaard is, wordt gewist, zodat de volgende wijn bij nul begint.",
-    "clearConfirm": "Leegmaken"
+    "clearConfirm": "Leegmaken",
+    "winesError": "Je opgeslagen wijnen konden niet worden geladen, dus er kan van geen enkele worden uitgegaan.",
+    "eventsError": "Je evenementen konden niet worden geladen, dus er kan er geen worden gekozen."
   },
   "memory": {
     "eyebrow": "Privégeschiedenis",
@@ -852,7 +855,8 @@
     "mapRegion": "Waar ze vandaan komen",
     "mapRegionEmpty": "Nog geen regio's geplaatst. Ze worden bij het openen van de kaart bepaald als plaatszoeken aan staat.",
     "mapTilesAttribution": "Tegels © OpenStreetMap-bijdragers",
-    "mapSchematicNotice": "Schematische kaart. De stratenkaart is niet ingeschakeld voor deze implementatie (MAP_TILES_PROVIDER)."
+    "mapSchematicNotice": "Schematische kaart. De stratenkaart is niet ingeschakeld voor deze implementatie (MAP_TILES_PROVIDER).",
+    "loadError": "Je wijnen konden niet worden bijgewerkt. De kopie op dit apparaat wordt getoond."
   },
   "evidence": {
     "openAction": "Bewijs",
@@ -1107,7 +1111,9 @@
       "finished": "Leeg",
       "gifted": "Cadeau gegeven",
       "removed": "Verwijderd"
-    }
+    },
+    "saveError": "Die wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+    "invalidAmount": "Vul de stukprijs in als getal, bijvoorbeeld 12,50, en een aantal van minstens één."
   },
   "wishlist": {
     "eyebrow": "Voor een andere keer",
@@ -1138,7 +1144,8 @@
       "active": "Actief",
       "purchased": "Gekocht",
       "dismissed": "Verwijderd"
-    }
+    },
+    "loadError": "Het verlanglijstje kon niet worden bijgewerkt. De opgeslagen kopie blijft beschikbaar."
   },
   "shop": {
     "eyebrow": "Waargenomen, niet beloofd",
@@ -1261,7 +1268,9 @@
     "notEnoughScores": "Twee scores nodig",
     "buyAgain": "Zouden kopen",
     "overlap": "Gedeelde kenmerken: {{descriptors}}",
-    "mostDivisive": "Meest verdeeld"
+    "mostDivisive": "Meest verdeeld",
+    "loadError": "Je evenementen konden niet worden bijgewerkt. De kopie op dit apparaat wordt getoond.",
+    "detailLoadError": "Dit evenement kon niet worden geopend: de server antwoordde niet en er staat geen kopie van op dit apparaat."
   },
   "tasting": {
     "eyebrow": "Jouw eigen indruk",
@@ -2084,5 +2093,10 @@
     "declined": "Gegevens waarvan de licentie commercieel gebruik verbiedt, worden niet gebruikt (het wijnbouwkadaster van Chili, WorldClim).",
     "noCommercial": "Niets wordt gekopieerd uit commerciële wijnwerken.",
     "readme": "De volledige lijst, in de broncode"
+  },
+  "connection": {
+    "needed": "Verbinding nodig",
+    "retry": "Opnieuw proberen",
+    "retrying": "Opnieuw proberen…"
   }
 }

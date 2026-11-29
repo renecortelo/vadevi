@@ -25,7 +25,9 @@ import { lookupWines } from "../services/api";
 import { wholeWines } from "../offline/whole-wines";
 import { getSessionComparison, getTastingSession } from "../services/tasting";
 import { useSession } from "../session/SessionContext";
+import { LoadError } from "../components/LoadError";
 import { MapLink } from "../components/MapLink";
+import { useOnlineStatus } from "../lib/online-status";
 import { NewWineInline } from "../components/NewWineInline";
 
 type SessionWine = TastingSessionDetailResponse["data"]["wines"][number];
@@ -52,6 +54,7 @@ export function SessionDetailPage() {
   const locale = resolveSupportedLocale(i18n.language);
   const choice = useWineChoice<WineLookupItem>();
   const [error, setError] = useState(false);
+  const online = useOnlineStatus();
 
   const queryKey = useMemo(
     () => ["session", userId, spaceId, sessionId],
@@ -209,11 +212,22 @@ export function SessionDetailPage() {
   ] as WineLookupItem[];
 
   if (detail === null) {
+    // Asked of the server and of the device, and neither had it: said so,
+    // rather than «opening» for ever.
+    const failed = screen.data?.failed === true || (screen.data?.fromCopy === true && !online);
     return (
       <section className="sessions-page">
         <div className="empty-state">
-          <h1>{t("sessions.loading")}</h1>
-          <p>{t("sessions.loadingBody")}</p>
+          <h1>{failed ? t("sessions.title") : t("sessions.loading")}</h1>
+          {failed ? (
+            <LoadError
+              message={t("sessions.detailLoadError")}
+              onRetry={() => void screen.refetch()}
+              retrying={screen.isFetching}
+            />
+          ) : (
+            <p>{t("sessions.loadingBody")}</p>
+          )}
         </div>
       </section>
     );

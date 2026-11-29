@@ -7,7 +7,7 @@ import type {
   WineSummary,
 } from "@vadevi/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
 
@@ -24,6 +24,7 @@ import { PrivateWineImage } from "../components/PrivateWineImage";
 import { useAuth } from "../auth/AuthContext";
 import { libraryStaleTime } from "../lib/query-client";
 import { useRefresh } from "../lib/offline-query";
+import { useOnlineStatus } from "../lib/online-status";
 import { createIdempotencyKey } from "../security/idempotency";
 import { getWine } from "../services/api";
 import {
@@ -260,17 +261,7 @@ export function WineEvidencePage() {
   const [photoAdopted, setPhotoAdopted] = useState(false);
   const [researchJob, setResearchJob] = useState<ResearchJob | null>(null);
   const [researchError, setResearchError] = useState<string | null>(null);
-  const [online, setOnline] = useState(() => navigator.onLine);
-
-  useEffect(() => {
-    const updateOnline = () => setOnline(navigator.onLine);
-    window.addEventListener("online", updateOnline);
-    window.addEventListener("offline", updateOnline);
-    return () => {
-      window.removeEventListener("online", updateOnline);
-      window.removeEventListener("offline", updateOnline);
-    };
-  }, []);
+  const online = useOnlineStatus();
 
   // Read in the interface's language. The evidence used to be fetched as
   // written, so changing the language up top changed every label on this page

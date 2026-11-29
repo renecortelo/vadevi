@@ -20,6 +20,8 @@ import { WinePicker } from "../components/WinePicker";
 import { useSession } from "../session/SessionContext";
 import { LoadMoreButton } from "../components/LoadMoreButton";
 import { useLatestLoad } from "../lib/latest-load";
+import { useOnlineStatus } from "../lib/online-status";
+import { NeedsConnection } from "../components/NeedsConnection";
 import { useLoadMore } from "../lib/load-more";
 
 function priceSnapshotId(userId: string, spaceId: string, wineId: string) {
@@ -39,6 +41,7 @@ export function ShopPage() {
   const [usingCache, setUsingCache] = useState(false);
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const online = useOnlineStatus();
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<CurrencyCode>("EUR");
   const [merchantName, setMerchantName] = useState("");
@@ -262,14 +265,12 @@ export function ShopPage() {
               <option value="unknown">{t("shop.matchValue.unknown")}</option>
             </select>
           </label>
-          <button
-            className="primary-button"
-            disabled={saving || !navigator.onLine || wineId.length === 0}
-          >
+          <button className="primary-button" disabled={saving || !online || wineId.length === 0}>
             {saving ? t("shop.saving") : t("shop.recordAction")}
           </button>
+          <NeedsConnection />
         </form>
-        {!navigator.onLine ? <p>{t("shop.onlineRequired")}</p> : null}
+        {!online ? <p>{t("shop.onlineRequired")}</p> : null}
       </section>
       <section>
         <h2>{t("shop.observationsTitle")}</h2>

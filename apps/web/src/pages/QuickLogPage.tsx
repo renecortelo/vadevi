@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { WineTypeSchema } from "@vadevi/contracts";
 import type {
   TastingSessionResponse,
@@ -33,6 +34,8 @@ import { useOfflineSync } from "../offline/OfflineSyncContext";
 import { createIdempotencyKey } from "../security/idempotency";
 import { createUlid } from "../security/ulid";
 import { listTastingSessions } from "../services/tasting";
+import { LoadError } from "../components/LoadError";
+import { useOnlineStatus } from "../lib/online-status";
 import { useSession } from "../session/SessionContext";
 import { fromLocalDateTimeInput, toLocalDateTimeInput } from "../lib/local-date-time";
 import { applyVoiceProposal } from "../voice/apply";
@@ -71,6 +74,9 @@ function newDraft(userId: string, spaceId: string): QuickLogDraft {
   };
 }
 
+const noWines: WineLookupItem[] = [];
+const noEvents: SessionSummary[] = [];
+
 export function QuickLogPage() {
   const { i18n, t } = useTranslation();
   const locale = resolveSupportedLocale(i18n.language);
@@ -96,17 +102,16 @@ export function QuickLogPage() {
   // Wines already saved, offered as a prefill source for a new vintage of a
   // bottle already known. Best-effort: empty (and the control hidden) offline.
   // Only the label lives here; the whole wine is read when one is chosen.
-  const [wines, setWines] = useState<WineLookupItem[]>([]);
+  const online = useOnlineStatus();
+  const savedWines = useQuery({
+    enabled: user !== null && online,
+    queryFn: ({ signal }) => lookupWines(user!, spaceId, "", signal),
+    queryKey: ["wine-labels", user?.uid ?? "", spaceId],
+    retry: 1,
+  });
+  const [searched, setSearched] = useState<WineLookupItem[] | null>(null);
+  const wines = searched ?? savedWines.data ?? noWines;
   const prefillRequest = useRef(0);
-
-  useEffect(() => {
-    if (user === null) return;
-    const controller = new AbortController();
-    void lookupWines(user, spaceId, "", controller.signal)
-      .then(setWines)
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [spaceId, user]);
 
   useEffect(() => {
     let active = true;
@@ -316,15 +321,15 @@ export function QuickLogPage() {
 
   // The events this Space has, so a wine can be logged into the weekend trip it
   // belongs to. Optional — most wines belong to no event at all.
-  const [events, setEvents] = useState<SessionSummary[]>([]);
-  useEffect(() => {
-    if (user === null || !navigator.onLine) return;
-    const controller = new AbortController();
-    void listTastingSessions(user, spaceId, controller.signal)
-      .then((response) => setEvents(response.data))
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [spaceId, user]);
+  // Asked when the connection is there, and again when it comes back.
+  const eventList = useQuery({
+    enabled: user !== null && online,
+    queryFn: async ({ signal }): Promise<SessionSummary[]> =>
+      (await listTastingSessions(user!, spaceId, signal)).data,
+    queryKey: ["event-names", user?.uid ?? "", spaceId],
+    retry: 1,
+  });
+  const events = eventList.data ?? noEvents;
 
   const selectedDescriptors = draft.notePayload.descriptorCodes;
   // The words offered follow the wine being logged: choose "sparkling" and the
@@ -352,9 +357,9 @@ export function QuickLogPage() {
   /** Refresh the prefill candidates from the server as the reader types, so a
    *  wine past the first page can be reached at all. */
   async function searchWines(query: string) {
-    if (user === null || !navigator.onLine) return;
+    if (user === null || !online) return;
     try {
-      setWines(await lookupWines(user, spaceId, query));
+      setSearched(await lookupWines(user, spaceId, query));
     } catch {
       // Keep whatever is already offered; prefilling is a convenience.
     }
@@ -406,6 +411,14 @@ export function QuickLogPage() {
           <Link className="action-link action-link--secondary" to="/log/identify">
             {t("quickLog.identifyAction")}
           </Link>
+          {/* Failed, the list is said to have failed, not shown as no wines. */}
+          {savedWines.isError && wines.length === 0 ? (
+            <LoadError
+              message={t("quickLog.winesError")}
+              onRetry={() => void savedWines.refetch()}
+              retrying={savedWines.isFetching}
+            />
+          ) : null}
           {wines.length === 0 ? null : (
             <label className="quick-log-prefill" htmlFor="prefill-from">
               <span>{t("quickLog.prefillLabel")}</span>
@@ -506,6 +519,13 @@ export function QuickLogPage() {
             </label>
             {/* Logging into an event — a weekend trip, a dinner — is optional and
                 blank by default; most wines belong to none. */}
+            {eventList.isError && events.length === 0 ? (
+              <LoadError
+                message={t("quickLog.eventsError")}
+                onRetry={() => void eventList.refetch()}
+                retrying={eventList.isFetching}
+              />
+            ) : null}
             {events.length === 0 ? null : (
               <>
                 <label htmlFor="quicklog-event">{t("quickLog.eventLabel")}</label>

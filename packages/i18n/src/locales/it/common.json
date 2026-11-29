@@ -538,7 +538,8 @@
       "pairingSuggested": "Suggeriti dalle regole di abbinamento, dal suo stile:",
       "noPairing": "Nessun vitigno della biblioteca si abbina ancora.",
       "showAll": "Mostra tutte ({{count}})",
-      "showFewer": "Mostra meno"
+      "showFewer": "Mostra meno",
+      "loadError": "Non è stato possibile caricare i vitigni di questa ruota."
     },
     "glanceSourceFederalRegister": "Federal Register degli USA, la norma che ha istituito l’AVA ({{campaign}})",
     "glanceSourceAbs": "Ufficio di statistica australiano (ABS), vigneti {{campaign}} (CC BY 4.0)",
@@ -748,7 +749,9 @@
     "clearAction": "Svuota il modulo",
     "clearTitle": "Svuotare il modulo?",
     "clearBody": "Si cancella tutto ciò che è scritto qui e non salvato, per iniziare il prossimo vino da zero.",
-    "clearConfirm": "Svuota"
+    "clearConfirm": "Svuota",
+    "winesError": "Non è stato possibile caricare i tuoi vini salvati, quindi non se ne può prendere nessuno come punto di partenza.",
+    "eventsError": "Non è stato possibile caricare i tuoi eventi, quindi non se ne può scegliere nessuno."
   },
   "memory": {
     "eyebrow": "Cronologia privata",
@@ -852,7 +855,8 @@
     "mapRegion": "Da dove vengono",
     "mapRegionEmpty": "Ancora nessuna regione posizionata. Vengono collocate all'apertura della mappa se la ricerca dei luoghi è attiva.",
     "mapTilesAttribution": "Riquadri © contributori di OpenStreetMap",
-    "mapSchematicNotice": "Mappa schematica. La mappa stradale non è attiva per questo deployment (MAP_TILES_PROVIDER)."
+    "mapSchematicNotice": "Mappa schematica. La mappa stradale non è attiva per questo deployment (MAP_TILES_PROVIDER).",
+    "loadError": "Non è stato possibile aggiornare i tuoi vini. Viene mostrata la copia salvata su questo dispositivo."
   },
   "evidence": {
     "openAction": "Evidenze",
@@ -1107,7 +1111,9 @@
       "finished": "Finita",
       "gifted": "Regalata",
       "removed": "Rimossa"
-    }
+    },
+    "saveError": "Non è stato possibile salvare questa modifica. Riprova.",
+    "invalidAmount": "Scrivi il prezzo unitario come numero, per esempio 12,50, e una quantità di almeno una."
   },
   "wishlist": {
     "eyebrow": "Per un'altra volta",
@@ -1138,7 +1144,8 @@
       "active": "Attivo",
       "purchased": "Acquistato",
       "dismissed": "Scartato"
-    }
+    },
+    "loadError": "Non è stato possibile aggiornare la lista dei desideri. La copia salvata resta disponibile."
   },
   "shop": {
     "eyebrow": "Osservato, non promesso",
@@ -1261,7 +1268,9 @@
     "notEnoughScores": "Servono due punteggi",
     "buyAgain": "Lo comprerebbero",
     "overlap": "Descrittori condivisi: {{descriptors}}",
-    "mostDivisive": "Più divisivo"
+    "mostDivisive": "Più divisivo",
+    "loadError": "Non è stato possibile aggiornare i tuoi eventi. Viene mostrata la copia salvata su questo dispositivo.",
+    "detailLoadError": "Non è stato possibile aprire questo evento: il server non ha risposto e su questo dispositivo non ce n’è una copia."
   },
   "tasting": {
     "eyebrow": "La tua impressione",
@@ -2084,5 +2093,10 @@
     "declined": "Non si usano dati la cui licenza vieta l’uso commerciale (il catasto viticolo del Cile, WorldClim).",
     "noCommercial": "Nulla è copiato da opere commerciali sul vino.",
     "readme": "L’elenco completo, nel codice sorgente"
+  },
+  "connection": {
+    "needed": "Serve una connessione",
+    "retry": "Riprova",
+    "retrying": "Nuovo tentativo…"
   }
 }

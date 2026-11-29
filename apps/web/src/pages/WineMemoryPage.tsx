@@ -22,6 +22,7 @@ import { createUlid } from "../security/ulid";
 import { getRegionPoints, getWineMemory } from "../services/api";
 import { mergeWines } from "../services/data-rights";
 import { EditWineDialog } from "../components/EditWineDialog";
+import { LoadError } from "../components/LoadError";
 import { useLibraryNames } from "../library/names";
 import { useSession } from "../session/SessionContext";
 import { SmoothLink } from "../motion/SmoothLink";
@@ -909,7 +910,13 @@ export function WineMemoryPage() {
         </p>
       ) : null}
 
-      {usingCache ? (
+      {memory.data?.failed === true ? (
+        <LoadError
+          message={t("memory.loadError")}
+          onRetry={() => void memory.refetch()}
+          retrying={memory.isFetching}
+        />
+      ) : usingCache ? (
         <p className="cache-note" role="status">
           {t("memory.cached")}
         </p>

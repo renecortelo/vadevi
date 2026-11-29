@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
+import { LoadError } from "../components/LoadError";
 import { LoadMoreButton } from "../components/LoadMoreButton";
 import { MapLink } from "../components/MapLink";
 import { useNextPage, useServerOrCopy, useShowCopy } from "../lib/offline-query";
@@ -100,7 +101,13 @@ export function SessionsPage() {
           {t("sessions.newAction")}
         </Link>
       </header>
-      {usingCache ? (
+      {list.data?.failed === true ? (
+        <LoadError
+          message={t("sessions.loadError")}
+          onRetry={() => void list.refetch()}
+          retrying={list.isFetching}
+        />
+      ) : usingCache ? (
         <p className="cache-note" role="status">
           {t("sessions.cached")}
         </p>

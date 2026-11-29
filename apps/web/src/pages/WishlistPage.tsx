@@ -18,7 +18,10 @@ import { lookupWines } from "../services/api";
 import { createWishlistItem, getWishlist, updateWishlistItem } from "../services/cellar";
 import { WinePicker } from "../components/WinePicker";
 import { useSession } from "../session/SessionContext";
+import { LoadError } from "../components/LoadError";
 import { LoadMoreButton } from "../components/LoadMoreButton";
+import { NeedsConnection } from "../components/NeedsConnection";
+import { useOnlineStatus } from "../lib/online-status";
 import { useNextPage, useRefresh, useServerOrCopy } from "../lib/offline-query";
 
 const emptyWishlist: WishlistListResponse = { data: [], hasMore: false, nextCursor: null };
@@ -84,7 +87,7 @@ export function WishlistPage() {
   const response = wishlist.data?.value.items ?? emptyWishlist;
   const wines = searched ?? wishlist.data?.value.wines ?? noWines;
   const usingCache = wishlist.data?.fromCopy ?? false;
-  const error = failed || (wishlist.data?.failed ?? false);
+  const online = useOnlineStatus();
   const refresh = useRefresh(queryKey);
   const { loading: loadingMore, nextPage } = useNextPage<WishlistScreen>(queryKey);
   async function load() {
@@ -99,7 +102,7 @@ export function WishlistPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (user === null || !navigator.onLine || wineId.length === 0) return;
+    if (user === null || !online || wineId.length === 0) return;
     const parsedTarget = parseDecimalInput(targetPrice);
     setSaving(true);
     setFailed(false);
@@ -128,7 +131,7 @@ export function WishlistPage() {
   }
 
   async function close(item: WishlistItem, state: "dismissed" | "purchased") {
-    if (user === null || !navigator.onLine) return;
+    if (user === null || !online) return;
     setSaving(true);
     try {
       await updateWishlistItem(user, spaceId, item.id, { state, version: item.version });
@@ -156,7 +159,7 @@ export function WishlistPage() {
    *  this the picker can only offer the page of wines already loaded, which is
    *  where the old hundred-wine ceiling still bit. */
   async function searchWines(query: string) {
-    if (user === null || !navigator.onLine) return;
+    if (user === null || !online) return;
     try {
       setSearched(await lookupWines(user, spaceId, query));
     } catch {
@@ -174,7 +177,14 @@ export function WishlistPage() {
         </div>
       </header>
       {usingCache ? <p className="offline-banner">{t("wishlist.cached")}</p> : null}
-      {error ? <p className="form-error">{t("wishlist.error")}</p> : null}
+      {wishlist.data?.failed === true ? (
+        <LoadError
+          message={t("wishlist.loadError")}
+          onRetry={() => void wishlist.refetch()}
+          retrying={wishlist.isFetching}
+        />
+      ) : null}
+      {failed ? <p className="form-error">{t("wishlist.error")}</p> : null}
       <section className="phase5-form-card">
         <h2>{t("wishlist.addTitle")}</h2>
         <form className="phase5-form" onSubmit={(event) => void submit(event)}>
@@ -225,14 +235,12 @@ export function WishlistPage() {
               ))}
             </select>
           </label>
-          <button
-            className="primary-button"
-            disabled={saving || !navigator.onLine || wines.length === 0}
-          >
+          <button className="primary-button" disabled={saving || !online || wines.length === 0}>
             {saving ? t("wishlist.saving") : t("wishlist.addAction")}
           </button>
+          <NeedsConnection />
         </form>
-        {!navigator.onLine ? <p>{t("wishlist.onlineRequired")}</p> : null}
+        {!online ? <p>{t("wishlist.onlineRequired")}</p> : null}
       </section>
       <section>
         <h2>{t("wishlist.itemsTitle")}</h2>
@@ -265,19 +273,20 @@ export function WishlistPage() {
                   {item.state === "active" ? (
                     <div className="phase5-card-actions">
                       <button
-                        disabled={saving || !navigator.onLine}
+                        disabled={saving || !online}
                         onClick={() => void close(item, "purchased")}
                         type="button"
                       >
                         {t("wishlist.markPurchased")}
                       </button>
                       <button
-                        disabled={saving || !navigator.onLine}
+                        disabled={saving || !online}
                         onClick={() => void close(item, "dismissed")}
                         type="button"
                       >
                         {t("wishlist.dismiss")}
                       </button>
+                      <NeedsConnection />
                     </div>
                   ) : null}
                 </article>
