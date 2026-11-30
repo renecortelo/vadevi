@@ -92,6 +92,7 @@ const protectedRequests: [string, RequestInit][] = [
   [`/api/v1/spaces/${ulid}/sync`, {}],
   [`/api/v1/spaces/${ulid}/export`, {}],
   [`/api/v1/spaces/${ulid}/media/${ulid}/content`, {}],
+  [`/api/v1/spaces/${ulid}/media/${ulid}/thumbnail`, { body: "x", method: "PUT" }],
   [`/api/v1/spaces/${ulid}/assistant/turns`, { body: JSON.stringify({}), method: "POST" }],
   [`/api/v1/spaces/${ulid}/invitations`, { body: JSON.stringify({}), method: "POST" }],
   [`/api/v1/spaces/${ulid}/usage`, {}],

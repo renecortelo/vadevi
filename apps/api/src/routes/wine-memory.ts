@@ -15,11 +15,13 @@ import {
   IdentificationResponseSchema,
   ImportBottlePhotoRequestSchema,
   ImportBottlePhotoResponseSchema,
+  MediaContentQuerySchema,
   MediaIdPathSchema,
   mediaMaxBytes,
   MediaReservationRequestSchema,
   MediaReservationResponseSchema,
   MediaUploadResponseSchema,
+  mediaThumbnailMaxBytes,
   MergeWinesRequestSchema,
   MergeWinesResponseSchema,
   QuickTastingRequestSchema,
@@ -39,7 +41,13 @@ import {
 } from "@vadevi/contracts";
 import { z } from "zod";
 
-import { readBounded, readMedia, reserveMedia, uploadMedia } from "../repositories/media";
+import {
+  readBounded,
+  readMedia,
+  reserveMedia,
+  storeThumbnail,
+  uploadMedia,
+} from "../repositories/media";
 import { createDeepTastingNote } from "../repositories/tasting-sessions";
 import { createLabelOcrPort } from "../adapters/label-ocr";
 import {
@@ -425,7 +433,7 @@ const getMediaRoute = createRoute({
   tags: ["Media"],
   summary: "Stream private media after Space authorization",
   security: [{ FirebaseBearer: [] }],
-  request: { params: MediaIdPathSchema },
+  request: { params: MediaIdPathSchema, query: MediaContentQuerySchema },
   responses: {
     200: {
       content: {
@@ -433,6 +441,12 @@ const getMediaRoute = createRoute({
         "image/webp": { schema: z.any().openapi({ format: "binary", type: "string" }) },
       },
       description: "Private image bytes with no shared cache.",
+      headers: {
+        "X-Media-Size": {
+          description: "`thumbnail` for the small copy, `original` for the photograph itself.",
+          schema: { enum: ["original", "thumbnail"], type: "string" },
+        },
+      },
     },
     401: {
       content: { "application/json": { schema: ErrorEnvelopeSchema } },
@@ -441,6 +455,47 @@ const getMediaRoute = createRoute({
     404: {
       content: { "application/json": { schema: ErrorEnvelopeSchema } },
       description: "Media unavailable.",
+    },
+  },
+});
+
+const uploadThumbnailRoute = createRoute({
+  method: "put",
+  path: "/api/v1/spaces/{spaceId}/media/{mediaId}/thumbnail",
+  operationId: "uploadPrivateMediaThumbnail",
+  tags: ["Media"],
+  summary: "Keep the small copy a reader's device made of a photograph",
+  security: [{ FirebaseBearer: [] }],
+  request: {
+    params: MediaIdPathSchema,
+    body: {
+      content: {
+        "image/jpeg": { schema: z.any().openapi({ format: "binary", type: "string" }) },
+      },
+      required: true,
+    },
+  },
+  responses: {
+    204: {
+      description:
+        "The photograph has its small copy: this one, or one sent before it, which is kept.",
+    },
+    400: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description:
+        "Not a metadata-free JPEG of the photograph's proportions at the small copy's size.",
+    },
+    401: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description: "Authentication required.",
+    },
+    404: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description: "Media unavailable.",
+    },
+    413: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description: "Larger than any small copy may be; it was not read in full.",
     },
   },
 });
@@ -1083,6 +1138,7 @@ export function registerWineMemoryRoutes(app: OpenAPIHono<ApiEnvironment>) {
     const result = await readMedia(context.env.DB!, context.env.MEDIA, {
       mediaId: params.mediaId,
       principal: context.get("principal"),
+      size: context.req.valid("query").size,
       spaceId: params.spaceId,
     });
     if (result === null) {
@@ -1101,9 +1157,45 @@ export function registerWineMemoryRoutes(app: OpenAPIHono<ApiEnvironment>) {
         "Content-Disposition": 'inline; filename="image"',
         "Content-Type": result.mimeType,
         "X-Content-Type-Options": "nosniff",
+        "X-Media-Size": result.size,
         "X-Request-Id": context.get("requestId"),
       },
     });
+  });
+
+  app.openapi(uploadThumbnailRoute, async (context) => {
+    if (context.env.MEDIA === undefined) throw new Error("The R2 binding is unavailable.");
+    const params = context.req.valid("param");
+    const bytes = await readBounded(context.req.raw.body, mediaThumbnailMaxBytes);
+    if (bytes === null) {
+      return context.json(
+        errorEnvelope(
+          context.get("requestId"),
+          "MEDIA_REJECTED",
+          "The small copy is larger than any may be.",
+        ),
+        413,
+      );
+    }
+    const result = await storeThumbnail(context.env.DB!, context.env.MEDIA, {
+      bytes,
+      contentType: context.req.header("Content-Type")?.split(";", 1)[0],
+      mediaId: params.mediaId,
+      principal: context.get("principal"),
+      spaceId: params.spaceId,
+    });
+    if (result.kind === "stored") return context.body(null, 204);
+    const rejected = result.kind === "rejected";
+    return context.json(
+      errorEnvelope(
+        context.get("requestId"),
+        rejected ? "MEDIA_REJECTED" : "NOT_FOUND",
+        rejected
+          ? "The small copy is not this photograph's, made the way the app makes it."
+          : "The requested resource was not found.",
+      ),
+      rejected ? 400 : 404,
+    );
   });
 
   app.openapi(identifyRoute, async (context) => {

@@ -7,6 +7,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./media-size": "./src/media-size.ts",
     "./session": "./src/session.ts"
   },
   "scripts": {

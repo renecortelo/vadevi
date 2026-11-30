@@ -13,13 +13,13 @@ function base64Url(bytes: Uint8Array): string {
   return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
-async function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+export async function canvasBlob(canvas: HTMLCanvasElement, quality = 0.86): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) =>
         blob === null ? reject(new Error("The image could not be re-encoded.")) : resolve(blob),
       "image/jpeg",
-      0.86,
+      quality,
     );
   });
 }

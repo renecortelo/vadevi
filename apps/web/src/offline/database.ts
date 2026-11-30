@@ -146,11 +146,27 @@ export type PriceSnapshot = {
   wineId: string;
 };
 
+/**
+ * A photograph, or its small copy, kept on this device for the reader who
+ * saw it (P-03): `media/media-cache.ts`.
+ */
+export type CachedMedia = {
+  blob: Blob;
+  byteSize: number;
+  id: string;
+  mediaId: string;
+  size: "original" | "thumbnail";
+  spaceId: string;
+  usedAt: number;
+  userId: string;
+};
+
 class OfflineDatabase extends Dexie {
   cellar!: EntityTable<CellarSnapshot, "id">;
   conflicts!: EntityTable<SyncConflict, "id">;
   deepDrafts!: EntityTable<DeepTastingDraft, "id">;
   drafts!: EntityTable<QuickLogDraft, "id">;
+  media!: EntityTable<CachedMedia, "id">;
   mutations!: EntityTable<QueuedMutation, "id">;
   prices!: EntityTable<PriceSnapshot, "id">;
   sessions!: EntityTable<SessionSnapshot, "id">;
@@ -199,6 +215,20 @@ class OfflineDatabase extends Dexie {
       tastingSessions: "id, userId, [userId+spaceId], sessionId, updatedAt",
       wishlist: "id, userId, [userId+spaceId], updatedAt",
     });
+    this.version(5).stores({
+      cellar: "id, userId, [userId+spaceId], updatedAt",
+      conflicts: "id, userId, [userId+spaceId]",
+      deepDrafts: "id, userId, [userId+spaceId], noteId, updatedAt",
+      drafts: "id, userId, [userId+spaceId], updatedAt",
+      media: "id, userId, [userId+usedAt]",
+      mutations: "id, userId, [userId+spaceId], [userId+spaceId+state], occurredAt",
+      prices: "id, userId, [userId+spaceId], wineId, updatedAt",
+      sessions: "id, userId, updatedAt",
+      snapshots: "id, userId, [userId+spaceId], updatedAt",
+      syncMetadata: "id, userId, [userId+spaceId]",
+      tastingSessions: "id, userId, [userId+spaceId], sessionId, updatedAt",
+      wishlist: "id, userId, [userId+spaceId], updatedAt",
+    });
   }
 }
 
@@ -216,6 +246,7 @@ export async function clearOfflineDataForUser(userId: string): Promise<void> {
       offlineDatabase.cellar,
       offlineDatabase.deepDrafts,
       offlineDatabase.drafts,
+      offlineDatabase.media,
       offlineDatabase.mutations,
       offlineDatabase.prices,
       offlineDatabase.sessions,
@@ -230,6 +261,7 @@ export async function clearOfflineDataForUser(userId: string): Promise<void> {
         offlineDatabase.cellar.where("userId").equals(userId).delete(),
         offlineDatabase.deepDrafts.where("userId").equals(userId).delete(),
         offlineDatabase.drafts.where("userId").equals(userId).delete(),
+        offlineDatabase.media.where("userId").equals(userId).delete(),
         offlineDatabase.mutations.where("userId").equals(userId).delete(),
         offlineDatabase.prices.where("userId").equals(userId).delete(),
         offlineDatabase.sessions.where("userId").equals(userId).delete(),

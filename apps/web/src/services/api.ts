@@ -83,6 +83,11 @@ export async function authenticatedFetch(
   tokenSource: TokenSource,
   path: string,
   init: RequestInit = {},
+  /**
+   * False for a write that changes nothing a screen shows — a photograph's
+   * small copy — so it does not send every screen back to the server.
+   */
+  { changesWhatScreensShow = true }: { changesWhatScreensShow?: boolean } = {},
 ): Promise<Response> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const token = await tokenSource.getIdToken(attempt === 1);
@@ -98,7 +103,9 @@ export async function authenticatedFetch(
     if (response.status !== 401 || attempt === 1) {
       // A write that went through: what the screens cached may now be old.
       const method = (init.method ?? "GET").toUpperCase();
-      if (response.ok && method !== "GET" && method !== "HEAD") afterWrite();
+      if (response.ok && method !== "GET" && method !== "HEAD" && changesWhatScreensShow) {
+        afterWrite();
+      }
       return response;
     }
   }
@@ -380,19 +387,43 @@ export async function uploadMedia(
   return MediaUploadResponseSchema.parse(await response.json()).data.media.id;
 }
 
+/**
+ * A photograph, or its small copy (`size: "thumbnail"`). With no small copy
+ * yet the photograph answers for it, and `size` says which came.
+ */
 export async function getPrivateMedia(
   tokenSource: TokenSource,
   spaceId: string,
   mediaId: string,
   signal?: AbortSignal,
-): Promise<Blob> {
+  size?: "thumbnail",
+): Promise<{ blob: Blob; size: "original" | "thumbnail" }> {
   const response = await authenticatedFetch(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/media/${mediaId}/content`,
+    `/api/v1/spaces/${spaceId}/media/${mediaId}/content${size === undefined ? "" : `?size=${size}`}`,
     signal === undefined ? {} : { signal },
   );
   if (!response.ok) throw await apiError(response);
-  return response.blob();
+  return {
+    blob: await response.blob(),
+    size: response.headers.get("X-Media-Size") === "thumbnail" ? "thumbnail" : "original",
+  };
+}
+
+/** The small copy this device made of a photograph that had none. */
+export async function putMediaThumbnail(
+  tokenSource: TokenSource,
+  spaceId: string,
+  mediaId: string,
+  thumbnail: Blob,
+): Promise<void> {
+  const response = await authenticatedFetch(
+    tokenSource,
+    `/api/v1/spaces/${spaceId}/media/${mediaId}/thumbnail`,
+    { body: thumbnail, headers: { "Content-Type": "image/jpeg" }, method: "PUT" },
+    { changesWhatScreensShow: false },
+  );
+  if (!response.ok) throw await apiError(response);
 }
 
 export async function confirmIdentification(

@@ -3,6 +3,7 @@ import type { SemanticNotePort } from "@vadevi/domain";
 import { ulid } from "ulid";
 
 import type { FirebasePrincipal } from "../types";
+import { thumbnailKey } from "./media";
 
 /**
  * Deletion keeps a recoverable grace period so a confirmation can be undone.
@@ -545,7 +546,9 @@ export async function purgeSpace(
   }
   let mediaObjectsRemoved = 0;
   for (const row of media.results) {
-    await bucket!.delete(row.r2_key);
+    // With its small copy, if it has one: deleting a key that is not there
+    // is not an error, and asking which have one would be another read.
+    await bucket!.delete([row.r2_key, thumbnailKey(row.r2_key)]);
     mediaObjectsRemoved += 1;
   }
 

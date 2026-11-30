@@ -23,7 +23,7 @@ Application identifiers are ULIDs stored as text. Timestamps are UTC ISO 8601 st
 
 - `wine_records` stores a user-confirmed wine identity inside one Space. Normalized producer/name columns support matching without replacing the user's display text.
 - `wine_grapes` and `wine_aliases` retain ordered grape snapshots and searchable alternate names.
-- `media_assets` stores only private R2 metadata and an opaque server-side object key; `wine_media` associates ready media with a wine.
+- `media_assets` stores only private R2 metadata and an opaque server-side object key; `wine_media` associates ready media with a wine. `thumbnail_byte_size` (`0056_media_thumbnails.sql`) says the photograph has a small copy for cards — a metadata-free JPEG, 480 pixels on its longest side, made by the first reader's device and kept in R2 under the photograph's key with `.thumbnail` appended; NULL while there is none, when the photograph itself is served for it. Purging a Space deletes both objects.
 - `tasting_notes` stores quick or future deep notes, author attribution, score, sentiment, and drink/buy intent.
 - `tasting_contexts` and `tasting_descriptors` hold optional food/environment/glass context and structured descriptor snapshots.
 - `sync_mutations` records the user-scoped mutation identity needed for exact-once application semantics.
@@ -32,7 +32,7 @@ Every Phase 2 tenant table carries a `space_id` directly or is reached only thro
 
 ## Browser offline storage
 
-Dexie stores authenticated bootstrap snapshots, Wine Memory snapshots, Quick Log and deep-tasting drafts, cached tasting-session details and comparisons, pending mutations, processed photo blobs, sync cursors, and conflicts. Records are partitioned by Firebase user and, for tenant content, by Space. Stable client resource IDs allow offline creates to be referenced by dependent commands. Sign-out and account switching remove the outgoing user's partition; refreshed bootstrap data purges records for Spaces that are no longer available.
+Dexie stores authenticated bootstrap snapshots, Wine Memory snapshots, Quick Log and deep-tasting drafts, cached tasting-session details and comparisons, pending mutations, processed photo blobs, sync cursors, and conflicts. The `media` table keeps the photographs (or their small copies) the reader has seen, keyed by user, Space, media id and size, at most 40 MB per user, the least recently seen evicted first. Records are partitioned by Firebase user and, for tenant content, by Space. Stable client resource IDs allow offline creates to be referenced by dependent commands. Sign-out and account switching remove the outgoing user's partition; refreshed bootstrap data purges records for Spaces that are no longer available.
 
 Phase 2 wine and quick-note mutations use the batched sync endpoint. Phase 3 session and deep-note mutations replay their existing endpoints sequentially with deterministic idempotency keys derived from immutable mutation IDs. Optimistic-version conflicts retain both the local payload and the authorized current server payload until the user chooses a resolution.
 

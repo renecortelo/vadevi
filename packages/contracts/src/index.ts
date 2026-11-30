@@ -5,6 +5,7 @@ export * from "./cellar";
 export * from "./errors";
 export * from "./health";
 export * from "./library";
+export * from "./media-size";
 export * from "./places";
 export * from "./provenance";
 export * from "./regions";

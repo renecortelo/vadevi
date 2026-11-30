@@ -456,6 +456,20 @@ export const TastingNoteResponseSchema = z
 /** The most one photograph may be, after the browser has resized it. */
 export const mediaMaxBytes = 5 * 1024 * 1024;
 
+export const MediaContentQuerySchema = z
+  .object({
+    size: z
+      .enum(["thumbnail"])
+      .optional()
+      .openapi({
+        description:
+          "`thumbnail` asks for the small copy; when there is none yet, the photograph itself " +
+          "is sent and `X-Media-Size` says `original`.",
+        param: { in: "query", name: "size" },
+      }),
+  })
+  .strict();
+
 export const MediaReservationRequestSchema = z
   .object({
     byteSize: z.number().int().min(1).max(mediaMaxBytes),

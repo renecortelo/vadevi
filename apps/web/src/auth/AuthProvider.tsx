@@ -15,6 +15,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { webEnvironment } from "../config/env";
 import { readerChanged } from "../lib/query-client";
+import { forgetMediaUrls } from "../media/media-urls";
 import {
   fetchRuntimeConfig,
   rememberedRuntimeConfig,
@@ -102,7 +103,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const cacheOwner = useRef<string | null>(null);
   useEffect(() => {
     const uid = user?.uid ?? null;
-    if (readerChanged(cacheOwner.current, uid)) queryClient.clear();
+    if (readerChanged(cacheOwner.current, uid)) {
+      queryClient.clear();
+      forgetMediaUrls();
+    }
     cacheOwner.current = uid;
   }, [queryClient, user]);
   const [error, setError] = useState<string | null>(null);
@@ -219,6 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const auth = authRef.current;
         if (user !== null) await clearOfflineDataForUser(user.uid);
         queryClient.clear();
+        forgetMediaUrls();
         if (auth !== null) await firebaseSignOut(auth);
       },
       status,

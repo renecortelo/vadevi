@@ -18974,11 +18974,36 @@
             "required": true,
             "in": "path",
             "name": "spaceId"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "thumbnail"
+              ],
+              "description": "`thumbnail` asks for the small copy; when there is none yet, the photograph itself is sent and `X-Media-Size` says `original`."
+            },
+            "required": false,
+            "description": "`thumbnail` asks for the small copy; when there is none yet, the photograph itself is sent and `X-Media-Size` says `original`.",
+            "in": "query",
+            "name": "size"
           }
         ],
         "responses": {
           "200": {
             "description": "Private image bytes with no shared cache.",
+            "headers": {
+              "X-Media-Size": {
+                "description": "`thumbnail` for the small copy, `original` for the photograph itself.",
+                "schema": {
+                  "enum": [
+                    "original",
+                    "thumbnail"
+                  ],
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "image/jpeg": {
                 "schema": {
@@ -19006,6 +19031,96 @@
           },
           "404": {
             "description": "Media unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/spaces/{spaceId}/media/{mediaId}/thumbnail": {
+      "put": {
+        "operationId": "uploadPrivateMediaThumbnail",
+        "tags": [
+          "Media"
+        ],
+        "summary": "Keep the small copy a reader's device made of a photograph",
+        "security": [
+          {
+            "FirebaseBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "required": true,
+            "in": "path",
+            "name": "mediaId"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "required": true,
+            "in": "path",
+            "name": "spaceId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The photograph has its small copy: this one, or one sent before it, which is kept."
+          },
+          "400": {
+            "description": "Not a metadata-free JPEG of the photograph's proportions at the small copy's size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Media unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Larger than any small copy may be; it was not read in full.",
             "content": {
               "application/json": {
                 "schema": {

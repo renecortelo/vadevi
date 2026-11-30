@@ -75,6 +75,8 @@ describe("the scheduled handler purges (AC-064)", () => {
     const mediaId = "01JMEDIA00000000000000CRON";
     const r2Key = `private/${mediaId}`;
     await env.MEDIA.put(r2Key, new Uint8Array([9, 9, 9]));
+    // And its small copy, which is kept beside it under its own key.
+    await env.MEDIA.put(`${r2Key}.thumbnail`, new Uint8Array([8, 8]));
     await env.DB.prepare(
       `INSERT INTO media_assets (
         id, space_id, owner_user_id, kind, r2_key, mime_type, byte_size, sha256,
@@ -126,9 +128,11 @@ describe("the scheduled handler purges (AC-064)", () => {
     // early is worse than one that never runs.
     await runCron("2026-08-14T03:00:00.000Z");
     expect(await env.MEDIA.get(r2Key)).not.toBeNull();
+    expect(await env.MEDIA.get(`${r2Key}.thumbnail`)).not.toBeNull();
 
     await runCron(new Date(Date.parse(job.purgeAfter) + 1_000).toISOString());
     expect(await env.MEDIA.get(r2Key)).toBeNull();
+    expect(await env.MEDIA.get(`${r2Key}.thumbnail`)).toBeNull();
 
     const remaining = await env.DB.prepare(`SELECT COUNT(*) AS total FROM spaces WHERE id = ?`)
       .bind(spaceId)

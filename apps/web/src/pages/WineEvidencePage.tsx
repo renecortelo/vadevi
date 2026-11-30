@@ -452,6 +452,7 @@ export function WineEvidencePage() {
             <PrivateWineImage
               mediaId={wine.mediaId}
               name={`${wine.producerName} ${wine.displayName}`}
+              size="original"
               spaceId={spaceId}
             />
           </div>

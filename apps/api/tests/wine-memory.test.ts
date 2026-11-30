@@ -748,6 +748,87 @@ describe("Wine Memory and Quick Log", () => {
     expect(invalidReservation.status).toBe(400);
   });
 
+  it("keeps a photograph's small copy once, made to its proportions, and serves it", async () => {
+    const owner = await bootstrap(ownerToken);
+    const spaceId = owner.data.user.activeSpaceId;
+    const original = tinyJpeg(1200, 900);
+    const { reservation } = await reserve(spaceId, original, 1200, 900);
+    const contentPath = reservation.data.uploadPath;
+    const thumbnailPath = contentPath.replace(/\/content$/, "/thumbnail");
+    const uploaded = await SELF.fetch(`https://vadevi.test${contentPath}`, {
+      body: original,
+      headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "image/jpeg" },
+      method: "PUT",
+    });
+    expect(uploaded.status).toBe(200);
+    const read = (size?: string) =>
+      SELF.fetch(`https://vadevi.test${contentPath}${size === undefined ? "" : `?size=${size}`}`, {
+        headers: { Authorization: `Bearer ${ownerToken}` },
+      });
+    const send = (bytes: Uint8Array<ArrayBuffer>, token = ownerToken, type = "image/jpeg") =>
+      SELF.fetch(`https://vadevi.test${thumbnailPath}`, {
+        body: bytes,
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": type },
+        method: "PUT",
+      });
+
+    // None yet: the photograph answers for it, and says so.
+    const before = await read("thumbnail");
+    expect(before.status).toBe(200);
+    expect(before.headers.get("X-Media-Size")).toBe("original");
+    expect(new Uint8Array(await before.arrayBuffer())).toEqual(original);
+
+    // Not this photograph's proportions, or not at the small copy's size.
+    expect((await send(tinyJpeg(480, 480))).status).toBe(400);
+    expect((await send(tinyJpeg(1200, 900))).status).toBe(400);
+    // Metadata, a type other than JPEG, a body over the line, a stranger.
+    expect((await send(tinyJpeg(480, 360, true))).status).toBe(400);
+    expect((await send(tinyJpeg(480, 360), ownerToken, "image/webp")).status).toBe(400);
+    expect((await send(new Uint8Array(256 * 1024 + 1))).status).toBe(413);
+    expect((await send(tinyJpeg(480, 360), outsiderToken)).status).toBe(404);
+    expect((await read("thumbnail")).headers.get("X-Media-Size")).toBe("original");
+
+    const small = tinyJpeg(480, 360);
+    expect((await send(small)).status).toBe(204);
+    const after = await read("thumbnail");
+    expect(after.headers.get("X-Media-Size")).toBe("thumbnail");
+    expect(after.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(after.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(new Uint8Array(await after.arrayBuffer())).toEqual(small);
+    // The photograph itself is still the photograph.
+    const whole = await read();
+    expect(whole.headers.get("X-Media-Size")).toBe("original");
+    expect(new Uint8Array(await whole.arrayBuffer())).toEqual(original);
+
+    // A second small copy is accepted and not written: the first stays.
+    const another = tinyJpeg(480, 360);
+    another[another.length - 3] = 0x22;
+    expect((await send(another)).status).toBe(204);
+    expect(new Uint8Array(await (await read("thumbnail")).arrayBuffer())).toEqual(small);
+    const stored = await env.DB.prepare("SELECT thumbnail_byte_size FROM media_assets WHERE id = ?")
+      .bind(reservation.data.media.id)
+      .first<{ thumbnail_byte_size: number }>();
+    expect(stored?.thumbnail_byte_size).toBe(small.byteLength);
+
+    // A photograph already that small is its own small copy.
+    const tiny = tinyJpeg(400, 300);
+    const tinyReservation = await reserve(spaceId, tiny, 400, 300);
+    await SELF.fetch(`https://vadevi.test${tinyReservation.reservation.data.uploadPath}`, {
+      body: tiny,
+      headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "image/jpeg" },
+      method: "PUT",
+    });
+    const tinyThumbnail = await SELF.fetch(
+      `https://vadevi.test${tinyReservation.reservation.data.uploadPath.replace(/\/content$/, "/thumbnail")}`,
+      {
+        body: tinyJpeg(400, 300),
+        headers: { Authorization: `Bearer ${ownerToken}`, "Content-Type": "image/jpeg" },
+        method: "PUT",
+      },
+    );
+    expect(tinyThumbnail.status).toBe(400);
+  });
+
   it("places the reader's wines by region, geocoding once and caching", async () => {
     const owner = await bootstrap(ownerToken);
     const spaceId = owner.data.user.activeSpaceId!;

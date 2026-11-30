@@ -1,4 +1,4 @@
-import { mediaMaxBytes } from "@vadevi/contracts";
+import { mediaMaxBytes, mediaThumbnailMaxBytes, mediaThumbnailSize } from "@vadevi/contracts";
 import type { MediaReservationRequest, MediaReservationResponse } from "@vadevi/contracts";
 import { ulid } from "ulid";
 
@@ -331,14 +331,30 @@ export async function uploadMedia(
   return { kind: "success", media: mediaPayload({ ...row, processing_status: "ready" }) };
 }
 
+/** Where a photograph's small copy is kept: beside it, under its key. */
+export function thumbnailKey(r2Key: string): string {
+  return `${r2Key}.thumbnail`;
+}
+
+/**
+ * A photograph, or its small copy when that is what was asked for and there
+ * is one. With none yet, the photograph answers for it, and says so: the
+ * reader's device makes the small copy from it and sends it back
+ * (`storeThumbnail`), so the next reader on any device gets the small one.
+ */
 export async function readMedia(
   database: D1Database,
   bucket: R2Bucket,
-  options: { mediaId: string; principal: FirebasePrincipal; spaceId: string },
-): Promise<{ body: ReadableStream; mimeType: string } | null> {
+  options: {
+    mediaId: string;
+    principal: FirebasePrincipal;
+    size?: "thumbnail" | undefined;
+    spaceId: string;
+  },
+): Promise<{ body: ReadableStream; mimeType: string; size: "original" | "thumbnail" } | null> {
   const row = await database
     .prepare(
-      `SELECT media.r2_key, media.mime_type FROM media_assets media
+      `SELECT media.r2_key, media.mime_type, media.thumbnail_byte_size FROM media_assets media
       JOIN space_memberships membership ON membership.space_id = media.space_id
       JOIN users actor ON actor.id = membership.user_id
       WHERE media.id = ? AND media.space_id = ? AND media.processing_status = 'ready'
@@ -346,8 +362,73 @@ export async function readMedia(
         AND actor.deleted_at IS NULL AND membership.status = 'active'`,
     )
     .bind(options.mediaId, options.spaceId, options.principal.firebaseUid)
-    .first<{ mime_type: string; r2_key: string }>();
+    .first<{ mime_type: string; r2_key: string; thumbnail_byte_size: number | null }>();
   if (row === null) return null;
+  if (options.size === "thumbnail" && row.thumbnail_byte_size !== null) {
+    const small = await bucket.get(thumbnailKey(row.r2_key));
+    if (small !== null) return { body: small.body, mimeType: "image/jpeg", size: "thumbnail" };
+  }
   const object = await bucket.get(row.r2_key);
-  return object === null ? null : { body: object.body, mimeType: row.mime_type };
+  return object === null ? null : { body: object.body, mimeType: row.mime_type, size: "original" };
+}
+
+/**
+ * A photograph's small copy, made by a reader's device from the photograph.
+ *
+ * Any member of the Space may send it — whoever looks at the photograph
+ * first — but only once: a photograph that has its small copy keeps it, and
+ * a second one is accepted without being written. It must be what the
+ * browser makes of this photograph: a JPEG with no metadata, exactly the
+ * photograph's proportions at `mediaThumbnailMaxEdge` on its longest side.
+ * A photograph already that small has no small copy; the photograph is sent.
+ */
+export async function storeThumbnail(
+  database: D1Database,
+  bucket: R2Bucket,
+  options: {
+    bytes: ArrayBuffer;
+    contentType: string | undefined;
+    mediaId: string;
+    principal: FirebasePrincipal;
+    spaceId: string;
+  },
+): Promise<{ kind: "rejected" | "stored" | "unavailable" }> {
+  const row = await database
+    .prepare(
+      `SELECT media.r2_key, media.width, media.height, media.thumbnail_byte_size
+      FROM media_assets media
+      JOIN space_memberships membership ON membership.space_id = media.space_id
+      JOIN users actor ON actor.id = membership.user_id
+      WHERE media.id = ? AND media.space_id = ? AND media.processing_status = 'ready'
+        AND media.deleted_at IS NULL AND actor.firebase_uid = ?
+        AND actor.deleted_at IS NULL AND membership.status = 'active'`,
+    )
+    .bind(options.mediaId, options.spaceId, options.principal.firebaseUid)
+    .first<{ height: number; r2_key: string; thumbnail_byte_size: number | null; width: number }>();
+  if (row === null) return { kind: "unavailable" };
+  if (row.thumbnail_byte_size !== null) return { kind: "stored" };
+  const expected = mediaThumbnailSize(row.width, row.height);
+  const bytes = new Uint8Array(options.bytes);
+  const image = jpegDimensions(bytes);
+  const valid =
+    expected !== null &&
+    options.contentType === "image/jpeg" &&
+    bytes.byteLength >= 1 &&
+    bytes.byteLength <= mediaThumbnailMaxBytes &&
+    image !== null &&
+    !image.hasExif &&
+    image.width === expected.width &&
+    image.height === expected.height;
+  if (!valid) return { kind: "rejected" };
+  await bucket.put(thumbnailKey(row.r2_key), options.bytes, {
+    httpMetadata: { contentType: "image/jpeg" },
+  });
+  await database
+    .prepare(
+      `UPDATE media_assets SET thumbnail_byte_size = ?
+      WHERE id = ? AND space_id = ? AND thumbnail_byte_size IS NULL`,
+    )
+    .bind(bytes.byteLength, options.mediaId, options.spaceId)
+    .run();
+  return { kind: "stored" };
 }

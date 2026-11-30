@@ -195,6 +195,20 @@ has the reasons.
 
 ### On a phone
 
+- **Wine photographs come small, once, and stay on the phone**: a wine's
+  card used to fetch the whole photograph — up to 2048 pixels — every time
+  the list was drawn, cards far below the screen included, and kept
+  nothing. A card now asks for a small copy (480 pixels on its longest
+  side, a few tens of kilobytes) only as it comes near the screen, and
+  keeps it on the device for you: back on the list, or offline, it is there
+  at once. A photograph that has no small copy yet comes whole once; your
+  phone makes the small copy and sends it back, so no one in the Space has
+  to fetch the whole photograph for a card again. A wine's page still shows
+  the whole photograph, kept the same way; offline, if it was never
+  fetched, the card's small copy stands in. Up to 40 MB of photographs are
+  kept per reader, the ones looked at longest ago leaving first, and
+  signing out removes them.
+
 - **Buttons that need a connection say so, and come back with it**: in the
   cellar, the wishlist, prices and «Load more», an action disabled offline
   now reads «Needs a connection» beside it, and is enabled again the moment
@@ -1030,6 +1044,16 @@ has the reasons.
   bulk data, names the right one.
 
 ### For operators
+
+- **Migration 0056** adds `media_assets.thumbnail_byte_size`: a
+  photograph's small copy lives in the bucket beside it, under its key with
+  `.thumbnail` appended, and a Space's purge deletes both. New endpoint
+  `PUT /api/v1/spaces/{spaceId}/media/{mediaId}/thumbnail` (any active
+  member, once per photograph; a metadata-free JPEG at exactly the
+  photograph's proportions, 480 pixels on its longest side, at most
+  256 KiB); `GET …/content?size=thumbnail` answers with the small copy, or
+  with the photograph and `X-Media-Size: original` while there is none.
+  Applied by `scripts/deploy.ts` before the Worker, as usual.
 
 - Hono at 4.13.13 and pinned to at least 4.13.11 everywhere
   (GHSA-5r4p-p66f-jhc7: `serveStatic` decoded a path twice). The API serves
