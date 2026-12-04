@@ -5,9 +5,12 @@
   "compatibility_date": "2026-08-11",
   "compatibility_flags": ["nodejs_compat"],
   // Workers Logs keeps what the Worker writes, so the per-request metrics line
-  // (route, status, time, D1 rows read and written) can be grouped by route in
-  // the dashboard. Free up to 200,000 lines a day, kept 3 days (7 on Paid).
-  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // (route, status, time, D1 rows read and written, refusal code, account
+  // pseudonym) can be grouped by route in the dashboard. Priced by volume since
+  // 1 December 2026: on Free, 0.5 GB a day, kept 7 days. Issues (open beta)
+  // groups the 5xx and error lines; the alerts are set in the dashboard
+  // (docs/self-hosting.md, «Alerts»). Deploying without `issues` turns it off.
+  "observability": { "enabled": true, "head_sampling_rate": 1, "issues": { "enabled": true } },
   "assets": {
     "directory": "apps/web/dist",
     "binding": "ASSETS",

@@ -1064,6 +1064,16 @@ has the reasons.
 
 ### For operators
 
+- **Alerts on server errors and refusals**: the per-request log line now
+  carries the refusal's error code and, for a signed-in request, a
+  pseudonym of the account (sixteen hex digits of a hash of its Firebase
+  uid), and its level follows the status — a 5xx is written as an error, a
+  403 as a warning. Workers **Issues** is on in the example configuration
+  (`observability.issues.enabled`) and groups the errors; a deployment that
+  leaves the key out has it off. Two e-mail alerts, set in the Cloudflare
+  dashboard, are described in `docs/self-hosting.md` («8. Alerts»), and
+  `docs/privacy.md` now says what the logs keep.
+
 - **`VITE_API_BASE_URL` is gone**: it was checked at start and read
   nowhere, so setting it never moved the app's calls. The API is always at
   `/api/v1` on the app's own origin. A `.env` that still sets it is

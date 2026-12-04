@@ -210,8 +210,9 @@ Every API request writes one line (`apps/api/src/middleware/request-metrics.ts`)
   response carries in `X-Request-Id`, so a slow request a member reports can be
   found.
 
-Workers Logs keeps the lines (`observability` in the Wrangler config; free up
-to 200,000 a day, kept three days, seven on the Paid plan). To read them:
+Workers Logs keeps the lines (`observability` in the Wrangler config; priced
+by volume since 1 December 2026, on the Free plan 0.5 GB a day kept seven
+days). To read them:
 Cloudflare dashboard → Workers → the Worker → Observability → Query builder,
 filter `message = request`, group by `route`, and take the average or P99 of
 `ms`, `d1.rowsRead` and `d1.rowsWritten`, or the count by `status`. Live,

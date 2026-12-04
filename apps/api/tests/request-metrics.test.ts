@@ -2,7 +2,16 @@ import { BootstrapResponseSchema, CreateWineResponseSchema } from "@vadevi/contr
 import { applyD1Migrations, env, SELF } from "cloudflare:test";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { type DatabaseUsage, meteredDatabase } from "../src/middleware/request-metrics";
+import { OpenAPIHono } from "@hono/zod-openapi";
+
+import { requestContext } from "../src/middleware/request-context";
+import {
+  type DatabaseUsage,
+  meteredDatabase,
+  principalPseudonym,
+  requestMetrics,
+} from "../src/middleware/request-metrics";
+import type { ApiEnvironment } from "../src/types";
 import { randomOpaqueToken } from "../src/security/opaque-token";
 import { emulatorIdToken } from "./fixtures/firebase-token";
 import { linesDuring } from "./fixtures/metrics-lines";
@@ -116,5 +125,73 @@ describe("one line of metrics per request", () => {
     );
     expect(lines).toHaveLength(1);
     expect(lines[0]).toMatchObject({ route: "(none)", status: 404 });
+  });
+
+  it("names the account by a pseudonym, the same each time and another for someone else", async () => {
+    const other = emulatorIdToken({
+      email: "metrics-other@example.test",
+      sub: "firebase-emulator-user-metrics-other",
+    });
+    const lines = await linesDuring(async () => {
+      for (const bearer of [token, token, other]) {
+        await SELF.fetch("https://vadevi.test/api/v1/me/bootstrap", {
+          headers: { Authorization: `Bearer ${bearer}` },
+        });
+      }
+      await SELF.fetch("https://vadevi.test/api/v1/me/bootstrap");
+    });
+    const [first, second, third, anonymous] = lines;
+    expect(first!.principal).toMatch(/^[0-9a-f]{16}$/);
+    expect(second!.principal).toBe(first!.principal);
+    expect(third!.principal).toMatch(/^[0-9a-f]{16}$/);
+    expect(third!.principal).not.toBe(first!.principal);
+    expect(first!.principal).toBe(await principalPseudonym("firebase-emulator-user-metrics-owner"));
+    // Nobody signed in: no pseudonym, and the refusal's code.
+    expect(anonymous).toMatchObject({ code: "AUTH_REQUIRED", level: "info", status: 401 });
+    expect(anonymous!.principal).toBeUndefined();
+    // Neither the uid nor the address is written down.
+    const written = JSON.stringify(lines);
+    expect(written).not.toContain("metrics-owner");
+    expect(written).not.toContain("metrics-other");
+    expect(first!.level).toBe("info");
+    expect(first!.writtenWith).toBe("log");
+  });
+
+  it("writes a refusal as a warning, with its code and who was refused", async () => {
+    const lines = await linesDuring(() =>
+      SELF.fetch("https://vadevi.test/api/v1/admin/allowed-accounts", {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      level: "warn",
+      route: "/api/v1/admin/allowed-accounts",
+      status: 403,
+      writtenWith: "warn",
+    });
+    expect(lines[0]!.code).toMatch(/^[A-Z_]+$/);
+    expect(lines[0]!.principal).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it("writes a server error as an error, which Workers Issues collects", async () => {
+    const app = new OpenAPIHono<ApiEnvironment>();
+    app.use("*", requestContext);
+    app.use("*", requestMetrics);
+    app.get("/api/v1/broken", () => {
+      throw new Error("broken on purpose");
+    });
+    app.onError((_error, context) =>
+      context.json({ error: { code: "INTERNAL_ERROR", message: "x", requestId: "r" } }, 500),
+    );
+    const lines = await linesDuring(async () => app.request("/api/v1/broken"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      code: "INTERNAL_ERROR",
+      level: "error",
+      route: "/api/v1/broken",
+      status: 500,
+      writtenWith: "error",
+    });
   });
 });

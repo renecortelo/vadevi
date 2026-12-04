@@ -244,6 +244,37 @@ curl -s https://your-app.your-subdomain.workers.dev/health
 Then open the app, sign in with Google, and complete the first-run profile. You
 should reach the home screen with an empty Wine Memory.
 
+## 8. Alerts (recommended)
+
+The Worker writes one JSON line per API request to Workers Logs: the route's
+pattern (never the URL), the status, the time taken, what it cost D1, the
+refusal's code (`ACCESS_DENIED`, `FORBIDDEN`…) and, for a signed-in request,
+a pseudonym of the account — sixteen hex digits of a hash of its Firebase uid,
+the same for the same account, naming no one without the account list. The
+line's level follows its status: a 5xx is an **error**, a 403 a **warning**,
+everything else information.
+
+- **Issues** is on in the example configuration (`observability.issues`): it
+  groups the 5xx and error lines into issues in the dashboard (Workers → your
+  Worker → Issues). It sends nothing by itself; an automation there can post
+  to a webhook or a chat. Deploying with a configuration that leaves `issues`
+  out turns it off.
+- **Two alerts by e-mail**, in the dashboard: **Alerts → Monitors → Create a
+  Monitor → Threshold**, on your Worker's logs, each with your address as
+  destination:
+  - server errors: lines with `status` ≥ 500, count over 10 minutes, **> 0**;
+  - refusals: lines with `status` = 403, count over 10 minutes, **> 20**.
+
+  A 403 now and then is ordinary — a reader removed from a Space, an outsider
+  in allowlist mode trying again. Twenty in ten minutes is someone trying
+  doors. When one fires, the query builder (Workers → Observability) grouped
+  by `principal` and `route` says whether it is one account and where.
+
+Monitors were in beta when this was written (December 2026), and which
+datasets they can read depends on the plan; the builder's own field list is
+the reference for the names. Without them, Issues and the query builder still
+show both rates — you just have to look.
+
 ## Optional providers
 
 All are **off** by default and none is required. The application is fully

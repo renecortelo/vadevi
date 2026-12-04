@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from "hono";
 import { routePath } from "hono/route";
 
-import type { ApiEnvironment } from "../types";
+import type { ApiEnvironment, FirebasePrincipal } from "../types";
 
 /**
  * What one request cost the database, summed over every statement it ran.
@@ -96,7 +96,44 @@ export function meteredDatabase(database: D1Database, usage: DatabaseUsage): D1D
 }
 
 /**
- * One line per API request: its route, status, time and what it cost D1.
+ * The account behind a request, as a pseudonym (S-04): the same account
+ * always reads the same, so a run of refusals from one account stands out,
+ * and the line names no one to whoever reads the logs without the account
+ * list. Sixteen hex digits of a SHA-256 of the Firebase uid, set apart from
+ * any other use of that hash by its prefix.
+ */
+export async function principalPseudonym(firebaseUid: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`vadevi:request-log:${firebaseUid}`),
+  );
+  return Array.from(new Uint8Array(digest).slice(0, 8), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+/** The error code a refusal carried (`ACCESS_DENIED`, `FORBIDDEN`…), if it was the API's envelope. */
+async function refusalCode(response: Response): Promise<string | undefined> {
+  if (response.status < 400) return undefined;
+  if (!response.headers.get("Content-Type")?.includes("application/json")) return undefined;
+  try {
+    const body: unknown = await response.clone().json();
+    const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
+    return typeof code === "string" ? code : undefined;
+  } catch {
+    // Not the envelope: the line goes without a code.
+    return undefined;
+  }
+}
+
+/**
+ * One line per API request: its route, status, time and what it cost D1;
+ * for a signed-in request, the account's pseudonym; for a refusal, its code.
+ *
+ * Its level follows the status (S-04), which is what the alerts read: a 5xx is
+ * written as an error, so Workers Issues groups it; a 403 as a warning, since
+ * one is ordinary (a Space the reader left) and only a run of them says
+ * someone is trying doors; everything else as information.
  *
  * The route is the pattern it matched (`/api/v1/spaces/:spaceId/wines`),
  * never the URL, so no id or invitation token is written down, and lines group
@@ -116,16 +153,26 @@ export const requestMetrics: MiddlewareHandler<ApiEnvironment> = async (context,
     context.env = { ...context.env, DB: meteredDatabase(database, usage) };
   }
   await next();
-  console.log(
-    JSON.stringify({
-      level: "info",
-      message: "request",
-      requestId: context.get("requestId"),
-      method: context.req.method,
-      route: context.get("unmatchedRoute") === true ? "(none)" : routePath(context, -1),
-      status: context.res.status,
-      ms: Date.now() - started,
-      d1: { ...usage, ms: Math.round(usage.ms * 1000) / 1000 },
-    }),
-  );
+  const ms = Date.now() - started;
+  const status = context.res.status;
+  const principal = context.get("principal") as FirebasePrincipal | undefined;
+  const code = await refusalCode(context.res);
+  const level = status >= 500 ? "error" : status === 403 ? "warn" : "info";
+  const line = JSON.stringify({
+    level,
+    message: "request",
+    requestId: context.get("requestId"),
+    method: context.req.method,
+    route: context.get("unmatchedRoute") === true ? "(none)" : routePath(context, -1),
+    status,
+    ...(code === undefined ? {} : { code }),
+    ...(principal === undefined
+      ? {}
+      : { principal: await principalPseudonym(principal.firebaseUid) }),
+    ms,
+    d1: { ...usage, ms: Math.round(usage.ms * 1000) / 1000 },
+  });
+  if (level === "error") console.error(line);
+  else if (level === "warn") console.warn(line);
+  else console.log(line);
 };
