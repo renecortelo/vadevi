@@ -23,7 +23,7 @@
     "react": "*",
     "react-dom": "*",
     "react-i18next": "*",
-    "react-router": "*",
+    "react-router": "^8.5.3",
     "workbox-window": "*",
     "zod": "catalog:",
     "zxing-wasm": "^3.1.5"

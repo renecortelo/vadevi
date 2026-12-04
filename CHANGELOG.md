@@ -155,6 +155,25 @@ has the reasons.
   account signs in on the same device, so the next person never sees the
   last one's, even for a moment.
 
+- **Every call to the API goes to the address it names**: the app wrote
+  each address by hand, pasting ids in as they came, so an id holding a
+  «/» or a «..» would have sent your sign-in to another address on the API.
+  Ids come from the server and never held one; now the app could not send
+  such an address anyway. Every value is encoded as one part of the
+  address, a part that is empty, «.» or «..» is refused before anything is
+  sent, and an upload address the server hands back is taken only if it is
+  a plain address on the API. Building an address by hand outside this one
+  place fails the lint.
+
+- **React Router 8.5.3** in the app (was 8.4.0): it closes an
+  unauthenticated denial of service in route matching and a prototype
+  pollution in its vendored turbo-stream (GHSA-2rq8-3rm6-2w8f,
+  GHSA-qhgm-jj2j-75wj). The Firebase SDK's websocket-driver goes to 0.8
+  (six advisories). In the tooling only: cross-spawn, ws, terser,
+  @hono/node-server and node-tar (8.x, under the Firebase emulator) move to
+  patched releases. What the audit still lists is moderate and in tooling
+  (minimatch and glob, whose fixes are majors).
+
 - **Hono 4.13.18** for the API (was 4.13.13). It closes five advisories,
   among them one where the router could skip wildcard middleware for some
   routes (GHSA-h7mg-cq63-vhpq): the API puts sign-in and the access list on
@@ -1044,6 +1063,11 @@ has the reasons.
   bulk data, names the right one.
 
 ### For operators
+
+- **`VITE_API_BASE_URL` is gone**: it was checked at start and read
+  nowhere, so setting it never moved the app's calls. The API is always at
+  `/api/v1` on the app's own origin. A `.env` that still sets it is
+  accepted; the value is ignored, as it always was.
 
 - **Migration 0056** adds `media_assets.thumbnail_byte_size`: a
   photograph's small copy lives in the bucket beside it, under its key with

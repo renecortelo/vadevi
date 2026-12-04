@@ -32,4 +32,24 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
+  {
+    // S-03: the app reaches its API only through `apiPath` and `apiRequest`,
+    // which encode every value as one segment. A path written by hand is how
+    // an id could once carry the reader's token somewhere else.
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/services/api.ts", "apps/web/src/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          message: "Build API paths with apiPath`…` and call them with apiRequest/apiJson.",
+          selector: "Literal[value=/\\/api\\/v1/]",
+        },
+        {
+          message: "Build API paths with apiPath`…` and call them with apiRequest/apiJson.",
+          selector: "TemplateElement[value.raw=/\\/api\\/v1/]",
+        },
+      ],
+    },
+  },
 );

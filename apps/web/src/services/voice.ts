@@ -9,7 +9,7 @@ import {
   VoiceTranscribeResponseSchema,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, type TokenSource } from "./api";
 
 /** The recording as the API takes it: base64, in the browser's own format. */
 async function base64(audio: Blob): Promise<string> {
@@ -34,23 +34,20 @@ export async function transcribeVoice(
   audio: Blob,
   locale: SupportedLocale,
 ): Promise<string> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/voice/transcribe`,
+    apiPath`/spaces/${spaceId}/voice/transcribe`,
+    VoiceTranscribeResponseSchema,
     {
-      body: JSON.stringify(
-        VoiceTranscribeRequestSchema.parse({
-          audio: await base64(audio),
-          locale,
-          mimeType: mimeTypeOf(audio),
-        }),
-      ),
-      headers: { "Content-Type": "application/json" },
+      json: VoiceTranscribeRequestSchema.parse({
+        audio: await base64(audio),
+        locale,
+        mimeType: mimeTypeOf(audio),
+      }),
       method: "POST",
     },
   );
-  if (!response.ok) throw await apiError(response);
-  return VoiceTranscribeResponseSchema.parse(await response.json()).data.text;
+  return response.data.text;
 }
 
 /** The form fields a corrected transcript proposes, each with its words. */
@@ -61,17 +58,13 @@ export async function extractVoice(
   locale: SupportedLocale,
   today: string,
 ): Promise<VoiceExtractResponse["data"]> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/voice/extract`,
-    {
-      body: JSON.stringify({ locale, text, today }),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/voice/extract`,
+    VoiceExtractResponseSchema,
+    { json: { locale, text, today }, method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return VoiceExtractResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 /**
@@ -84,15 +77,11 @@ export async function sendVoiceReview(
   spaceId: string,
   review: VoiceReviewRequest,
 ): Promise<{ expiresAt: string; id: string }> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/voice/reviews`,
-    {
-      body: JSON.stringify(VoiceReviewRequestSchema.parse(review)),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/voice/reviews`,
+    VoiceReviewResponseSchema,
+    { json: VoiceReviewRequestSchema.parse(review), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return VoiceReviewResponseSchema.parse(await response.json()).data;
+  return response.data;
 }

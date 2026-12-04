@@ -4,7 +4,7 @@ import {
   type SupportedLocale,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, type TokenSource } from "./api";
 
 export type Place = PlaceCandidatesResponse["data"]["places"][number];
 
@@ -23,18 +23,17 @@ export async function searchPlaces(
   near?: { latitude: number; longitude: number },
   signal?: AbortSignal,
 ): Promise<Place[]> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/places/search`,
+    apiPath`/spaces/${spaceId}/places/search`,
+    PlaceCandidatesResponseSchema,
     {
-      body: JSON.stringify({ locale, query, ...(near === undefined ? {} : { near }) }),
-      headers: { "Content-Type": "application/json" },
+      json: { locale, query, ...(near === undefined ? {} : { near }) },
       method: "POST",
-      ...(signal === undefined ? {} : { signal }),
+      signal,
     },
   );
-  if (!response.ok) throw await apiError(response);
-  return PlaceCandidatesResponseSchema.parse(await response.json()).data.places;
+  return response.data.places;
 }
 
 /** The place at a point, for a reader who is standing in it. */
@@ -46,16 +45,11 @@ export async function reversePlace(
   locale: SupportedLocale,
   signal?: AbortSignal,
 ): Promise<Place[]> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/places/reverse`,
-    {
-      body: JSON.stringify({ latitude, locale, longitude }),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-      ...(signal === undefined ? {} : { signal }),
-    },
+    apiPath`/spaces/${spaceId}/places/reverse`,
+    PlaceCandidatesResponseSchema,
+    { json: { latitude, locale, longitude }, method: "POST", signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return PlaceCandidatesResponseSchema.parse(await response.json()).data.places;
+  return response.data.places;
 }

@@ -4,7 +4,6 @@
  * (P-08).
  */
 type WebEnvironment = {
-  apiBaseUrl: string;
   firebaseApiKey: string;
   firebaseAuthDomain: string;
   firebaseAuthEmulatorHost: string;
@@ -20,7 +19,6 @@ type WebEnvironment = {
 
 function checked(environment: WebEnvironment): WebEnvironment {
   const problems: string[] = [];
-  if (!environment.apiBaseUrl.startsWith("/")) problems.push("apiBaseUrl must start with /");
   for (const key of [
     "firebaseApiKey",
     "firebaseAuthDomain",
@@ -41,7 +39,6 @@ function checked(environment: WebEnvironment): WebEnvironment {
 }
 
 export const webEnvironment = checked({
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",
   firebaseApiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? "local-emulator-placeholder",
   firebaseAuthDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? "localhost",
   firebaseAuthEmulatorHost: import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST ?? "127.0.0.1:9099",

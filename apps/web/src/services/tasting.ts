@@ -22,7 +22,7 @@ import {
   type UpdateDeepTastingRequest,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, type TokenSource } from "./api";
 
 /**
  * Session and deep-tasting clients. Lazy routes import these directly, and the
@@ -36,14 +36,12 @@ export async function listTastingSessions(
   signal?: AbortSignal,
   cursor?: string,
 ) {
-  const query = cursor === undefined ? "" : `?cursor=${encodeURIComponent(cursor)}`;
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/sessions${query}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/sessions`,
+    TastingSessionListResponseSchema,
+    { query: { cursor }, signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return TastingSessionListResponseSchema.parse(await response.json());
 }
 
 export async function createTastingSession(
@@ -52,16 +50,11 @@ export async function createTastingSession(
   request: CreateTastingSessionRequest,
   idempotencyKey: string,
 ): Promise<TastingSessionResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/sessions`, {
-    body: JSON.stringify(CreateTastingSessionRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/sessions`, TastingSessionResponseSchema, {
+    idempotencyKey,
+    json: CreateTastingSessionRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return TastingSessionResponseSchema.parse(await response.json());
 }
 
 export async function getTastingSession(
@@ -70,13 +63,12 @@ export async function getTastingSession(
   sessionId: string,
   signal?: AbortSignal,
 ): Promise<TastingSessionDetailResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/sessions/${sessionId}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/sessions/${sessionId}`,
+    TastingSessionDetailResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return TastingSessionDetailResponseSchema.parse(await response.json());
 }
 
 export async function addTastingSessionWines(
@@ -86,20 +78,12 @@ export async function addTastingSessionWines(
   request: AddSessionWinesRequest,
   idempotencyKey: string,
 ): Promise<TastingSessionDetailResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/sessions/${sessionId}/wines`,
-    {
-      body: JSON.stringify(AddSessionWinesRequestSchema.parse(request)),
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
-      },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/sessions/${sessionId}/wines`,
+    TastingSessionDetailResponseSchema,
+    { idempotencyKey, json: AddSessionWinesRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return TastingSessionDetailResponseSchema.parse(await response.json());
 }
 
 export async function reorderTastingSessionWines(
@@ -108,17 +92,12 @@ export async function reorderTastingSessionWines(
   sessionId: string,
   orderedSessionWineIds: string[],
 ): Promise<TastingSessionDetailResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/sessions/${sessionId}/wines/order`,
-    {
-      body: JSON.stringify(ReorderSessionWinesRequestSchema.parse({ orderedSessionWineIds })),
-      headers: { "Content-Type": "application/json" },
-      method: "PUT",
-    },
+    apiPath`/spaces/${spaceId}/sessions/${sessionId}/wines/order`,
+    TastingSessionDetailResponseSchema,
+    { json: ReorderSessionWinesRequestSchema.parse({ orderedSessionWineIds }), method: "PUT" },
   );
-  if (!response.ok) throw await apiError(response);
-  return TastingSessionDetailResponseSchema.parse(await response.json());
 }
 
 export async function getSessionComparison(
@@ -127,13 +106,12 @@ export async function getSessionComparison(
   sessionId: string,
   signal?: AbortSignal,
 ): Promise<SessionComparisonResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/sessions/${sessionId}/comparison`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/sessions/${sessionId}/comparison`,
+    SessionComparisonResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return SessionComparisonResponseSchema.parse(await response.json());
 }
 
 /** A wine's tastings, newest first. */
@@ -143,13 +121,13 @@ export async function getWineTastings(
   wineId: string,
   signal?: AbortSignal,
 ): Promise<TastingHistoryEntry[]> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/tasting-notes`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/tasting-notes`,
+    TastingHistoryResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return TastingHistoryResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 export async function getDeepTastingNote(
@@ -158,13 +136,13 @@ export async function getDeepTastingNote(
   noteId: string,
   signal?: AbortSignal,
 ): Promise<DeepTastingNote> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/tasting-notes/${noteId}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/tasting-notes/${noteId}`,
+    DeepTastingResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return DeepTastingResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 export async function createDeepTastingNote(
@@ -173,20 +151,13 @@ export async function createDeepTastingNote(
   request: DeepTastingRequest,
   idempotencyKey: string,
 ): Promise<DeepTastingNote> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/tasting-notes`,
-    {
-      body: JSON.stringify(DeepTastingRequestSchema.parse(request)),
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
-      },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/tasting-notes`,
+    DeepTastingResponseSchema,
+    { idempotencyKey, json: DeepTastingRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return DeepTastingResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 export async function updateDeepTastingNote(
@@ -195,17 +166,13 @@ export async function updateDeepTastingNote(
   noteId: string,
   request: UpdateDeepTastingRequest,
 ): Promise<DeepTastingNote> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/tasting-notes/${noteId}`,
-    {
-      body: JSON.stringify(UpdateDeepTastingRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    },
+    apiPath`/spaces/${spaceId}/tasting-notes/${noteId}`,
+    DeepTastingResponseSchema,
+    { json: UpdateDeepTastingRequestSchema.parse(request), method: "PATCH" },
   );
-  if (!response.ok) throw await apiError(response);
-  return DeepTastingResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 export async function submitDeepTastingNote(
@@ -214,15 +181,11 @@ export async function submitDeepTastingNote(
   noteId: string,
   version: number,
 ): Promise<DeepTastingNote> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/tasting-notes/${noteId}/submit`,
-    {
-      body: JSON.stringify(SubmitTastingRequestSchema.parse({ version })),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/tasting-notes/${noteId}/submit`,
+    DeepTastingResponseSchema,
+    { json: SubmitTastingRequestSchema.parse({ version }), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return DeepTastingResponseSchema.parse(await response.json()).data;
+  return response.data;
 }

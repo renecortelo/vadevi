@@ -15,7 +15,7 @@ import {
   type UsageReportResponse,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, apiRequest, type TokenSource, unlessMissing } from "./api";
 
 /**
  * Data-rights and confirmed-merge clients.
@@ -30,17 +30,12 @@ export async function mergeWines(
   targetWineId: string,
   request: MergeWinesRequest,
 ): Promise<MergeWinesResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${targetWineId}/merge`,
-    {
-      body: JSON.stringify(MergeWinesRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/wines/${targetWineId}/merge`,
+    MergeWinesResponseSchema,
+    { json: MergeWinesRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return MergeWinesResponseSchema.parse(await response.json());
 }
 
 export async function getSpaceExport(
@@ -48,13 +43,7 @@ export async function getSpaceExport(
   spaceId: string,
   signal?: AbortSignal,
 ): Promise<ExportDocument> {
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/export`,
-    signal === undefined ? {} : { signal },
-  );
-  if (!response.ok) throw await apiError(response);
-  return ExportDocumentSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/export`, ExportDocumentSchema, { signal });
 }
 
 /** One selected CSV dataset, returned as text so the caller decides how to save it. */
@@ -63,11 +52,9 @@ export async function getSpaceCsvExport(
   spaceId: string,
   dataset: string,
 ): Promise<string> {
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/export?format=csv&dataset=${encodeURIComponent(dataset)}`,
-  );
-  if (!response.ok) throw await apiError(response);
+  const response = await apiRequest(tokenSource, apiPath`/spaces/${spaceId}/export`, {
+    query: { format: "csv", dataset },
+  });
   return response.text();
 }
 
@@ -77,12 +64,10 @@ export async function getSelectedMediaArchive(
   spaceId: string,
   mediaIds: string[],
 ): Promise<Blob> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/export/media`, {
-    body: JSON.stringify(ExportMediaRequestSchema.parse({ confirm: true, mediaIds })),
-    headers: { "Content-Type": "application/json" },
+  const response = await apiRequest(tokenSource, apiPath`/spaces/${spaceId}/export/media`, {
+    json: ExportMediaRequestSchema.parse({ confirm: true, mediaIds }),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
   return response.blob();
 }
 
@@ -91,35 +76,29 @@ export async function scheduleSpaceDeletion(
   spaceId: string,
   confirmationText: string,
 ): Promise<DeletionJobResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/deletion`, {
-    body: JSON.stringify(DeleteSpaceRequestSchema.parse({ confirm: true, confirmationText })),
-    headers: { "Content-Type": "application/json" },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/deletion`, DeletionJobResponseSchema, {
+    json: DeleteSpaceRequestSchema.parse({ confirm: true, confirmationText }),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return DeletionJobResponseSchema.parse(await response.json());
 }
 
 export async function cancelSpaceDeletion(
   tokenSource: TokenSource,
   spaceId: string,
 ): Promise<DeletionJobResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/deletion/cancel`,
+    apiPath`/spaces/${spaceId}/deletion/cancel`,
+    DeletionJobResponseSchema,
     { method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return DeletionJobResponseSchema.parse(await response.json());
 }
 
 export async function leaveSpace(tokenSource: TokenSource, spaceId: string): Promise<void> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/leave`, {
-    body: JSON.stringify(LeaveSpaceRequestSchema.parse({ confirm: true })),
-    headers: { "Content-Type": "application/json" },
+  await apiRequest(tokenSource, apiPath`/spaces/${spaceId}/leave`, {
+    json: LeaveSpaceRequestSchema.parse({ confirm: true }),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
 }
 
 /** The latest account deletion job, or null when none was ever scheduled. */
@@ -127,22 +106,17 @@ export async function getAccountDeletion(
   tokenSource: TokenSource,
   signal?: AbortSignal,
 ): Promise<DeletionJobResponse | null> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me/deletion", {
-    ...(signal === undefined ? {} : { signal }),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw await apiError(response);
-  return DeletionJobResponseSchema.parse(await response.json());
+  return unlessMissing(
+    apiJson(tokenSource, apiPath`/me/deletion`, DeletionJobResponseSchema, { signal }),
+  );
 }
 
 export async function cancelAccountDeletion(
   tokenSource: TokenSource,
 ): Promise<DeletionJobResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me/deletion/cancel", {
+  return apiJson(tokenSource, apiPath`/me/deletion/cancel`, DeletionJobResponseSchema, {
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return DeletionJobResponseSchema.parse(await response.json());
 }
 
 /** The latest Space deletion job an owner can see, or null when there is none. */
@@ -151,26 +125,20 @@ export async function getSpaceDeletion(
   spaceId: string,
   signal?: AbortSignal,
 ): Promise<DeletionJobResponse | null> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/deletion`, {
-    ...(signal === undefined ? {} : { signal }),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw await apiError(response);
-  return DeletionJobResponseSchema.parse(await response.json());
+  return unlessMissing(
+    apiJson(tokenSource, apiPath`/spaces/${spaceId}/deletion`, DeletionJobResponseSchema, {
+      signal,
+    }),
+  );
 }
 
 export async function scheduleAccountDeletion(
   tokenSource: TokenSource,
 ): Promise<DeletionJobResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me/deletion", {
-    body: JSON.stringify(
-      DeleteAccountRequestSchema.parse({ confirm: true, confirmationText: "DELETE" }),
-    ),
-    headers: { "Content-Type": "application/json" },
+  return apiJson(tokenSource, apiPath`/me/deletion`, DeletionJobResponseSchema, {
+    json: DeleteAccountRequestSchema.parse({ confirm: true, confirmationText: "DELETE" }),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return DeletionJobResponseSchema.parse(await response.json());
 }
 
 export async function getUsageReport(
@@ -178,11 +146,7 @@ export async function getUsageReport(
   spaceId: string,
   signal?: AbortSignal,
 ): Promise<UsageReportResponse> {
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/usage`,
-    signal === undefined ? {} : { signal },
-  );
-  if (!response.ok) throw await apiError(response);
-  return UsageReportResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/usage`, UsageReportResponseSchema, {
+    signal,
+  });
 }

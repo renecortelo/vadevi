@@ -65,7 +65,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiError(response: Response): Promise<ApiError> {
+async function apiError(response: Response): Promise<ApiError> {
   try {
     const envelope = ErrorEnvelopeSchema.parse(await response.clone().json());
     return new ApiError(
@@ -79,9 +79,149 @@ export async function apiError(response: Response): Promise<ApiError> {
   }
 }
 
-export async function authenticatedFetch(
+declare const apiPathBrand: unique symbol;
+
+/**
+ * A path on this app's API. Only `apiPath` makes one — or `serverApiPath`,
+ * for a path the API itself handed out — so no request is sent to a path
+ * built by hand.
+ */
+export type ApiPath = string & { readonly [apiPathBrand]: true };
+
+const apiRoot = "/api/v1";
+
+/** One value as one path segment: encoded, and never a step up or sideways. */
+function pathSegment(value: number | string): string {
+  const text = String(value);
+  // The browser resolves «.» and «..» — encoded as «%2E» or not — before the
+  // request leaves, so encoding alone would not keep them in place.
+  if (text === "" || text === "." || text === "..") {
+    throw new Error("An API path segment cannot be empty, «.» or «..».");
+  }
+  return encodeURIComponent(text);
+}
+
+/**
+ * A path on the API (S-03): `/api/v1`, the path as written, and each value
+ * placed in it encoded as one segment.
+ *
+ *     apiPath`/spaces/${spaceId}/wines/${wineId}`
+ *
+ * An id with a «/», «?» or «#» in it stays inside its own segment; one that
+ * is empty, «.» or «..» is refused rather than sent, with the reader's
+ * token, to some other address.
+ */
+export function apiPath(
+  literals: TemplateStringsArray,
+  ...values: readonly (number | string)[]
+): ApiPath {
+  if (!literals[0]?.startsWith("/")) throw new Error("An API path starts with «/».");
+  let path = apiRoot;
+  literals.forEach((literal, index) => {
+    path += literal;
+    const value = values[index];
+    if (value !== undefined) path += pathSegment(value);
+  });
+  return path as ApiPath;
+}
+
+/**
+ * A path the API handed out (a photograph's upload address), taken only if
+ * it is a plain path on the API: no query, no dot segments, nothing encoded.
+ */
+export function serverApiPath(path: string): ApiPath {
+  if (!/^\/api\/v1(\/[A-Za-z0-9_-]+)+$/.test(path)) {
+    throw new Error("The API handed out a path that is not on the API.");
+  }
+  return path as ApiPath;
+}
+
+type QueryValue = boolean | number | string | null | undefined;
+
+/** The path with its query; `undefined` and `null` values are left out. */
+function withQuery(path: ApiPath, query: Readonly<Record<string, QueryValue>> = {}): ApiPath {
+  const parameters = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) parameters.set(key, String(value));
+  }
+  return (parameters.size === 0 ? path : `${path}?${parameters.toString()}`) as ApiPath;
+}
+
+export type ApiRequestOptions = {
+  /** A photograph or other bytes, sent with the blob's own type. */
+  body?: Blob | undefined;
+  /** See `authenticatedFetch`. */
+  changesWhatScreensShow?: boolean | undefined;
+  idempotencyKey?: string | undefined;
+  /** Sent as JSON. */
+  json?: unknown;
+  method?: "DELETE" | "GET" | "PATCH" | "POST" | "PUT" | undefined;
+  query?: Readonly<Record<string, QueryValue>> | undefined;
+  signal?: AbortSignal | undefined;
+};
+
+/**
+ * One call to the API: the reader's token (none when `tokenSource` is null,
+ * for the routes anyone may call), the body and headers the options ask for,
+ * and the API's refusal thrown as an `ApiError`. What comes back answered
+ * 2xx.
+ */
+export async function apiRequest(
+  tokenSource: TokenSource | null,
+  path: ApiPath,
+  options: ApiRequestOptions = {},
+): Promise<Response> {
+  const headers: Record<string, string> = {};
+  let body: BodyInit | undefined;
+  if (options.json !== undefined) {
+    body = JSON.stringify(options.json);
+    headers["Content-Type"] = "application/json";
+  } else if (options.body !== undefined) {
+    body = options.body;
+    headers["Content-Type"] = options.body.type;
+  }
+  if (options.idempotencyKey !== undefined) headers["Idempotency-Key"] = options.idempotencyKey;
+  const init: RequestInit = {
+    headers,
+    method: options.method ?? "GET",
+    ...(body === undefined ? {} : { body }),
+    ...(options.signal === undefined ? {} : { signal: options.signal }),
+  };
+  const target = withQuery(path, options.query);
+  const response =
+    tokenSource === null
+      ? await fetch(target, { ...init, headers: { Accept: "application/json", ...headers } })
+      : await authenticatedFetch(tokenSource, target, init, {
+          changesWhatScreensShow: options.changesWhatScreensShow ?? true,
+        });
+  if (!response.ok) throw await apiError(response);
+  return response;
+}
+
+/** One call to the API whose answer is JSON, read with `schema`. */
+export async function apiJson<T>(
+  tokenSource: TokenSource | null,
+  path: ApiPath,
+  schema: { parse: (value: unknown) => T },
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  const response = await apiRequest(tokenSource, path, options);
+  return schema.parse(await response.json());
+}
+
+/** What `pending` gives, or null when the API answers there is no such thing (404). */
+export async function unlessMissing<T>(pending: Promise<T>): Promise<T | null> {
+  try {
+    return await pending;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+async function authenticatedFetch(
   tokenSource: TokenSource,
-  path: string,
+  path: ApiPath,
   init: RequestInit = {},
   /**
    * False for a write that changes nothing a screen shows — a photograph's
@@ -130,26 +270,17 @@ export async function getBootstrap(
   tokenSource: TokenSource,
   signal?: AbortSignal,
 ): Promise<BootstrapResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me/bootstrap", {
-    ...(signal === undefined ? {} : { signal }),
-  });
-
-  if (!response.ok) throw await apiError(response);
-  return BootstrapResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/me/bootstrap`, BootstrapResponseSchema, { signal });
 }
 
 export async function updateProfile(
   tokenSource: TokenSource,
   update: UpdateProfileRequest,
 ): Promise<BootstrapResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me", {
-    body: JSON.stringify(UpdateProfileRequestSchema.parse(update)),
-    headers: { "Content-Type": "application/json" },
+  return apiJson(tokenSource, apiPath`/me`, BootstrapResponseSchema, {
+    json: UpdateProfileRequestSchema.parse(update),
     method: "PATCH",
   });
-
-  if (!response.ok) throw await apiError(response);
-  return BootstrapResponseSchema.parse(await response.json());
 }
 
 export async function createSpace(
@@ -157,17 +288,11 @@ export async function createSpace(
   request: CreateSpaceRequest,
   idempotencyKey: string,
 ): Promise<SpaceDetailResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/spaces", {
-    body: JSON.stringify(CreateSpaceRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+  return apiJson(tokenSource, apiPath`/spaces`, SpaceDetailResponseSchema, {
+    idempotencyKey,
+    json: CreateSpaceRequestSchema.parse(request),
     method: "POST",
   });
-
-  if (!response.ok) throw await apiError(response);
-  return SpaceDetailResponseSchema.parse(await response.json());
 }
 
 export async function getSpace(
@@ -175,12 +300,7 @@ export async function getSpace(
   spaceId: string,
   signal?: AbortSignal,
 ): Promise<SpaceDetailResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}`, {
-    ...(signal === undefined ? {} : { signal }),
-  });
-
-  if (!response.ok) throw await apiError(response);
-  return SpaceDetailResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}`, SpaceDetailResponseSchema, { signal });
 }
 
 export async function createInvitation(
@@ -189,42 +309,30 @@ export async function createInvitation(
   request: CreateInvitationRequest,
   idempotencyKey: string,
 ): Promise<CreateInvitationResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/invitations`, {
-    body: JSON.stringify(CreateInvitationRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
-    method: "POST",
-  });
-
-  if (!response.ok) throw await apiError(response);
-  return CreateInvitationResponseSchema.parse(await response.json());
+  return apiJson(
+    tokenSource,
+    apiPath`/spaces/${spaceId}/invitations`,
+    CreateInvitationResponseSchema,
+    { idempotencyKey, json: CreateInvitationRequestSchema.parse(request), method: "POST" },
+  );
 }
 
 export async function getInvitationPreview(
   token: string,
   signal?: AbortSignal,
 ): Promise<InvitationPreviewResponse> {
-  const response = await fetch(`/api/v1/invitations/${token}/preview`, {
-    headers: { Accept: "application/json" },
-    ...(signal === undefined ? {} : { signal }),
+  return apiJson(null, apiPath`/invitations/${token}/preview`, InvitationPreviewResponseSchema, {
+    signal,
   });
-
-  if (!response.ok) throw await apiError(response);
-  return InvitationPreviewResponseSchema.parse(await response.json());
 }
 
 export async function acceptInvitation(
   tokenSource: TokenSource,
   token: string,
 ): Promise<BootstrapResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/invitations/${token}/accept`, {
+  return apiJson(tokenSource, apiPath`/invitations/${token}/accept`, BootstrapResponseSchema, {
     method: "POST",
   });
-
-  if (!response.ok) throw await apiError(response);
-  return BootstrapResponseSchema.parse(await response.json());
 }
 
 export async function removeMember(
@@ -233,18 +341,12 @@ export async function removeMember(
   memberId: string,
   request: RemoveMemberRequest,
 ): Promise<SpaceDetailResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/members/${memberId}`,
-    {
-      body: JSON.stringify(RemoveMemberRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    },
+    apiPath`/spaces/${spaceId}/members/${memberId}`,
+    SpaceDetailResponseSchema,
+    { json: RemoveMemberRequestSchema.parse(request), method: "PATCH" },
   );
-
-  if (!response.ok) throw await apiError(response);
-  return SpaceDetailResponseSchema.parse(await response.json());
 }
 
 export type WineMemoryFilters = {
@@ -275,20 +377,17 @@ export async function getWineMemory(
   options: WineMemoryFilters = {},
   signal?: AbortSignal,
 ): Promise<WineMemoryResponse> {
-  const parameters = new URLSearchParams();
+  // A filter left blank is no filter.
+  const query: Record<string, string> = {};
   for (const [key, value] of Object.entries(options)) {
     if (value === undefined) continue;
     const text = typeof value === "string" ? value.trim() : String(value);
-    if (text.length > 0) parameters.set(key, text);
+    if (text.length > 0) query[key] = text;
   }
-  const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/wines${query}`,
-    signal === undefined ? {} : { signal },
-  );
-  if (!response.ok) throw await apiError(response);
-  return WineMemoryResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/wines`, WineMemoryResponseSchema, {
+    query,
+    signal,
+  });
 }
 
 /**
@@ -305,15 +404,13 @@ export async function lookupWines(
   signal?: AbortSignal,
 ): Promise<WineLookupItem[]> {
   const search = query.trim();
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/lookup${
-      search.length === 0 ? "" : `?query=${encodeURIComponent(search)}`
-    }`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/lookup`,
+    WineLookupResponseSchema,
+    { query: { query: search.length === 0 ? undefined : search }, signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return WineLookupResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 /**
@@ -329,13 +426,13 @@ export async function getWine(
   wineId: string,
   signal?: AbortSignal,
 ): Promise<WineSummary> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/${wineId}`,
+    WineResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return WineResponseSchema.parse(await response.json()).data.wine;
+  return response.data.wine;
 }
 
 /** The reader's wines placed by region, for the map. Geocoded server-side and
@@ -346,13 +443,13 @@ export async function getRegionPoints(
   locale: string,
   signal?: AbortSignal,
 ): Promise<RegionPointsResponse["data"]> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/region-points?locale=${encodeURIComponent(locale)}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/region-points`,
+    RegionPointsResponseSchema,
+    { query: { locale }, signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return RegionPointsResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 export async function reserveMedia(
@@ -361,30 +458,26 @@ export async function reserveMedia(
   request: MediaReservationRequest,
   idempotencyKey: string,
 ): Promise<MediaReservationResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/media`, {
-    body: JSON.stringify(MediaReservationRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/media`, MediaReservationResponseSchema, {
+    idempotencyKey,
+    json: MediaReservationRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return MediaReservationResponseSchema.parse(await response.json());
 }
 
+/** The photograph, to the upload address its reservation handed out. */
 export async function uploadMedia(
   tokenSource: TokenSource,
   uploadPath: string,
   blob: Blob,
 ): Promise<string> {
-  const response = await authenticatedFetch(tokenSource, uploadPath, {
-    body: blob,
-    headers: { "Content-Type": blob.type },
-    method: "PUT",
-  });
-  if (!response.ok) throw await apiError(response);
-  return MediaUploadResponseSchema.parse(await response.json()).data.media.id;
+  const response = await apiJson(
+    tokenSource,
+    serverApiPath(uploadPath),
+    MediaUploadResponseSchema,
+    { body: blob, method: "PUT" },
+  );
+  return response.data.media.id;
 }
 
 /**
@@ -398,12 +491,11 @@ export async function getPrivateMedia(
   signal?: AbortSignal,
   size?: "thumbnail",
 ): Promise<{ blob: Blob; size: "original" | "thumbnail" }> {
-  const response = await authenticatedFetch(
+  const response = await apiRequest(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/media/${mediaId}/content${size === undefined ? "" : `?size=${size}`}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/media/${mediaId}/content`,
+    { query: { size }, signal },
   );
-  if (!response.ok) throw await apiError(response);
   return {
     blob: await response.blob(),
     size: response.headers.get("X-Media-Size") === "thumbnail" ? "thumbnail" : "original",
@@ -417,13 +509,11 @@ export async function putMediaThumbnail(
   mediaId: string,
   thumbnail: Blob,
 ): Promise<void> {
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/media/${mediaId}/thumbnail`,
-    { body: thumbnail, headers: { "Content-Type": "image/jpeg" }, method: "PUT" },
-    { changesWhatScreensShow: false },
-  );
-  if (!response.ok) throw await apiError(response);
+  await apiRequest(tokenSource, apiPath`/spaces/${spaceId}/media/${mediaId}/thumbnail`, {
+    body: thumbnail,
+    changesWhatScreensShow: false,
+    method: "PUT",
+  });
 }
 
 export async function confirmIdentification(
@@ -432,17 +522,13 @@ export async function confirmIdentification(
   identificationId: string,
   request: ConfirmIdentificationRequest,
 ): Promise<string> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/identifications/${identificationId}/confirm`,
-    {
-      body: JSON.stringify(ConfirmIdentificationRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/identifications/${identificationId}/confirm`,
+    ConfirmIdentificationResponseSchema,
+    { json: ConfirmIdentificationRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return ConfirmIdentificationResponseSchema.parse(await response.json()).data.wineId;
+  return response.data.wineId;
 }
 
 export async function identifyWine(
@@ -450,17 +536,12 @@ export async function identifyWine(
   spaceId: string,
   request: IdentificationRequest,
 ) {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/identifications`,
-    {
-      body: JSON.stringify(IdentificationRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/identifications`,
+    IdentificationResponseSchema,
+    { json: IdentificationRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return IdentificationResponseSchema.parse(await response.json());
 }
 
 export async function syncSpace(
@@ -468,13 +549,10 @@ export async function syncSpace(
   spaceId: string,
   request: SyncRequest,
 ): Promise<SyncResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/sync`, {
-    body: JSON.stringify(SyncRequestSchema.parse(request)),
-    headers: { "Content-Type": "application/json" },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/sync`, SyncResponseSchema, {
+    json: SyncRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return SyncResponseSchema.parse(await response.json());
 }
 
 /**
@@ -485,35 +563,29 @@ export async function getAllowedAccounts(
   tokenSource: TokenSource,
   signal?: AbortSignal,
 ): Promise<AllowedAccountsResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/admin/allowed-accounts", {
-    ...(signal === undefined ? {} : { signal }),
+  return apiJson(tokenSource, apiPath`/admin/allowed-accounts`, AllowedAccountsResponseSchema, {
+    signal,
   });
-  if (!response.ok) throw await apiError(response);
-  return AllowedAccountsResponseSchema.parse(await response.json());
 }
 
 export async function addAllowedAccount(
   tokenSource: TokenSource,
   request: AddAllowedAccountRequest,
 ): Promise<AllowedAccountsResponse> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/admin/allowed-accounts", {
-    body: JSON.stringify(AddAllowedAccountRequestSchema.parse(request)),
-    headers: { "Content-Type": "application/json" },
+  return apiJson(tokenSource, apiPath`/admin/allowed-accounts`, AllowedAccountsResponseSchema, {
+    json: AddAllowedAccountRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return AllowedAccountsResponseSchema.parse(await response.json());
 }
 
 export async function removeAllowedAccount(
   tokenSource: TokenSource,
   email: string,
 ): Promise<AllowedAccountsResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/admin/allowed-accounts/${encodeURIComponent(email)}`,
+    apiPath`/admin/allowed-accounts/${email}`,
+    AllowedAccountsResponseSchema,
     { method: "DELETE" },
   );
-  if (!response.ok) throw await apiError(response);
-  return AllowedAccountsResponseSchema.parse(await response.json());
 }

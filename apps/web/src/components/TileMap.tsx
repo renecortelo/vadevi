@@ -27,6 +27,8 @@ export function TileMap({ points }: { points: MapPoint[] }) {
   useEffect(() => {
     if (container.current === null || map.current !== null) return;
     const instance = L.map(container.current, { scrollWheelZoom: false });
+    // A pattern Leaflet fills with numbers for <img> tiles, not a call (S-03).
+    // eslint-disable-next-line no-restricted-syntax
     L.tileLayer("/api/v1/map-tiles/{z}/{x}/{y}", {
       // OSM's licence requires attribution wherever its tiles are shown.
       attribution: t("memory.mapTilesAttribution"),

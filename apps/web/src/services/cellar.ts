@@ -41,7 +41,7 @@ import {
   type WishlistListResponse,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, type TokenSource } from "./api";
 
 /**
  * Cellar, wishlist, price, and confirmed-action clients. Only lazy routes reach
@@ -54,18 +54,10 @@ export async function getBottles(
   options: { cursor?: string; state?: string; wineId?: string } = {},
   signal?: AbortSignal,
 ): Promise<BottleListResponse> {
-  const parameters = new URLSearchParams();
-  if (options.cursor !== undefined) parameters.set("cursor", options.cursor);
-  if (options.state !== undefined) parameters.set("state", options.state);
-  if (options.wineId !== undefined) parameters.set("wineId", options.wineId);
-  const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/bottles${query}`,
-    signal === undefined ? {} : { signal },
-  );
-  if (!response.ok) throw await apiError(response);
-  return BottleListResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/bottles`, BottleListResponseSchema, {
+    query: options,
+    signal,
+  });
 }
 
 export async function updateBottle(
@@ -74,17 +66,12 @@ export async function updateBottle(
   bottleId: string,
   request: UpdateBottleRequest,
 ): Promise<BottleResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/bottles/${bottleId}`,
-    {
-      body: JSON.stringify(UpdateBottleRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    },
+    apiPath`/spaces/${spaceId}/bottles/${bottleId}`,
+    BottleResponseSchema,
+    { json: UpdateBottleRequestSchema.parse(request), method: "PATCH" },
   );
-  if (!response.ok) throw await apiError(response);
-  return BottleResponseSchema.parse(await response.json());
 }
 
 export async function createPurchase(
@@ -93,16 +80,11 @@ export async function createPurchase(
   request: CreatePurchaseRequest,
   idempotencyKey: string,
 ): Promise<PurchaseResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/purchases`, {
-    body: JSON.stringify(CreatePurchaseRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/purchases`, PurchaseResponseSchema, {
+    idempotencyKey,
+    json: CreatePurchaseRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return PurchaseResponseSchema.parse(await response.json());
 }
 
 export async function getWishlist(
@@ -112,17 +94,10 @@ export async function getWishlist(
   signal?: AbortSignal,
   cursor?: string,
 ): Promise<WishlistListResponse> {
-  const parameters = new URLSearchParams();
-  if (state !== undefined) parameters.set("state", state);
-  if (cursor !== undefined) parameters.set("cursor", cursor);
-  const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/wishlist${query}`,
-    signal === undefined ? {} : { signal },
-  );
-  if (!response.ok) throw await apiError(response);
-  return WishlistListResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/wishlist`, WishlistListResponseSchema, {
+    query: { state, cursor },
+    signal,
+  });
 }
 
 export async function createWishlistItem(
@@ -131,16 +106,11 @@ export async function createWishlistItem(
   request: CreateWishlistItemRequest,
   idempotencyKey: string,
 ): Promise<WishlistItemResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/wishlist`, {
-    body: JSON.stringify(CreateWishlistItemRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/wishlist`, WishlistItemResponseSchema, {
+    idempotencyKey,
+    json: CreateWishlistItemRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return WishlistItemResponseSchema.parse(await response.json());
 }
 
 export async function updateWishlistItem(
@@ -149,17 +119,12 @@ export async function updateWishlistItem(
   itemId: string,
   request: UpdateWishlistItemRequest,
 ): Promise<WishlistItemResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wishlist/${itemId}`,
-    {
-      body: JSON.stringify(UpdateWishlistItemRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    },
+    apiPath`/spaces/${spaceId}/wishlist/${itemId}`,
+    WishlistItemResponseSchema,
+    { json: UpdateWishlistItemRequestSchema.parse(request), method: "PATCH" },
   );
-  if (!response.ok) throw await apiError(response);
-  return WishlistItemResponseSchema.parse(await response.json());
 }
 
 export async function getPriceObservations(
@@ -169,20 +134,19 @@ export async function getPriceObservations(
   options: { currency?: string; cursor?: string; freshnessDays?: number } = {},
   signal?: AbortSignal,
 ): Promise<PriceObservationListResponse> {
-  const parameters = new URLSearchParams();
-  if (options.cursor !== undefined) parameters.set("cursor", options.cursor);
-  if (options.currency !== undefined) parameters.set("currency", options.currency);
-  if (options.freshnessDays !== undefined) {
-    parameters.set("freshnessDays", String(options.freshnessDays));
-  }
-  const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/prices${query}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/prices`,
+    PriceObservationListResponseSchema,
+    {
+      query: {
+        cursor: options.cursor,
+        currency: options.currency,
+        freshnessDays: options.freshnessDays,
+      },
+      signal,
+    },
   );
-  if (!response.ok) throw await apiError(response);
-  return PriceObservationListResponseSchema.parse(await response.json());
 }
 
 export async function createPriceObservation(
@@ -192,20 +156,12 @@ export async function createPriceObservation(
   request: CreatePriceObservationRequest,
   idempotencyKey: string,
 ): Promise<PriceObservationResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/prices`,
-    {
-      body: JSON.stringify(CreatePriceObservationRequestSchema.parse(request)),
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
-      },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/prices`,
+    PriceObservationResponseSchema,
+    { idempotencyKey, json: CreatePriceObservationRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return PriceObservationResponseSchema.parse(await response.json());
 }
 
 export async function createActionDraft(
@@ -214,20 +170,12 @@ export async function createActionDraft(
   request: CreateActionDraftRequest,
   idempotencyKey: string,
 ): Promise<ActionDraftResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/action-drafts`,
-    {
-      body: JSON.stringify(CreateActionDraftRequestSchema.parse(request)),
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
-      },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/action-drafts`,
+    ActionDraftResponseSchema,
+    { idempotencyKey, json: CreateActionDraftRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return ActionDraftResponseSchema.parse(await response.json());
 }
 
 export async function confirmActionDraft(
@@ -235,13 +183,12 @@ export async function confirmActionDraft(
   spaceId: string,
   draftId: string,
 ): Promise<ActionDraftResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/action-drafts/${draftId}/confirm`,
+    apiPath`/spaces/${spaceId}/action-drafts/${draftId}/confirm`,
+    ActionDraftResponseSchema,
     { method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return ActionDraftResponseSchema.parse(await response.json());
 }
 
 export async function cancelActionDraft(
@@ -249,13 +196,12 @@ export async function cancelActionDraft(
   spaceId: string,
   draftId: string,
 ): Promise<ActionDraftResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/action-drafts/${draftId}/cancel`,
+    apiPath`/spaces/${spaceId}/action-drafts/${draftId}/cancel`,
+    ActionDraftResponseSchema,
     { method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return ActionDraftResponseSchema.parse(await response.json());
 }
 
 /**
@@ -276,16 +222,11 @@ export async function createWineDirectly(
   request: CreateWineRequest,
   idempotencyKey: string,
 ): Promise<CreateWineResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}/wines`, {
-    body: JSON.stringify(CreateWineRequestSchema.parse(request)),
-    headers: {
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/wines`, CreateWineResponseSchema, {
+    idempotencyKey,
+    json: CreateWineRequestSchema.parse(request),
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return CreateWineResponseSchema.parse(await response.json());
 }
 
 /**
@@ -301,17 +242,10 @@ export async function updateWine(
   wineId: string,
   request: UpdateWineRequest,
 ): Promise<WineResponse> {
-  const response = await authenticatedFetch(
-    tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}`,
-    {
-      body: JSON.stringify(UpdateWineRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    },
-  );
-  if (!response.ok) throw await apiError(response);
-  return WineResponseSchema.parse(await response.json());
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}/wines/${wineId}`, WineResponseSchema, {
+    json: UpdateWineRequestSchema.parse(request),
+    method: "PATCH",
+  });
 }
 
 /** Rename a Space, or change the language its content defaults to. Owners only. */
@@ -320,11 +254,8 @@ export async function updateSpace(
   spaceId: string,
   request: UpdateSpaceRequest,
 ): Promise<SpaceDetailResponse> {
-  const response = await authenticatedFetch(tokenSource, `/api/v1/spaces/${spaceId}`, {
-    body: JSON.stringify(UpdateSpaceRequestSchema.parse(request)),
-    headers: { "Content-Type": "application/json" },
+  return apiJson(tokenSource, apiPath`/spaces/${spaceId}`, SpaceDetailResponseSchema, {
+    json: UpdateSpaceRequestSchema.parse(request),
     method: "PATCH",
   });
-  if (!response.ok) throw await apiError(response);
-  return SpaceDetailResponseSchema.parse(await response.json());
 }

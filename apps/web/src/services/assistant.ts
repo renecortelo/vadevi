@@ -22,7 +22,7 @@ import {
   type WineFactsResponse,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, type TokenSource } from "./api";
 
 /**
  * Evidence, research, and Vicenç clients. Only lazy routes reach these, so their
@@ -41,14 +41,12 @@ export async function getWineFacts(
   signal?: AbortSignal,
   locale?: SupportedLocale,
 ): Promise<WineFactsResponse> {
-  const query = locale === undefined ? "" : `?${new URLSearchParams({ locale })}`;
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/facts${query}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/facts`,
+    WineFactsResponseSchema,
+    { query: { locale }, signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return WineFactsResponseSchema.parse(await response.json());
 }
 
 export async function rejectFact(
@@ -57,17 +55,15 @@ export async function rejectFact(
   factId: string,
   request: RejectFactRequest,
 ): Promise<FactResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/facts/${factId}/reject`,
+    apiPath`/spaces/${spaceId}/facts/${factId}/reject`,
+    FactResponseSchema,
     {
-      body: JSON.stringify(RejectFactRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
+      json: RejectFactRequestSchema.parse(request),
       method: "POST",
     },
   );
-  if (!response.ok) throw await apiError(response);
-  return FactResponseSchema.parse(await response.json());
 }
 
 export async function regenerateNarrative(
@@ -76,17 +72,12 @@ export async function regenerateNarrative(
   wineId: string,
   locale: SupportedLocale,
 ): Promise<RegenerateNarrativeResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/narrative`,
-    {
-      body: JSON.stringify(RegenerateNarrativeRequestSchema.parse({ locale })),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/narrative`,
+    RegenerateNarrativeResponseSchema,
+    { json: RegenerateNarrativeRequestSchema.parse({ locale }), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return RegenerateNarrativeResponseSchema.parse(await response.json());
 }
 
 /** The paragraph setting the group's tasting against what the sources say. It is
@@ -97,17 +88,12 @@ export async function regenerateTastingComparison(
   wineId: string,
   locale: SupportedLocale,
 ): Promise<TastingComparisonResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/tasting-comparison`,
-    {
-      body: JSON.stringify(TastingComparisonRequestSchema.parse({ locale })),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/tasting-comparison`,
+    TastingComparisonResponseSchema,
+    { json: TastingComparisonRequestSchema.parse({ locale }), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return TastingComparisonResponseSchema.parse(await response.json());
 }
 
 export async function createResearchJob(
@@ -117,20 +103,12 @@ export async function createResearchJob(
   request: CreateResearchJobRequest,
   idempotencyKey: string,
 ): Promise<ResearchJobResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/research-jobs`,
-    {
-      body: JSON.stringify(CreateResearchJobRequestSchema.parse(request)),
-      headers: {
-        "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
-      },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/research-jobs`,
+    ResearchJobResponseSchema,
+    { idempotencyKey, json: CreateResearchJobRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return ResearchJobResponseSchema.parse(await response.json());
 }
 
 export async function getResearchJob(
@@ -139,28 +117,23 @@ export async function getResearchJob(
   jobId: string,
   signal?: AbortSignal,
 ): Promise<ResearchJobResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/research-jobs/${jobId}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/research-jobs/${jobId}`,
+    ResearchJobResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return ResearchJobResponseSchema.parse(await response.json());
 }
+
 export async function createAssistantTurn(
   tokenSource: TokenSource,
   spaceId: string,
   request: AssistantTurnRequest,
 ): Promise<AssistantTurnResponse> {
-  const response = await authenticatedFetch(
+  return apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/assistant/turns`,
-    {
-      body: JSON.stringify(AssistantTurnRequestSchema.parse(request)),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/assistant/turns`,
+    AssistantTurnResponseSchema,
+    { json: AssistantTurnRequestSchema.parse(request), method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return AssistantTurnResponseSchema.parse(await response.json());
 }

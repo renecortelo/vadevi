@@ -9,7 +9,7 @@ import {
   type UpdateTasteDeclarationRequest,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { ApiError, apiJson, apiPath, type TokenSource } from "./api";
 
 /** The reader's taste, read from their own tastings and purchases. */
 export async function getTasteProfile(
@@ -17,13 +17,13 @@ export async function getTasteProfile(
   locale: string,
   signal?: AbortSignal,
 ): Promise<TasteProfile> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/me/taste-profile?locale=${encodeURIComponent(locale)}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/me/taste-profile`,
+    TasteProfileResponseSchema,
+    { query: { locale }, signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return TasteProfileResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 /** What the reader says of their own taste. */
@@ -31,13 +31,13 @@ export async function getTasteDeclaration(
   tokenSource: TokenSource,
   signal?: AbortSignal,
 ): Promise<TasteDeclaration> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    "/api/v1/me/taste-declaration",
-    signal === undefined ? {} : { signal },
+    apiPath`/me/taste-declaration`,
+    TasteDeclarationResponseSchema,
+    { signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return TasteDeclarationResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
 
 /** Saved over the version shown; "conflict" when it changed meanwhile. */
@@ -45,17 +45,18 @@ export async function saveTasteDeclaration(
   tokenSource: TokenSource,
   request: UpdateTasteDeclarationRequest,
 ): Promise<{ declaration: TasteDeclaration; kind: "saved" } | { kind: "conflict" }> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me/taste-declaration", {
-    body: JSON.stringify(request),
-    headers: { "Content-Type": "application/json" },
-    method: "PUT",
-  });
-  if (response.status === 409) return { kind: "conflict" };
-  if (!response.ok) throw await apiError(response);
-  return {
-    declaration: TasteDeclarationResponseSchema.parse(await response.json()).data,
-    kind: "saved",
-  };
+  try {
+    const response = await apiJson(
+      tokenSource,
+      apiPath`/me/taste-declaration`,
+      TasteDeclarationResponseSchema,
+      { json: request, method: "PUT" },
+    );
+    return { declaration: response.data, kind: "saved" };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) return { kind: "conflict" };
+    throw error;
+  }
 }
 
 /** The reader's taste told by Vicenç, from their own facts only. */
@@ -64,11 +65,9 @@ export async function writeTasteBio(
   locale: TasteBioRequest["locale"],
   labels: Record<string, string>,
 ): Promise<TasteBioResponse["data"]> {
-  const response = await authenticatedFetch(tokenSource, "/api/v1/me/taste-bio", {
-    body: JSON.stringify({ labels, locale }),
-    headers: { "Content-Type": "application/json" },
+  const response = await apiJson(tokenSource, apiPath`/me/taste-bio`, TasteBioResponseSchema, {
+    json: { labels, locale },
     method: "POST",
   });
-  if (!response.ok) throw await apiError(response);
-  return TasteBioResponseSchema.parse(await response.json()).data;
+  return response.data;
 }

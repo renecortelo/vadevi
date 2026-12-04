@@ -77,10 +77,32 @@ overrides:
   # GHSA-mrhx-c7xc-m3w5 (zod before 4.6.6), in the copy
   # @cloudflare/vitest-plugin pins for the test pool. Within the major.
   zod@4: ">=4.6.7 <5"
+  # GHSA-v36f-rjg3-3v46 and five more (websocket-driver before 0.8.2), under
+  # firebase > @firebase/database > faye-websocket in the web app; faye's own
+  # latest asks for ">=0.8.0".
+  websocket-driver: ">=0.8.2 <0.9"
+  # GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh (cross-spawn on Windows),
+  # under eslint and other tooling. Within the major.
+  cross-spawn@7: ">=7.1.0 <8"
+  # GHSA-37g9-w4hg-h9qr (ws pong flood), under wrangler > miniflare and
+  # firebase-tools. Within the major.
+  ws@8: ">=8.23.0 <9"
+  # Sixteen node-tar advisories fixed only in 8.x (7.5.24 closes one), under
+  # firebase-tools (emulator downloads) and node-gyp. A major; the CommonJS
+  # entry both require is kept, and the emulator is exercised by the e2e.
+  tar@7: ">=8.0.2 <9"
+  # GHSA-6jpm-p5cq-9q44 (terser, vite's minifier) and GHSA-jpvv-r467-5p4w /
+  # GHSA-qv5m-9pm6-hqp3 (@hono/node-server under firebase-tools): moderate,
+  # tooling only, each within its major.
+  terser@5: ">=5.51.3 <6"
+  "@hono/node-server@2": ">=2.1.6 <3"
   # Not overridden: stream-json (GHSA-528h-pc64-c93x, fixed in 3.x) and
   # csv-parse (GHSA-8cw4-87c7-c6xx, fixed in 7.x) under firebase-tools are
   # major bumps the emulator has not been tested against; both are moderate,
-  # development-only, and wait for firebase-tools to move.
+  # development-only, and wait for firebase-tools to move. Nor minimatch
+  # (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4; 11.x) and glob
+  # (GHSA-3g3m-2fjr-6pw4; 13.x) under eslint and firebase-tools: moderate,
+  # majors, tooling only.
 
 catalog:
   typescript: "6.0.3"

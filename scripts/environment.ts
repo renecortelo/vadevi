@@ -59,7 +59,6 @@ const EnvironmentSchema = z
     MAP_TILES_PROVIDER: z.enum(["none", "openstreetmap"]).default("none"),
     PLACES_PROVIDER: z.enum(["none", "openstreetmap"]).default("none"),
     RESEARCH_PROVIDER: z.enum(["none", "open_data"]).default("none"),
-    VITE_API_BASE_URL: z.string().startsWith("/").default("/api/v1"),
     VITE_FIREBASE_USE_EMULATOR: z.enum(["true", "false"]).default("true"),
   })
   .superRefine((environment, context) => {

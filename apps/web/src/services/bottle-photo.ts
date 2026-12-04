@@ -6,7 +6,7 @@ import {
   type SupportedLocale,
 } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, apiRequest, type TokenSource } from "./api";
 
 /** Candidate professional photos for a wine, thumbnails proxied by the server. */
 export async function searchBottlePhotoCandidates(
@@ -17,18 +17,13 @@ export async function searchBottlePhotoCandidates(
   offset = 0,
   signal?: AbortSignal,
 ): Promise<BottlePhotoCandidate[]> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/bottle-photo-candidates`,
-    {
-      body: JSON.stringify({ locale, offset }),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-      ...(signal === undefined ? {} : { signal }),
-    },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/bottle-photo-candidates`,
+    BottlePhotoCandidatesResponseSchema,
+    { json: { locale, offset }, method: "POST", signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return BottlePhotoCandidatesResponseSchema.parse(await response.json()).data.candidates;
+  return response.data.candidates;
 }
 
 /** A candidate thumbnail, fetched through the server so the browser never
@@ -40,13 +35,11 @@ export async function getBottlePhotoThumbnail(
   thumbnailUrl: string,
   signal?: AbortSignal,
 ): Promise<Blob> {
-  const query = new URLSearchParams({ url: thumbnailUrl });
-  const response = await authenticatedFetch(
+  const response = await apiRequest(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/bottle-photo-proxy?${query.toString()}`,
-    signal === undefined ? {} : { signal },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/bottle-photo-proxy`,
+    { query: { url: thumbnailUrl }, signal },
   );
-  if (!response.ok) throw await apiError(response);
   return response.blob();
 }
 
@@ -57,15 +50,11 @@ export async function importBottlePhoto(
   wineId: string,
   candidate: ImportBottlePhotoRequest,
 ): Promise<string> {
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `/api/v1/spaces/${spaceId}/wines/${wineId}/bottle-photo`,
-    {
-      body: JSON.stringify(candidate),
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    },
+    apiPath`/spaces/${spaceId}/wines/${wineId}/bottle-photo`,
+    ImportBottlePhotoResponseSchema,
+    { json: candidate, method: "POST" },
   );
-  if (!response.ok) throw await apiError(response);
-  return ImportBottlePhotoResponseSchema.parse(await response.json()).data.mediaId;
+  return response.data.mediaId;
 }

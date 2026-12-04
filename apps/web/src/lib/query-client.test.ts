@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { authenticatedFetch } from "../services/api";
+import { ApiError, apiPath, apiRequest } from "../services/api";
 import { afterWrite, createQueryClient, queryClient, readerChanged } from "./query-client";
 
 /**
@@ -44,16 +44,17 @@ describe("the cache after a write", () => {
     const answer = (status: number) => vi.fn(async () => new Response("{}", { status }));
 
     seed();
+    const wines = apiPath`/spaces/s/wines`;
     vi.stubGlobal("fetch", answer(200));
-    await authenticatedFetch(reader, "/api/v1/spaces/s/wines");
+    await apiRequest(reader, wines);
     expect(stale(["taste-profile", "es"])).toBe(false);
 
     vi.stubGlobal("fetch", answer(422));
-    await authenticatedFetch(reader, "/api/v1/spaces/s/wines", { method: "POST" });
+    await expect(apiRequest(reader, wines, { method: "POST" })).rejects.toBeInstanceOf(ApiError);
     expect(stale(["taste-profile", "es"])).toBe(false);
 
     vi.stubGlobal("fetch", answer(201));
-    await authenticatedFetch(reader, "/api/v1/spaces/s/wines", { method: "POST" });
+    await apiRequest(reader, wines, { method: "POST" });
     expect(stale(["taste-profile", "es"])).toBe(true);
     expect(stale(["library", "list", "topics:es:uid-1"])).toBe(false);
   });

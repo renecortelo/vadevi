@@ -1,6 +1,6 @@
 import { type WineStats, WineStatsResponseSchema } from "@vadevi/contracts";
 
-import { apiError, authenticatedFetch, type TokenSource } from "./api";
+import { apiJson, apiPath, type TokenSource } from "./api";
 
 export type StatsPeriod = Readonly<{
   country?: string;
@@ -22,18 +22,12 @@ export async function getStats(
   period: StatsPeriod,
   signal?: AbortSignal,
 ): Promise<WineStats> {
-  const query = new URLSearchParams();
   // The period, and any narrowing to a type, country, region or grape.
-  for (const [key, value] of Object.entries(period)) {
-    if (value !== undefined) query.set(key, value);
-  }
-  const path =
-    spaceId === null ? "/api/v1/me/stats" : `/api/v1/spaces/${encodeURIComponent(spaceId)}/stats`;
-  const response = await authenticatedFetch(
+  const response = await apiJson(
     tokenSource,
-    `${path}${query.size === 0 ? "" : `?${query.toString()}`}`,
-    signal === undefined ? {} : { signal },
+    spaceId === null ? apiPath`/me/stats` : apiPath`/spaces/${spaceId}/stats`,
+    WineStatsResponseSchema,
+    { query: period, signal },
   );
-  if (!response.ok) throw await apiError(response);
-  return WineStatsResponseSchema.parse(await response.json()).data;
+  return response.data;
 }
