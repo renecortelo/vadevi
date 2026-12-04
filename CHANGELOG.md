@@ -752,6 +752,17 @@ has the reasons.
 
 ### Maintenance
 
+- **The four largest files split by what they do**, with no change in
+  behaviour: Vicenç's `assistant.ts` (3,265 lines) into the question's
+  intent, the wording of the answer, the library's statements and the tools
+  on the reader's data, keeping the turn itself (901 lines); My wines
+  (1,316 → 465) into its filters, sync bar, duplicates, cards, table,
+  timeline, map and events; the deep tasting (1,411 → 534) into its steps;
+  the quick log (937 → 531) into its wine, photograph and note. The moves
+  were made by script, declaration by declaration, and the API's tests,
+  Vicenç's question bank and every end-to-end test read the same before and
+  after.
+
 - **zod 4.6.7**: closes GHSA-mrhx-c7xc-m3w5 (memory exhausted validating an
   oversized constrained collection), which reached the Worker's request
   validation. The browser bundle keeps zod's English messages alone (the

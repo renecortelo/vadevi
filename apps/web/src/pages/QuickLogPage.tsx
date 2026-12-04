@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { WineTypeSchema } from "@vadevi/contracts";
 import type {
   TastingSessionResponse,
   WineGrape,
   WineLookupItem,
   WineSummary,
-  WineType,
 } from "@vadevi/contracts";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -16,14 +14,8 @@ import {
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { useTranslation } from "react-i18next";
 
-import { DecimalInput } from "../components/DecimalInput";
-import { Dictate } from "../components/Dictate";
 import { ModalDialog } from "../components/ModalDialog";
 import { VoiceNote } from "../components/VoiceNote";
-import { ProducerInput } from "../components/ProducerInput";
-import { RegionInput } from "../components/RegionInput";
-import { wineOptionLabel } from "../components/wine-label";
-import { Link } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
 import { useWineSearch } from "../components/use-wine-search";
@@ -34,12 +26,13 @@ import { useOfflineSync } from "../offline/OfflineSyncContext";
 import { createIdempotencyKey } from "../security/idempotency";
 import { createUlid } from "../security/ulid";
 import { listTastingSessions } from "../services/tasting";
-import { LoadError } from "../components/LoadError";
 import { useOnlineStatus } from "../lib/online-status";
 import { useSession } from "../session/SessionContext";
-import { fromLocalDateTimeInput, toLocalDateTimeInput } from "../lib/local-date-time";
 import { applyVoiceProposal } from "../voice/apply";
 import { heardDescriptors } from "../voice/descriptors";
+import { QuickLogPhoto } from "./quick-log-photo";
+import { QuickLogTasting } from "./quick-log-tasting";
+import { QuickLogWine } from "./quick-log-wine";
 
 type SessionSummary = TastingSessionResponse["data"];
 
@@ -403,435 +396,36 @@ export function QuickLogPage() {
       ) : null}
 
       <form className="quick-log-form" onSubmit={beginReview}>
-        <fieldset className="form-section">
-          <legend>{t("quickLog.identityTitle")}</legend>
-          <p className="section-help">{t("quickLog.identityHelp")}</p>
-          {/* §5.1 lists photo-assisted entry as an entry method for this flow,
-              so the way in belongs here, beside the manual fields it replaces. */}
-          <Link className="action-link action-link--secondary" to="/log/identify">
-            {t("quickLog.identifyAction")}
-          </Link>
-          {/* Failed, the list is said to have failed, not shown as no wines. */}
-          {savedWines.isError && wines.length === 0 ? (
-            <LoadError
-              message={t("quickLog.winesError")}
-              onRetry={() => void savedWines.refetch()}
-              retrying={savedWines.isFetching}
-            />
-          ) : null}
-          {wines.length === 0 ? null : (
-            <label className="quick-log-prefill" htmlFor="prefill-from">
-              <span>{t("quickLog.prefillLabel")}</span>
-              <input
-                aria-label={t("winePicker.filterLabel")}
-                className="wine-picker-field__filter"
-                onChange={(event) => prefillSearch.setFilter(event.target.value)}
-                placeholder={t("winePicker.filterPlaceholder")}
-                type="search"
-                value={prefillSearch.filter}
-              />
-              <select
-                id="prefill-from"
-                onChange={(event) => {
-                  if (event.target.value.length > 0) void prefillFrom(event.target.value);
-                  event.target.selectedIndex = 0;
-                }}
-                value=""
-              >
-                <option value="">{t("quickLog.prefillPlaceholder")}</option>
-                {prefillSearch.shown.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
-                    {wineOptionLabel(candidate)}
-                  </option>
-                ))}
-              </select>
-              <span className="section-help">{t("quickLog.prefillHelp")}</span>
-            </label>
-          )}
-          <label htmlFor="producer-name">{t("quickLog.producer")}</label>
-          <ProducerInput
-            country={draft.winePayload.countryCode ?? null}
-            id="producer-name"
-            maxLength={160}
-            onChange={(value) => updateWine("producerName", value)}
-            onCountry={(countryCode) => updateWine("countryCode", countryCode)}
-            required
-            value={draft.winePayload.producerName}
-          />
-          <label htmlFor="wine-name">{t("quickLog.wineName")}</label>
-          <input
-            id="wine-name"
-            maxLength={160}
-            onChange={(event) => updateWine("displayName", event.target.value)}
-            required
-            value={draft.winePayload.displayName}
-          />
-          <details className="form-subsection">
-            <summary>{t("quickLog.moreDetails")}</summary>
-            <div className="form-grid">
-              <label>
-                <span>{t("quickLog.vintage")}</span>
-                <input
-                  disabled={draft.winePayload.nonVintage}
-                  inputMode="numeric"
-                  max="2100"
-                  min="1000"
-                  onChange={(event) =>
-                    updateWine(
-                      "vintageYear",
-                      event.target.value === "" ? null : Number(event.target.value),
-                    )
-                  }
-                  type="number"
-                  value={draft.winePayload.vintageYear ?? ""}
-                />
-              </label>
-              <label>
-                <span>{t("quickLog.type")}</span>
-                <select
-                  onChange={(event) =>
-                    updateWine(
-                      "wineType",
-                      (event.target.value || undefined) as WineType | undefined,
-                    )
-                  }
-                  value={draft.winePayload.wineType ?? ""}
-                >
-                  <option value="">{t("quickLog.typeUnknown")}</option>
-                  {WineTypeSchema.options.map((type: WineType) => (
-                    <option key={type} value={type}>
-                      {t(`quickLog.wineType.${type}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className="check-row">
-              <input
-                checked={draft.winePayload.nonVintage}
-                onChange={(event) => {
-                  updateWine("nonVintage", event.target.checked);
-                  if (event.target.checked) updateWine("vintageYear", null);
-                }}
-                type="checkbox"
-              />
-              <span>{t("quickLog.nonVintage")}</span>
-            </label>
-            {/* Logging into an event — a weekend trip, a dinner — is optional and
-                blank by default; most wines belong to none. */}
-            {eventList.isError && events.length === 0 ? (
-              <LoadError
-                message={t("quickLog.eventsError")}
-                onRetry={() => void eventList.refetch()}
-                retrying={eventList.isFetching}
-              />
-            ) : null}
-            {events.length === 0 ? null : (
-              <>
-                <label htmlFor="quicklog-event">{t("quickLog.eventLabel")}</label>
-                <select
-                  id="quicklog-event"
-                  onChange={(event) =>
-                    setDraft((current) => {
-                      const chosen = event.target.value;
-                      const next = { ...current, updatedAt: new Date().toISOString() };
-                      // "No event" clears it rather than storing an empty id.
-                      if (chosen === "") delete next.eventSessionId;
-                      else next.eventSessionId = chosen;
-                      return next;
-                    })
-                  }
-                  value={draft.eventSessionId ?? ""}
-                >
-                  <option value="">{t("quickLog.eventNone")}</option>
-                  {events.map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-            <label htmlFor="region">{t("quickLog.region")}</label>
-            <RegionInput
-              country={draft.winePayload.countryCode ?? null}
-              id="region"
-              maxLength={160}
-              onChange={(region) => updateWine("region", region || undefined)}
-              onCountry={(countryCode) => updateWine("countryCode", countryCode)}
-              value={draft.winePayload.region ?? ""}
-            />
-            <label htmlFor="quicklog-alcohol">{t("wineDetails.alcohol")}</label>
-            <DecimalInput
-              id="quicklog-alcohol"
-              onChange={(value) => updateWine("alcoholAbv", value)}
-              placeholder={t("wineDetails.alcoholPlaceholder")}
-              value={draft.winePayload.alcoholAbv ?? null}
-            />
-            <fieldset className="grape-editor">
-              <legend>{t("wineDetails.grapes")}</legend>
-              {(draft.winePayload.grapes ?? []).length === 0 ? (
-                <p className="cache-note">{t("wineDetails.grapesEmpty")}</p>
-              ) : (
-                (draft.winePayload.grapes ?? []).map((grape: WineGrape, index: number) => (
-                  <div className="grape-editor__row" key={index}>
-                    <input
-                      aria-label={t("wineDetails.grapeName")}
-                      maxLength={120}
-                      onChange={(event) =>
-                        updateWine(
-                          "grapes",
-                          (draft.winePayload.grapes ?? []).map((entry: WineGrape, i: number) =>
-                            i === index ? { ...entry, name: event.target.value } : entry,
-                          ),
-                        )
-                      }
-                      placeholder={t("wineDetails.grapeName")}
-                      value={grape.name}
-                    />
-                    <DecimalInput
-                      aria-label={t("wineDetails.grapePercentage")}
-                      className="grape-editor__percentage"
-                      onChange={(value) =>
-                        updateWine(
-                          "grapes",
-                          (draft.winePayload.grapes ?? []).map((entry: WineGrape, i: number) =>
-                            i === index ? { ...entry, percentage: value } : entry,
-                          ),
-                        )
-                      }
-                      placeholder="%"
-                      value={grape.percentage ?? null}
-                    />
-                    <button
-                      aria-label={t("wineDetails.grapeRemove")}
-                      className="text-button text-button--danger"
-                      onClick={() =>
-                        updateWine(
-                          "grapes",
-                          (draft.winePayload.grapes ?? []).filter(
-                            (_: WineGrape, i: number) => i !== index,
-                          ),
-                        )
-                      }
-                      type="button"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))
-              )}
-              <button
-                className="action-link action-link--secondary"
-                onClick={() =>
-                  updateWine("grapes", [...(draft.winePayload.grapes ?? []), { name: "" }])
-                }
-                type="button"
-              >
-                {t("wineDetails.grapeAdd")}
-              </button>
-            </fieldset>
-          </details>
-        </fieldset>
+        <QuickLogWine
+          draft={draft}
+          eventList={eventList}
+          events={events}
+          prefillFrom={prefillFrom}
+          prefillSearch={prefillSearch}
+          savedWines={savedWines}
+          setDraft={setDraft}
+          updateWine={updateWine}
+          wines={wines}
+        />
 
-        <details
-          className="form-section form-section--collapsible"
-          onToggle={(event) => setPhotoOpen(event.currentTarget.open)}
-          open={photoOpen}
-        >
-          <summary>{t("quickLog.photoTitle")}</summary>
-          <p className="section-help">{t("quickLog.photoHelp")}</p>
-          <label className="photo-picker">
-            <span>
-              {processingPhoto ? t("quickLog.photoProcessing") : t("quickLog.photoAction")}
-            </span>
-            <input
-              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-              disabled={processingPhoto}
-              onChange={(event) => void choosePhoto(event.target.files?.[0])}
-              type="file"
-            />
-          </label>
-          {previewUrl === null ? null : (
-            <div className="photo-preview">
-              <img alt={t("quickLog.photoPreviewAlt")} src={previewUrl} />
-              <button
-                className="text-button text-button--danger"
-                onClick={() =>
-                  setDraft((current) => {
-                    const withoutPhoto = { ...current };
-                    delete withoutPhoto.photo;
-                    return withoutPhoto;
-                  })
-                }
-                type="button"
-              >
-                {t("quickLog.photoRemove")}
-              </button>
-            </div>
-          )}
-          {quotaWarning ? <p className="form-warning">{t("quickLog.quotaWarning")}</p> : null}
-          {photoError ? (
-            <p className="form-error" role="alert">
-              {photoError}
-            </p>
-          ) : null}
-        </details>
+        <QuickLogPhoto
+          choosePhoto={choosePhoto}
+          photoError={photoError}
+          photoOpen={photoOpen}
+          previewUrl={previewUrl}
+          processingPhoto={processingPhoto}
+          quotaWarning={quotaWarning}
+          setDraft={setDraft}
+          setPhotoOpen={setPhotoOpen}
+        />
 
-        <fieldset className="form-section">
-          <legend>{t("quickLog.noteTitle")}</legend>
-          <label className="check-row">
-            <input
-              checked={draft.includeNote}
-              onChange={(event) =>
-                setDraft((current) => ({ ...current, includeNote: event.target.checked }))
-              }
-              type="checkbox"
-            />
-            <span>{t("quickLog.includeNote")}</span>
-          </label>
-          {draft.includeNote ? (
-            <div className="note-fields">
-              <div className="form-grid">
-                <label>
-                  <span>{t("quickLog.tastedAt")}</span>
-                  <input
-                    onChange={(event) => {
-                      // A cleared or half-typed field keeps the date it had.
-                      const iso = fromLocalDateTimeInput(event.target.value);
-                      if (iso !== null) updateNote("tastedAt", iso);
-                    }}
-                    type="datetime-local"
-                    value={toLocalDateTimeInput(draft.notePayload.tastedAt)}
-                  />
-                </label>
-                <label>
-                  <span>{t("quickLog.score")}</span>
-                  <input
-                    max="100"
-                    min="0"
-                    onChange={(event) =>
-                      updateNote(
-                        "score100",
-                        event.target.value === "" ? undefined : Number(event.target.value),
-                      )
-                    }
-                    type="number"
-                    value={draft.notePayload.score100 ?? ""}
-                  />
-                </label>
-              </div>
-              <div className="form-grid form-grid--three">
-                <label>
-                  <span>{t("quickLog.sentiment")}</span>
-                  <select
-                    onChange={(event) =>
-                      updateNote(
-                        "sentiment",
-                        (event.target.value ||
-                          undefined) as QuickLogDraft["notePayload"]["sentiment"],
-                      )
-                    }
-                    value={draft.notePayload.sentiment ?? ""}
-                  >
-                    <option value="">—</option>
-                    <option value="dislike">{t("quickLog.sentimentValue.dislike")}</option>
-                    <option value="neutral">{t("quickLog.sentimentValue.neutral")}</option>
-                    <option value="like">{t("quickLog.sentimentValue.like")}</option>
-                  </select>
-                </label>
-                <label>
-                  <span>{t("quickLog.drinkAgain")}</span>
-                  <select
-                    onChange={(event) =>
-                      updateNote(
-                        "wouldDrinkAgain",
-                        (event.target.value ||
-                          undefined) as QuickLogDraft["notePayload"]["wouldDrinkAgain"],
-                      )
-                    }
-                    value={draft.notePayload.wouldDrinkAgain ?? ""}
-                  >
-                    <option value="">—</option>
-                    <option value="yes">{t("commonChoice.yes")}</option>
-                    <option value="no">{t("commonChoice.no")}</option>
-                    <option value="unsure">{t("commonChoice.unsure")}</option>
-                  </select>
-                </label>
-                <label>
-                  <span>{t("quickLog.buyAgain")}</span>
-                  <select
-                    onChange={(event) =>
-                      updateNote(
-                        "wouldBuy",
-                        (event.target.value ||
-                          undefined) as QuickLogDraft["notePayload"]["wouldBuy"],
-                      )
-                    }
-                    value={draft.notePayload.wouldBuy ?? ""}
-                  >
-                    <option value="">—</option>
-                    <option value="yes">{t("commonChoice.yes")}</option>
-                    <option value="no">{t("commonChoice.no")}</option>
-                    <option value="unsure">{t("commonChoice.unsure")}</option>
-                  </select>
-                </label>
-              </div>
-              <fieldset className="descriptor-fieldset">
-                <legend>{t("quickLog.descriptors")}</legend>
-                <p>{t("quickLog.descriptorHelp")}</p>
-                <div className="descriptor-grid">
-                  {descriptors.map((descriptor) => {
-                    const checked = selectedDescriptors.includes(descriptor.code);
-                    return (
-                      <label className="descriptor-chip" key={descriptor.code}>
-                        <input
-                          checked={checked}
-                          disabled={!checked && selectedDescriptors.length >= 3}
-                          onChange={(event) =>
-                            updateNote(
-                              "descriptorCodes",
-                              event.target.checked
-                                ? [...selectedDescriptors, descriptor.code]
-                                : selectedDescriptors.filter(
-                                    (entry: string) => entry !== descriptor.code,
-                                  ),
-                            )
-                          }
-                          type="checkbox"
-                        />
-                        <span>{descriptor.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <label htmlFor="food">{t("quickLog.food")}</label>
-              <input
-                id="food"
-                maxLength={500}
-                onChange={(event) => updateNote("foodText", event.target.value || undefined)}
-                value={draft.notePayload.foodText ?? ""}
-              />
-              <label htmlFor="comment">{t("quickLog.comment")}</label>
-              <Dictate
-                label={t("quickLog.comment")}
-                onChange={(text) => updateNote("comment", text || undefined)}
-                value={draft.notePayload.comment ?? ""}
-              >
-                <textarea
-                  id="comment"
-                  maxLength={2000}
-                  onChange={(event) => updateNote("comment", event.target.value || undefined)}
-                  rows={4}
-                  value={draft.notePayload.comment ?? ""}
-                />
-              </Dictate>
-            </div>
-          ) : (
-            <p className="section-help">{t("quickLog.logOnlyHelp")}</p>
-          )}
-        </fieldset>
+        <QuickLogTasting
+          descriptors={descriptors}
+          draft={draft}
+          selectedDescriptors={selectedDescriptors}
+          setDraft={setDraft}
+          updateNote={updateNote}
+        />
 
         <p className="local-save-state" role="status">
           {t("quickLog.autosave")}
