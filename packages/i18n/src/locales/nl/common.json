@@ -353,7 +353,8 @@
         "africa": "Zuidelijk Afrika"
       },
       "seeList": "Bekijk de namen",
-      "allCountries": "Alle landen"
+      "allCountries": "Alle landen",
+      "pointsLoadError": "De namen van dit land konden niet op de kaart worden gezet."
     },
     "aoc": "Gecontroleerde oorsprongsbenaming (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Voor welke wijnen",
       "kindLink": "Deze soort wijn",
       "servedIn": "Geschonken in"
-    }
+    },
+    "yoursLoadError": "Je wijnen van hier konden niet worden geladen."
   },
   "space": {
     "switchLabel": "Actieve Ruimte",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Nog geen regio's geplaatst. Ze worden bij het openen van de kaart bepaald als plaatszoeken aan staat.",
     "mapTilesAttribution": "Tegels © OpenStreetMap-bijdragers",
     "mapSchematicNotice": "Schematische kaart. De stratenkaart is niet ingeschakeld voor deze implementatie (MAP_TILES_PROVIDER).",
-    "loadError": "Je wijnen konden niet worden bijgewerkt. De kopie op dit apparaat wordt getoond."
+    "loadError": "Je wijnen konden niet worden bijgewerkt. De kopie op dit apparaat wordt getoond.",
+    "mapRegionLoadError": "De regio's van je wijnen konden niet worden geladen."
   },
   "evidence": {
     "openAction": "Bewijs",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Proeverijen laden…",
     "firstTasting": "Deze wijn proeven",
     "anotherTasting": "Nog een proeverij vastleggen",
-    "noCountry": "Geen land opgegeven"
+    "noCountry": "Geen land opgegeven",
+    "historyLoadError": "De proeverijen konden niet worden geladen."
   },
   "assistant": {
     "eyebrow": "Je wijnmetgezel met begrensde toegang",
@@ -1682,7 +1686,8 @@
     "editAction": "Deze proeverij corrigeren",
     "loadingTitle": "Proeverij wordt geopend…",
     "missingTitle": "Deze proeverij is niet beschikbaar",
-    "missingBody": "Je kunt alleen je eigen proeverijen lezen. Die van anderen blijven bij hen."
+    "missingBody": "Je kunt alleen je eigen proeverijen lezen. Die van anderen blijven bij hen.",
+    "loadError": "Deze proeverij kon niet worden geopend: de server antwoordde niet."
   },
   "access": {
     "eyebrow": "Wie mag inloggen",

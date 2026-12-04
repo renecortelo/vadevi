@@ -353,7 +353,8 @@
         "africa": "Afrique australe"
       },
       "seeList": "Voir ses noms",
-      "allCountries": "Tous les pays"
+      "allCountries": "Tous les pays",
+      "pointsLoadError": "Les noms de ce pays n'ont pas pu être placés sur la carte."
     },
     "aoc": "Appellation d'origine contrôlée (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Pour quels vins",
       "kindLink": "Ce type de vin",
       "servedIn": "Se sert dans"
-    }
+    },
+    "yoursLoadError": "Vos vins d'ici n'ont pas pu être chargés."
   },
   "space": {
     "switchLabel": "Espace actif",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Aucune région située pour l'instant. Elles le sont à l'ouverture de la carte si la recherche de lieux est active.",
     "mapTilesAttribution": "Tuiles © contributeurs OpenStreetMap",
     "mapSchematicNotice": "Carte schématique. La carte des rues n'est pas activée pour ce déploiement (MAP_TILES_PROVIDER).",
-    "loadError": "Vos vins n'ont pas pu être actualisés. La copie enregistrée sur cet appareil est affichée."
+    "loadError": "Vos vins n'ont pas pu être actualisés. La copie enregistrée sur cet appareil est affichée.",
+    "mapRegionLoadError": "Les régions de vos vins n'ont pas pu être chargées."
   },
   "evidence": {
     "openAction": "Preuves",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Chargement des dégustations…",
     "firstTasting": "Déguster ce vin",
     "anotherTasting": "Enregistrer une autre dégustation",
-    "noCountry": "Pays non indiqué"
+    "noCountry": "Pays non indiqué",
+    "historyLoadError": "Les dégustations n'ont pas pu être chargées."
   },
   "assistant": {
     "eyebrow": "Votre compagnon vin au périmètre maîtrisé",
@@ -1682,7 +1686,8 @@
     "editAction": "Corriger cette dégustation",
     "loadingTitle": "Ouverture de la dégustation…",
     "missingTitle": "Cette dégustation n'est pas disponible",
-    "missingBody": "Vous ne pouvez lire que vos propres dégustations. Celles des autres restent avec eux."
+    "missingBody": "Vous ne pouvez lire que vos propres dégustations. Celles des autres restent avec eux.",
+    "loadError": "Cette dégustation n'a pas pu être ouverte : le serveur n'a pas répondu."
   },
   "access": {
     "eyebrow": "Qui peut se connecter",

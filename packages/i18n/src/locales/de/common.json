@@ -353,7 +353,8 @@
         "africa": "Südliches Afrika"
       },
       "seeList": "Seine Namen ansehen",
-      "allCountries": "Alle Länder"
+      "allCountries": "Alle Länder",
+      "pointsLoadError": "Die Namen dieses Landes konnten nicht auf die Karte gesetzt werden."
     },
     "aoc": "Kontrollierte Ursprungsbezeichnung (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Für welche Weine",
       "kindLink": "Diese Weinart",
       "servedIn": "Serviert in"
-    }
+    },
+    "yoursLoadError": "Deine Weine von hier konnten nicht geladen werden."
   },
   "space": {
     "switchLabel": "Aktiver Bereich",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Noch keine Regionen verortet. Sie werden beim Öffnen der Karte ermittelt, wenn die Ortssuche an ist.",
     "mapTilesAttribution": "Kacheln © OpenStreetMap-Mitwirkende",
     "mapSchematicNotice": "Schematische Karte. Die Straßenkarte ist für diese Bereitstellung nicht aktiviert (MAP_TILES_PROVIDER).",
-    "loadError": "Deine Weine konnten nicht aktualisiert werden. Angezeigt wird die auf diesem Gerät gespeicherte Kopie."
+    "loadError": "Deine Weine konnten nicht aktualisiert werden. Angezeigt wird die auf diesem Gerät gespeicherte Kopie.",
+    "mapRegionLoadError": "Die Regionen deiner Weine konnten nicht geladen werden."
   },
   "evidence": {
     "openAction": "Belege",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Verkostungen werden geladen…",
     "firstTasting": "Diesen Wein verkosten",
     "anotherTasting": "Weitere Verkostung erfassen",
-    "noCountry": "Kein Land angegeben"
+    "noCountry": "Kein Land angegeben",
+    "historyLoadError": "Die Verkostungen konnten nicht geladen werden."
   },
   "assistant": {
     "eyebrow": "Dein Weinbegleiter mit begrenztem Zugriff",
@@ -1682,7 +1686,8 @@
     "editAction": "Diese Verkostung korrigieren",
     "loadingTitle": "Verkostung wird geöffnet…",
     "missingTitle": "Diese Verkostung ist nicht verfügbar",
-    "missingBody": "Sie können nur Ihre eigenen Verkostungen lesen. Die anderer bleiben bei ihnen."
+    "missingBody": "Sie können nur Ihre eigenen Verkostungen lesen. Die anderer bleiben bei ihnen.",
+    "loadError": "Diese Verkostung konnte nicht geöffnet werden: Der Server hat nicht geantwortet."
   },
   "access": {
     "eyebrow": "Wer sich anmelden darf",

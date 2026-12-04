@@ -12,6 +12,8 @@ import { VoiceOrigin } from "../components/VoiceOrigin";
 import { getDeepTastingNote } from "../services/tasting";
 import { useSession } from "../session/SessionContext";
 import { SmoothLink } from "../motion/SmoothLink";
+import { LoadError } from "../components/LoadError";
+import { ApiError } from "../services/api";
 
 /**
  * A tasting you already wrote, to read.
@@ -54,21 +56,30 @@ export function TastingNotePage() {
   const spaceId = bootstrap.data.user.activeSpaceId;
   const { noteId = "", wineId = "" } = useParams();
   const [note, setNote] = useState<DeepTastingNote | null>(null);
-  const [status, setStatus] = useState<"loading" | "missing" | "ready">("loading");
+  const [status, setStatus] = useState<"failed" | "loading" | "missing" | "ready">("loading");
 
   useEffect(() => {
-    if (user === null || noteId.length === 0) return;
+    if (user === null || noteId.length === 0 || status !== "loading") return;
     const controller = new AbortController();
     void getDeepTastingNote(user, spaceId, noteId, controller.signal)
       .then((loaded) => {
         setNote(loaded);
         setStatus("ready");
       })
-      // A tasting that is not yours is not readable at all, which the server
-      // decides; either way there is nothing to show here.
-      .catch(() => setStatus("missing"));
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        // A tasting that is not yours is not readable at all, which the server
+        // decides (403), and one that is gone is gone (404). Anything else is
+        // the connection or the server, and is said as that, with a retry —
+        // it used to read as «not available» too (Q-01).
+        setStatus(
+          error instanceof ApiError && (error.status === 403 || error.status === 404)
+            ? "missing"
+            : "failed",
+        );
+      });
     return () => controller.abort();
-  }, [noteId, spaceId, user]);
+  }, [noteId, spaceId, status, user]);
 
   const locale = resolveSupportedLocale(i18n.language);
   const descriptorsFor = (phase: "nose" | "palate") =>
@@ -81,6 +92,16 @@ export function TastingNotePage() {
       <div aria-live="polite" className="empty-state">
         <h2>{t("tastingRead.loadingTitle")}</h2>
       </div>
+    );
+  }
+
+  if (status === "failed") {
+    return (
+      <LoadError
+        message={t("tastingRead.loadError")}
+        onRetry={() => setStatus("loading")}
+        retrying={false}
+      />
     );
   }
 

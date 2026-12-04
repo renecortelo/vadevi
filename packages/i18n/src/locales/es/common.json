@@ -353,7 +353,8 @@
         "africa": "África austral"
       },
       "seeList": "Ver sus nombres",
-      "allCountries": "Todos los países"
+      "allCountries": "Todos los países",
+      "pointsLoadError": "No se pudieron situar en el mapa los nombres de este país."
     },
     "aoc": "Denominación de origen controlada (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Para qué vinos",
       "kindLink": "Esta clase de vino",
       "servedIn": "Se sirve en"
-    }
+    },
+    "yoursLoadError": "No se pudieron cargar tus vinos de aquí."
   },
   "space": {
     "switchLabel": "Espacio activo",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Aún no hay regiones ubicadas. Se sitúan al abrir el mapa si la búsqueda de lugares está activa.",
     "mapTilesAttribution": "Baldosas © colaboradores de OpenStreetMap",
     "mapSchematicNotice": "Mapa esquemático. El mapa con calles no está activado en este despliegue (MAP_TILES_PROVIDER).",
-    "loadError": "No se pudieron actualizar tus vinos. Se muestra la copia guardada en este dispositivo."
+    "loadError": "No se pudieron actualizar tus vinos. Se muestra la copia guardada en este dispositivo.",
+    "mapRegionLoadError": "No se pudieron cargar las regiones de tus vinos."
   },
   "evidence": {
     "openAction": "Evidencia",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Cargando catas…",
     "firstTasting": "Catar este vino",
     "anotherTasting": "Registrar otra cata",
-    "noCountry": "País sin indicar"
+    "noCountry": "País sin indicar",
+    "historyLoadError": "No se pudieron cargar las catas."
   },
   "assistant": {
     "eyebrow": "Tu acompañante de vinos con acceso limitado",
@@ -1682,7 +1686,8 @@
     "editAction": "Corregir esta cata",
     "loadingTitle": "Abriendo la cata…",
     "missingTitle": "Esta cata no está disponible",
-    "missingBody": "Solo puedes leer tus propias catas. Las de otras personas se quedan con ellas."
+    "missingBody": "Solo puedes leer tus propias catas. Las de otras personas se quedan con ellas.",
+    "loadError": "No se pudo abrir esta cata: el servidor no respondió."
   },
   "access": {
     "eyebrow": "Quién puede entrar",

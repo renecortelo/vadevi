@@ -353,7 +353,8 @@
         "africa": "Southern Africa"
       },
       "seeList": "See its names",
-      "allCountries": "All countries"
+      "allCountries": "All countries",
+      "pointsLoadError": "This country's names could not be placed on the map."
     },
     "aoc": "Appellation d'origine contrôlée (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "What it is for",
       "kindLink": "This kind of wine",
       "servedIn": "Served in"
-    }
+    },
+    "yoursLoadError": "Your wines from here could not be loaded."
   },
   "space": {
     "switchLabel": "Active Space",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "No regions placed yet. They are located as the map opens, if place lookup is on.",
     "mapTilesAttribution": "Tiles © OpenStreetMap contributors",
     "mapSchematicNotice": "Schematic map. The street map is not enabled for this deployment (MAP_TILES_PROVIDER).",
-    "loadError": "Your wines could not be refreshed. The copy saved on this device is shown."
+    "loadError": "Your wines could not be refreshed. The copy saved on this device is shown.",
+    "mapRegionLoadError": "Your wines' regions could not be loaded."
   },
   "evidence": {
     "openAction": "Evidence",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Loading tastings…",
     "firstTasting": "Taste this wine",
     "anotherTasting": "Record another tasting",
-    "noCountry": "No country given"
+    "noCountry": "No country given",
+    "historyLoadError": "The tastings could not be loaded."
   },
   "assistant": {
     "eyebrow": "Your scoped wine companion",
@@ -1682,7 +1686,8 @@
     "editAction": "Correct this tasting",
     "loadingTitle": "Opening the tasting…",
     "missingTitle": "This tasting is not available",
-    "missingBody": "You can only read your own tastings. Other people's stay with them."
+    "missingBody": "You can only read your own tastings. Other people's stay with them.",
+    "loadError": "This tasting could not be opened: the server did not answer."
   },
   "access": {
     "eyebrow": "Who may sign in",

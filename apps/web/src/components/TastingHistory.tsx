@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import { getWineTastings } from "../services/tasting";
 import { MapLink } from "./MapLink";
 import { VoiceOrigin } from "./VoiceOrigin";
+import { LoadError } from "./LoadError";
 
 /**
  * A wine's tastings, with the way in to record another.
@@ -39,16 +40,21 @@ export function TastingHistory({
   const { i18n, t } = useTranslation();
   const { user } = useAuth();
   const [tastings, setTastings] = useState<TastingHistoryEntry[] | null>(null);
+  // A failed read is said, with a way to try again: it used to read as «no
+  // tastings», which a wine that has some never is (Q-01).
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(!compact);
 
   useEffect(() => {
-    if (user === null || !open || tastings !== null) return;
+    if (user === null || !open || tastings !== null || failed) return;
     const controller = new AbortController();
     void getWineTastings(user, spaceId, wineId, controller.signal)
       .then(setTastings)
-      .catch(() => setTastings([]));
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
     return () => controller.abort();
-  }, [open, spaceId, tastings, user, wineId]);
+  }, [failed, open, spaceId, tastings, user, wineId]);
 
   // The fetched list once it arrives, else the seeded count for the label.
   const shown = tastings ?? [];
@@ -114,10 +120,16 @@ export function TastingHistory({
       )}
       {open ? (
         <div className="tasting-history__panel">
-          {tastings === null ? (
-            <p className="section-help">{t("evidence.historyLoading")}</p>
-          ) : (
+          {tastings !== null ? (
             list
+          ) : failed ? (
+            <LoadError
+              message={t("evidence.historyLoadError")}
+              onRetry={() => setFailed(false)}
+              retrying={false}
+            />
+          ) : (
+            <p className="section-help">{t("evidence.historyLoading")}</p>
           )}
           {/* On the evidence page the way to add a tasting lives here; on a
               card it is in the card's own row of actions. */}

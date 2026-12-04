@@ -353,7 +353,8 @@
         "africa": "Àfrica austral"
       },
       "seeList": "Veure'n els noms",
-      "allCountries": "Tots els països"
+      "allCountries": "Tots els països",
+      "pointsLoadError": "No s'han pogut situar al mapa els noms d'aquest país."
     },
     "aoc": "Denominació d'origen controlada (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Per a quins vins",
       "kindLink": "Aquesta mena de vi",
       "servedIn": "Se serveix en"
-    }
+    },
+    "yoursLoadError": "No s'han pogut carregar els teus vins d'aquí."
   },
   "space": {
     "switchLabel": "Espai actiu",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Encara no hi ha regions situades. Se situen en obrir el mapa si la cerca de llocs està activa.",
     "mapTilesAttribution": "Rajoles © col·laboradors d'OpenStreetMap",
     "mapSchematicNotice": "Mapa esquemàtic. El mapa amb carrers no està activat en aquest desplegament (MAP_TILES_PROVIDER).",
-    "loadError": "No s'han pogut actualitzar els teus vins. Es mostra la còpia desada en aquest dispositiu."
+    "loadError": "No s'han pogut actualitzar els teus vins. Es mostra la còpia desada en aquest dispositiu.",
+    "mapRegionLoadError": "No s'han pogut carregar les regions dels teus vins."
   },
   "evidence": {
     "openAction": "Evidència",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Carregant tasts…",
     "firstTasting": "Tastar aquest vi",
     "anotherTasting": "Registrar un altre tast",
-    "noCountry": "País sense indicar"
+    "noCountry": "País sense indicar",
+    "historyLoadError": "No s'han pogut carregar els tasts."
   },
   "assistant": {
     "eyebrow": "El teu acompanyant de vins amb accés limitat",
@@ -1682,7 +1686,8 @@
     "editAction": "Corregeix aquest tast",
     "loadingTitle": "Obrint el tast…",
     "missingTitle": "Aquest tast no està disponible",
-    "missingBody": "Només pots llegir els teus propis tasts. Els d'altres persones es queden amb elles."
+    "missingBody": "Només pots llegir els teus propis tasts. Els d'altres persones es queden amb elles.",
+    "loadError": "No s'ha pogut obrir aquest tast: el servidor no ha respost."
   },
   "access": {
     "eyebrow": "Qui pot entrar",

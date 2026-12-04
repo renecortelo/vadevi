@@ -353,7 +353,8 @@
         "africa": "África Austral"
       },
       "seeList": "Ver os seus nomes",
-      "allCountries": "Todos os países"
+      "allCountries": "Todos os países",
+      "pointsLoadError": "Não foi possível colocar no mapa os nomes deste país."
     },
     "aoc": "Denominação de origem controlada (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Para que vinhos",
       "kindLink": "Este tipo de vinho",
       "servedIn": "Serve-se em"
-    }
+    },
+    "yoursLoadError": "Não foi possível carregar os seus vinhos daqui."
   },
   "space": {
     "switchLabel": "Espaço ativo",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Ainda não há regiões localizadas. São situadas ao abrir o mapa se a procura de locais estiver ativa.",
     "mapTilesAttribution": "Mosaicos © colaboradores do OpenStreetMap",
     "mapSchematicNotice": "Mapa esquemático. O mapa de ruas não está ativado nesta implementação (MAP_TILES_PROVIDER).",
-    "loadError": "Não foi possível atualizar os seus vinhos. É mostrada a cópia guardada neste dispositivo."
+    "loadError": "Não foi possível atualizar os seus vinhos. É mostrada a cópia guardada neste dispositivo.",
+    "mapRegionLoadError": "Não foi possível carregar as regiões dos seus vinhos."
   },
   "evidence": {
     "openAction": "Evidência",
@@ -1003,7 +1006,8 @@
     "historyLoading": "A carregar provas…",
     "firstTasting": "Provar este vinho",
     "anotherTasting": "Registar outra prova",
-    "noCountry": "País não indicado"
+    "noCountry": "País não indicado",
+    "historyLoadError": "Não foi possível carregar as provas."
   },
   "assistant": {
     "eyebrow": "O seu companheiro de vinhos com acesso limitado",
@@ -1682,7 +1686,8 @@
     "editAction": "Corrigir esta prova",
     "loadingTitle": "A abrir a prova…",
     "missingTitle": "Esta prova não está disponível",
-    "missingBody": "Só pode ler as suas próprias provas. As de outras pessoas ficam com elas."
+    "missingBody": "Só pode ler as suas próprias provas. As de outras pessoas ficam com elas.",
+    "loadError": "Não foi possível abrir esta prova: o servidor não respondeu."
   },
   "access": {
     "eyebrow": "Quem pode entrar",

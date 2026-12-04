@@ -185,6 +185,13 @@ has the reasons.
 
 ### Lists that hold up
 
+- **A read that fails says so**: five places showed what an empty answer
+  looks like when the connection or the server failed — «no tastings» for a
+  wine that has them, «this tasting is not available» for one the network
+  lost, none of your wines from a region, a region map with nothing on it,
+  and an atlas that said it could not load but offered no way to try again.
+  Each now says what did not load, with «Try again». «Not available» is kept
+  for a tasting that is gone or not yours to read.
 - **An event with no wines yet compares as empty**: opening its comparison
   answered with a server error, because saving the summaries of no wines
   asked the database to run no statements, which it refuses. Found in the

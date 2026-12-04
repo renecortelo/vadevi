@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
+import { LoadError } from "../components/LoadError";
 import { WineLink } from "../components/WineLink";
 import { getWineMemory } from "../services/api";
 import { useSession } from "../session/SessionContext";
@@ -33,10 +34,13 @@ export function YourWines({
   const trail = backHere ?? incoming;
   const spaceId = bootstrap.data.user.activeSpaceId;
   const [wines, setWines] = useState<WineSummary[]>([]);
+  // A failed read is said, with a way to try again: it used to look as if the
+  // reader had no wines from here (Q-01).
+  const [failed, setFailed] = useState(false);
   const { hue, regionRef } = filter;
 
   useEffect(() => {
-    if (user === null || spaceId === null) return;
+    if (user === null || spaceId === null || failed) return;
     const controller = new AbortController();
     getWineMemory(
       user,
@@ -50,11 +54,22 @@ export function YourWines({
       controller.signal,
     )
       .then((page) => setWines(page.data))
-      .catch(() => setWines([]));
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
     return () => controller.abort();
-  }, [hue, regionRef, spaceId, user]);
+  }, [failed, hue, regionRef, spaceId, user]);
 
   if (spaceId === null) return null;
+  if (failed) {
+    return (
+      <LoadError
+        message={t("library.yoursLoadError")}
+        onRetry={() => setFailed(false)}
+        retrying={false}
+      />
+    );
+  }
   if (wines.length === 0) {
     return empty === undefined ? null : <p className="section-help">{empty}</p>;
   }

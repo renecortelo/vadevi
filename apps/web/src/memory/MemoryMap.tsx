@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../auth/AuthContext";
+import { LoadError } from "../components/LoadError";
 import type { MapPoint } from "../components/PointsMap";
 import { PointsMap } from "../components/PointsMap";
 import { SheetPointsMap } from "../library/SheetPointsMap";
@@ -35,14 +36,19 @@ export function MemoryMap({
   const { i18n, t } = useTranslation();
   const { user } = useAuth();
   const [regionPoints, setRegionPoints] = useState<RegionPointsResponse["data"]>([]);
+  // A failed read is said, with a way to try again: it used to read as «none
+  // of your wines has a region» (Q-01).
+  const [regionsFailed, setRegionsFailed] = useState(false);
   useEffect(() => {
-    if (user === null || mapKind !== "region") return;
+    if (user === null || mapKind !== "region" || regionsFailed) return;
     const controller = new AbortController();
     void getRegionPoints(user, spaceId, i18n.language, controller.signal)
       .then(setRegionPoints)
-      .catch(() => setRegionPoints([]));
+      .catch(() => {
+        if (!controller.signal.aborted) setRegionsFailed(true);
+      });
     return () => controller.abort();
-  }, [i18n.language, mapKind, spaceId, user]);
+  }, [i18n.language, mapKind, regionsFailed, spaceId, user]);
 
   return (
     <div className="memory-map">
@@ -94,7 +100,15 @@ export function MemoryMap({
         if (mapKind === "region") {
           return (
             <>
-              {active.length === 0 ? <p className="section-help">{empty}</p> : null}
+              {regionsFailed ? (
+                <LoadError
+                  message={t("memory.mapRegionLoadError")}
+                  onRetry={() => setRegionsFailed(false)}
+                  retrying={false}
+                />
+              ) : active.length === 0 ? (
+                <p className="section-help">{empty}</p>
+              ) : null}
               <SheetPointsMap label={t("memory.mapLabel")} points={active} />
             </>
           );

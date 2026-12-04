@@ -13,6 +13,7 @@ import { getLibraryAtlasCoverage, listLibraryRegions } from "../services/library
 import { type CoveragePoint, CoverageMap } from "./CoverageMap";
 import { flagOf } from "./flag";
 import { trailFrom, useLibraryTrail } from "./trail";
+import { LoadError } from "../components/LoadError";
 
 type Coverage = LibraryAtlasCoverageResponse["data"];
 type Country = Coverage["countries"][number];
@@ -60,6 +61,8 @@ export function LibraryAtlas() {
   const { user } = useAuth();
   const locale = resolveSupportedLocale(i18n.language);
   const [state, setState] = useState<{ coverage: Coverage | null; key: string } | null>(null);
+  // Bumped by «Try again» after a failed read: the same key, read afresh.
+  const [attempt, setAttempt] = useState(0);
   const key = `${locale}:${user?.uid ?? ""}`;
   useEffect(() => {
     if (user === null) return;
@@ -70,13 +73,16 @@ export function LibraryAtlas() {
         if (!controller.signal.aborted) setState({ coverage: null, key });
       });
     return () => controller.abort();
-  }, [key, locale, user]);
+  }, [attempt, key, locale, user]);
   const current = state?.key === key ? state : null;
   // A country chosen on the map: its figures alone, and its names as points.
   const [selected, setSelected] = useState<string | null>(null);
   const [points, setPoints] = useState<{ code: string; points: CoveragePoint[] } | null>(null);
+  // The country whose names could not be read: said under the map, with a
+  // retry, rather than a map that is silently empty (Q-01).
+  const [pointsFailed, setPointsFailed] = useState<string | null>(null);
   useEffect(() => {
-    if (user === null || selected === null) return;
+    if (user === null || selected === null || pointsFailed === selected) return;
     const controller = new AbortController();
     listLibraryRegions(user, selected, controller.signal)
       .then((regions) =>
@@ -98,9 +104,11 @@ export function LibraryAtlas() {
           ),
         }),
       )
-      .catch(() => undefined);
+      .catch(() => {
+        if (!controller.signal.aborted) setPointsFailed(selected);
+      });
     return () => controller.abort();
-  }, [selected, user]);
+  }, [pointsFailed, selected, user]);
   const cameFrom = useLibraryTrail();
   const names = new Intl.DisplayNames([i18n.language], { type: "region" });
   const number = new Intl.NumberFormat(i18n.language);
@@ -115,7 +123,14 @@ export function LibraryAtlas() {
       {current === null ? (
         <p role="status">{t("library.loading")}</p>
       ) : current.coverage === null ? (
-        <p role="alert">{t("library.error")}</p>
+        <LoadError
+          message={t("library.error")}
+          onRetry={() => {
+            setState(null);
+            setAttempt((count) => count + 1);
+          }}
+          retrying={false}
+        />
       ) : (
         <>
           <Measures
@@ -147,6 +162,13 @@ export function LibraryAtlas() {
             selected={selected}
             trail={trailFrom(t("library.coverage.title"), "/library?tab=atlas", cameFrom)}
           />
+          {selected !== null && pointsFailed === selected ? (
+            <LoadError
+              message={t("library.coverage.pointsLoadError")}
+              onRetry={() => setPointsFailed(null)}
+              retrying={false}
+            />
+          ) : null}
           {selected === null ? null : (
             <p className="atlas-coverage__meta">
               <button className="text-button" onClick={() => setSelected(null)} type="button">

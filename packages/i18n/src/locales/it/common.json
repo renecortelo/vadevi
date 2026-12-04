@@ -353,7 +353,8 @@
         "africa": "Africa australe"
       },
       "seeList": "Vedi i suoi nomi",
-      "allCountries": "Tutti i paesi"
+      "allCountries": "Tutti i paesi",
+      "pointsLoadError": "Non è stato possibile collocare sulla mappa i nomi di questo paese."
     },
     "aoc": "Denominazione di origine controllata (AOC)",
     "aocShort": "AOC",
@@ -561,7 +562,8 @@
       "forKinds": "Per quali vini",
       "kindLink": "Questo tipo di vino",
       "servedIn": "Si serve in"
-    }
+    },
+    "yoursLoadError": "Non è stato possibile caricare i tuoi vini di qui."
   },
   "space": {
     "switchLabel": "Spazio attivo",
@@ -857,7 +859,8 @@
     "mapRegionEmpty": "Ancora nessuna regione posizionata. Vengono collocate all'apertura della mappa se la ricerca dei luoghi è attiva.",
     "mapTilesAttribution": "Riquadri © contributori di OpenStreetMap",
     "mapSchematicNotice": "Mappa schematica. La mappa stradale non è attiva per questo deployment (MAP_TILES_PROVIDER).",
-    "loadError": "Non è stato possibile aggiornare i tuoi vini. Viene mostrata la copia salvata su questo dispositivo."
+    "loadError": "Non è stato possibile aggiornare i tuoi vini. Viene mostrata la copia salvata su questo dispositivo.",
+    "mapRegionLoadError": "Non è stato possibile caricare le regioni dei tuoi vini."
   },
   "evidence": {
     "openAction": "Evidenze",
@@ -1003,7 +1006,8 @@
     "historyLoading": "Caricamento degustazioni…",
     "firstTasting": "Degusta questo vino",
     "anotherTasting": "Registra un'altra degustazione",
-    "noCountry": "Paese non indicato"
+    "noCountry": "Paese non indicato",
+    "historyLoadError": "Non è stato possibile caricare le degustazioni."
   },
   "assistant": {
     "eyebrow": "Il tuo compagno del vino con accesso limitato",
@@ -1682,7 +1686,8 @@
     "editAction": "Correggi questa degustazione",
     "loadingTitle": "Apertura della degustazione…",
     "missingTitle": "Questa degustazione non è disponibile",
-    "missingBody": "Puoi leggere solo le tue degustazioni. Quelle degli altri restano con loro."
+    "missingBody": "Puoi leggere solo le tue degustazioni. Quelle degli altri restano con loro.",
+    "loadError": "Non è stato possibile aprire questa degustazione: il server non ha risposto."
   },
   "access": {
     "eyebrow": "Chi può entrare",
