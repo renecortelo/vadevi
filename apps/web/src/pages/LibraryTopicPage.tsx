@@ -1,3 +1,5 @@
+import "./LibraryTopicPage.css";
+
 import { useQuery } from "@tanstack/react-query";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { useTranslation } from "react-i18next";

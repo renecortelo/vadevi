@@ -1,3 +1,5 @@
+import "./AssistantPage.css";
+
 import type {
   ActionDraft,
   AssistantRecommendation,

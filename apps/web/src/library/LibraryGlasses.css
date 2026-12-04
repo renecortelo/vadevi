@@ -1,0 +1,9 @@
+/*
+  LibraryGlasses's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.library-glasses {
+  display: grid;
+  gap: var(--space-4);
+}

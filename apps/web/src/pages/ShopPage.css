@@ -1,0 +1,15 @@
+/*
+  ShopPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.price-card__heading {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.price-card__heading strong {
+  font-size: 1.35rem;
+}

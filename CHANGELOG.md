@@ -230,6 +230,12 @@ has the reasons.
 
 ### On a phone
 
+- **The sign-in screen waits for half the styling**: it loaded every
+  screen's styles before showing anything — 20.7 KiB compressed. It now loads
+  only its own and the shared basics, 10.3 KiB; the signed-in screens' styles
+  come with them. Nothing looks different: 96 screenshots of every screen, in
+  both palettes and at laptop and phone width, match those taken before.
+
 - **Updates download what changed, not the whole app**: each new version
   used to fetch every file again — about 2.4 MB, the catalogues of all seven
   other languages included — whether it had changed or not. Now an update

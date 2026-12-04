@@ -1,0 +1,46 @@
+/*
+  QuickLogPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.quick-log-prefill {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.note-fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.review-list {
+  display: grid;
+  gap: 0;
+  margin-block: var(--space-5);
+}
+
+.review-list > div {
+  border-block-start: 1px solid var(--color-border);
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(6rem, 0.7fr) minmax(0, 1.3fr);
+  padding-block: var(--space-3);
+}
+
+.review-list dt {
+  color: var(--color-text-muted);
+}
+
+.review-list dd {
+  font-weight: 750;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .review-list > div {
+    grid-template-columns: 1fr;
+  }
+}

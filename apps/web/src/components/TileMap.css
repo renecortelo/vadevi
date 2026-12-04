@@ -1,0 +1,11 @@
+/*
+  TileMap's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.tile-map {
+  block-size: 70vh;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  z-index: 0;
+}

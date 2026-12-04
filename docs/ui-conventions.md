@@ -2,8 +2,15 @@
 
 What the interface holds itself to, so a new screen lands looking like the
 rest. The tokens live in `packages/ui/src/styles/tokens.css` and the rules in
-`apps/web/src/styles/global.css`; this page is the reasoning, not a second
-copy of the values.
+three places, by when they are needed (P-09, ADR-0002): `styles/global.css`
+for what the screens before sign-in use; `styles/authenticated.css` for what
+the signed-in screens share; and a screen's own `<Page>.css`, imported by it,
+for what only that screen uses. This page is the reasoning, not a second copy
+of the values.
+
+A rule goes in the latest of the three its classes allow — and stays earlier
+if a rule it shares a class or a block with (`.nav-link`, `.nav-link--active`)
+comes after it in an earlier file, because a later file wins a tie.
 
 ## Type
 

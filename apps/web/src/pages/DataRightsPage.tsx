@@ -1,3 +1,5 @@
+import "./DataRightsPage.css";
+
 import type { DeletionJob, UsageReportResponse } from "@vadevi/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";

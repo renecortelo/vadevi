@@ -1,3 +1,5 @@
+import "./DeepTastingPage.css";
+
 import { DeepTastingNoteSchema, type DeepTastingRequest, type WineType } from "@vadevi/contracts";
 import {
   type OntologyWineType,

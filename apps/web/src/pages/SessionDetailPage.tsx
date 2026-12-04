@@ -1,3 +1,5 @@
+import "./SessionDetailPage.css";
+
 import type {
   SessionComparisonResponse,
   TastingSessionDetailResponse,

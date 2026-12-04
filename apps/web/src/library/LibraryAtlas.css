@@ -1,0 +1,28 @@
+/*
+  LibraryAtlas's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+/* The touchable reach around a dot: there, but not drawn. */
+.coverage-map__reach {
+  fill: transparent;
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coverage-map svg {
+    animation: page-arrive var(--motion-medium) both;
+  }
+}
+
+.atlas-coverage__country h2 {
+  font-size: var(--text-lg);
+  margin-block-end: var(--space-1);
+}
+
+/* Its count and the way to its list, in the page's own body type. */
+.atlas-coverage__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-block: 0 var(--space-2);
+}

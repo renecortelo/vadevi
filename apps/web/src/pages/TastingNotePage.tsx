@@ -1,3 +1,5 @@
+import "./TastingNotePage.css";
+
 import type { DeepTastingNote } from "@vadevi/contracts";
 import { descriptorText, resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { useEffect, useState } from "react";

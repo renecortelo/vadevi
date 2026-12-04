@@ -1,3 +1,5 @@
+import "./SourcesPage.css";
+
 import { useTranslation } from "react-i18next";
 
 import { sourceGroups, sources } from "../about/sources";

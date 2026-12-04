@@ -1,0 +1,19 @@
+/*
+  DataRightsPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+/* A typed confirmation: the label above its box, the box no wider than the
+   word it expects, and room before the button that acts on it. */
+.confirm-field {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3);
+  max-inline-size: 22rem;
+}
+
+.confirm-field label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

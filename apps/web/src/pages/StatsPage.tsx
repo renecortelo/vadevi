@@ -1,3 +1,5 @@
+import "./StatsPage.css";
+
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { type CurrencyCode, fromMinorUnits, type WineStats } from "@vadevi/contracts";
 import type { CSSProperties, ReactNode } from "react";

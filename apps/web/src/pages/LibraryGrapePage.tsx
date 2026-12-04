@@ -1,3 +1,5 @@
+import "./LibraryGrapePage.css";
+
 import { useQuery } from "@tanstack/react-query";
 import { aromaFromTerm, resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { type CSSProperties, Fragment, useEffect, useState } from "react";

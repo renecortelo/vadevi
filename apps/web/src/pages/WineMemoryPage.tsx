@@ -1,3 +1,5 @@
+import "./WineMemoryPage.css";
+
 import type { TastingSessionResponse, WineSummary } from "@vadevi/contracts";
 import { compareListedWines, wineListMatcher } from "@vadevi/domain/wine-filters";
 import { useQueryClient } from "@tanstack/react-query";

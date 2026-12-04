@@ -1,3 +1,5 @@
+import "./CellarPage.css";
+
 import {
   type Bottle,
   type BottleListResponse,

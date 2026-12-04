@@ -1,3 +1,5 @@
+import "./styles/authenticated.css";
+
 import { lazy, type ReactNode, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 

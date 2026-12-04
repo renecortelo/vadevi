@@ -1,3 +1,5 @@
+import "./LibraryAtlas.css";
+
 import type { LibraryAtlasCoverageResponse } from "@vadevi/contracts";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
 import { type CSSProperties, useEffect, useState } from "react";

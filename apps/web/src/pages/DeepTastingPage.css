@@ -1,0 +1,207 @@
+/*
+  DeepTastingPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.tasting-progress {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.tasting-progress button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-block-end: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: var(--text-xs);
+  gap: var(--space-2);
+  justify-content: center;
+  min-block-size: 3.5rem;
+  padding: var(--space-2);
+}
+
+.tasting-progress button span {
+  align-items: center;
+  background: var(--color-surface-muted);
+  block-size: 1.5rem;
+  border-radius: 50%;
+  display: inline-flex;
+  inline-size: 1.5rem;
+  justify-content: center;
+}
+
+.tasting-progress__active {
+  border-block-end-color: var(--color-accent) !important;
+  color: var(--color-plum) !important;
+  font-weight: 750;
+}
+
+/* Five equal columns at every width, and never a scroll: on a phone the
+   number bubble goes, the padding goes, and the longest word may break
+   across two lines at the narrowest widths rather than push the row off the
+   edge. Equal columns read as one thing; a row that scrolled, or that gave
+   each word its own width, read as five. */
+@media (max-width: 40rem) {
+  .tasting-progress {
+    gap: var(--space-1);
+  }
+
+  .tasting-progress button {
+    font-size: 0.7rem;
+    hyphens: auto;
+    letter-spacing: -0.01em;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding-inline: 0;
+  }
+
+  .tasting-progress button span {
+    display: none;
+  }
+}
+
+.tasting-section {
+  max-inline-size: none;
+}
+
+.scale-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.scale-grid label,
+.descriptor-choice {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.descriptor-grid--detailed {
+  align-items: start;
+}
+
+/* Each cue is a small card: the chip, its one-line explanation under it, and
+   the intensity once it is chosen. Cards sit in an even grid rather than as a
+   ragged row of differently sized boxes. */
+.descriptor-choice {
+  background: rgb(var(--color-surface-rgb) / 70%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  flex: 1 1 13rem;
+  max-inline-size: 18rem;
+  padding: var(--space-2);
+}
+
+@media (max-width: 40rem) {
+  .descriptor-choice {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+}
+
+.descriptor-choice small {
+  color: var(--color-text-muted);
+  line-height: 1.35;
+  padding-inline: var(--space-2);
+}
+
+.descriptor-choice select {
+  min-block-size: 2.25rem;
+}
+
+/* The bar of actions that follows the form down the page. A card like the
+   sections above it — bordered on every side, rounded, padded inside — rather
+   than a square strip with its text against the left edge. */
+.tasting-actions {
+  background: rgb(var(--color-surface-rgb) / 97%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 -8px 24px rgb(var(--color-ink-rgb) / 12%);
+  bottom: 4.2rem;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  position: sticky;
+  z-index: 8;
+}
+
+@media (max-width: 40rem) {
+  .tasting-actions {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+}
+
+.conflict-text-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.conflict-text-grid > div {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+@media (max-width: 520px) {
+  .scale-grid,
+  .conflict-text-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 760px) {
+  .tasting-actions {
+    bottom: 0;
+  }
+}
+
+/* A wheel in the tasting form: the colour, and the aromas folded away. */
+.wheel-field {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  margin-block: var(--space-2);
+}
+
+.wheel-field__label {
+  font-weight: 600;
+  justify-self: start;
+}
+
+.wheel-field__toggle {
+  justify-self: start;
+}
+
+/* The glass chosen in a deep tasting: drawings as radio buttons. */
+.glass-picker__grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.25rem), 1fr));
+}
+
+.glass-picker__option:hover {
+  border-color: var(--color-field-border-hover);
+}
+
+.glass-picker__option:has(input:checked) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgb(var(--color-ink-rgb) / 12%);
+}
+
+.glass-picker__option:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.glass-picker__none {
+  align-items: center;
+  block-size: 4rem;
+  color: var(--color-text-muted);
+  display: flex;
+  font-size: var(--text-lg);
+}

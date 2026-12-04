@@ -1,3 +1,5 @@
+import "./WineEvidencePage.css";
+
 import type {
   Fact,
   ResearchJob,

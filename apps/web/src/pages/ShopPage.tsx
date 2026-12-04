@@ -1,3 +1,5 @@
+import "./ShopPage.css";
+
 import {
   type CurrencyCode,
   fromMinorUnits,

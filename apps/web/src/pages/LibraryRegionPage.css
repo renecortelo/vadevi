@@ -1,0 +1,69 @@
+/*
+  LibraryRegionPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.library-bar__steps--five {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.library-bar__ends {
+  display: flex;
+  font-size: var(--text-xs, 0.75rem);
+  justify-content: space-between;
+  margin-block-end: var(--space-1);
+}
+
+/* The soil's clay, silt and sand as one bar, in the climograph's colours. */
+.soil-bar {
+  block-size: 0.75rem;
+  border-radius: 999px;
+  display: flex;
+  margin-block-end: var(--space-3);
+  overflow: hidden;
+}
+
+.region-glance strong {
+  display: block;
+  font-size: var(--text-lg, 1.125rem);
+  white-space: nowrap;
+}
+
+.region-glance span {
+  color: var(--color-text-muted);
+  display: block;
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+
+/* On a wide screen the chart keeps a phone's proportions, not the card's
+   width. */
+.region-climograph {
+  margin: 0 auto var(--space-2);
+  max-width: 26rem;
+}
+
+.climograph {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.climograph__rain {
+  fill: var(--color-plum-surface, var(--color-border));
+  stroke: var(--color-plum);
+  stroke-opacity: 0.4;
+}
+
+.climograph__temperature {
+  fill: none;
+  stroke: var(--color-plum);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.climograph__month {
+  fill: var(--color-text-muted);
+  font-size: 9px;
+}

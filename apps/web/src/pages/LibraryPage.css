@@ -1,0 +1,121 @@
+/*
+  LibraryPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+/* Styles and methods: their filters in a row, and a gallery whose cards say
+   a line of what each is. */
+.library-topic-filters {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.library-topic-filters label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.library-gallery__excerpt {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  overflow: hidden;
+}
+
+/* The library, browsed: a tab for each shelf, the filters in a row, the
+   grapes as a gallery of photographs, the appellations as a plain list. */
+/* Three tabs on one line, each as wide as its name needs: "Uvas" is short and
+   "Denominaciones" is not, and equal thirds pushed the long one past its edge. */
+.library-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  inline-size: min(100%, 48rem);
+}
+
+.library-tabs :is(button, a) {
+  flex: 1 1 auto;
+  /* Only where a translation marks a break (German's long compound): a word
+     is otherwise kept whole, and the tab with several words wraps instead. */
+  hyphens: manual;
+  /* Never narrower than its longest word: the phone rule for segmented
+     controls lets buttons shrink to nothing. */
+  min-inline-size: min-content;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+}
+
+/* Four shelves on a phone: two and two, not three and an orphan. */
+@media (max-width: 640px) {
+  .library-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .library-tabs :is(button, a) {
+    font-size: var(--text-sm);
+  }
+}
+
+.library-filters {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.library-filters label {
+  color: var(--color-text-muted);
+  display: grid;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  gap: var(--space-1);
+}
+
+.library-filters input,
+.library-filters select {
+  inline-size: 100%;
+}
+
+.library-rows {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  list-style: none;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.library-rows li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.library-rows a {
+  align-items: center;
+  background: var(--color-surface-raised);
+  color: inherit;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: auto 1fr auto;
+  padding: var(--space-3) var(--space-4);
+  text-decoration: none;
+}
+
+.library-rows a:hover strong {
+  color: var(--color-plum);
+}
+
+.library-rows__type {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  padding: 0 var(--space-2);
+}

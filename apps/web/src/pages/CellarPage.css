@@ -1,0 +1,14 @@
+/*
+  CellarPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.inventory-card strong {
+  color: var(--color-plum);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.inventory-card--accent {
+  background: var(--color-surface-muted);
+}

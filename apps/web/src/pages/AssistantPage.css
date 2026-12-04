@@ -1,0 +1,256 @@
+/*
+  AssistantPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.assistant-composer {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+/* The input and the send control on one line. */
+.assistant-composer__row {
+  align-items: end;
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* One line at rest, growing with what is typed and capping before it takes the
+   screen. `field-sizing` does this with no script where it is supported; older
+   engines simply keep the single starting row. */
+.assistant-composer__input {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  field-sizing: content;
+  flex: 1;
+  max-block-size: 8lh;
+  min-block-size: 1lh;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  resize: none;
+}
+
+/* A quiet hint, small and faint, that never crowds the one-line input. */
+.assistant-composer__input::placeholder {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  opacity: 0.6;
+}
+
+/* Icon only: a round send button on the right — the destination is Vicenç, so
+   it needs no label but its own accessible name. */
+.assistant-composer__send {
+  align-items: center;
+  background: var(--color-accent);
+  block-size: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  inline-size: 2.75rem;
+  justify-content: center;
+}
+
+.assistant-composer__send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.assistant-composer__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Matching wines are folded away so the answer leads; the reader opens them
+   only when they want the cards. Reuses the disclosure chevron. */
+.assistant-matches > summary {
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  list-style: none;
+}
+
+.assistant-matches > summary::-webkit-details-marker {
+  display: none;
+}
+
+.assistant-matches > summary::after {
+  content: "▾";
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  transition: transform 120ms ease;
+}
+
+.assistant-matches[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.assistant-matches[open] > summary {
+  margin-block-end: var(--space-3);
+}
+
+/* The answer inside a Vicenç bubble carries no card of its own — the bubble is
+   the card — so it only needs to space its own sections. */
+.assistant-response {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Vicenç as a chat: a heading with a clear action, a scrolling thread of
+   question-and-answer pairs, and the composer pinned below it. */
+.assistant-chat__heading {
+  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.assistant-chat__note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.assistant-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding-inline-end: var(--space-1);
+}
+
+.assistant-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chat-bubble {
+  border-radius: var(--radius-lg);
+  max-inline-size: min(100%, 46rem);
+  padding: var(--space-3) var(--space-4);
+}
+
+/* The reader's question sits to the right on the accent; Vicenç answers to the
+   left on a raised surface — the ordinary shape of a chat. */
+.chat-bubble--user {
+  align-self: flex-end;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* The global `p` rule paints paragraphs muted; on the accent that is illegible,
+   so the reader's own words are set in the on-accent colour explicitly. */
+.chat-bubble--user p {
+  color: var(--color-on-accent);
+  margin: 0;
+}
+
+.chat-bubble--vicenc {
+  align-self: flex-start;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  inline-size: 100%;
+}
+
+/* Vicenç's own words read as the primary text, not the muted default, so the
+   answer carries the conversation rather than receding into a caption. */
+.chat-bubble--vicenc .assistant-response__text p {
+  color: var(--color-text);
+}
+
+.chat-thinking {
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin: 0;
+}
+
+/* Vicenç's words at reading size. They were set in the display serif at up to
+   1.55rem, which on a phone made a three-sentence answer a screenful, and
+   which made an answer look like a heading rather than a reply. */
+.assistant-response__text {
+  font-size: var(--text-base);
+  line-height: var(--line-body);
+  margin: 0;
+}
+
+.assistant-profile dl,
+.assistant-comparison-card dl {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  margin: 0;
+}
+
+.assistant-profile dl div,
+.assistant-comparison-card dl div {
+  /* Each value under its own label, not floated to the middle of the row. */
+  align-content: start;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.assistant-profile dd,
+.assistant-comparison-card dd {
+  margin: 0;
+}
+
+.assistant-comparison-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.assistant-result-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.assistant-result-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-4);
+}
+
+.assistant-result-card h3,
+.assistant-result-card p {
+  margin: 0;
+}
+
+.assistant-result-card dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-2) 0;
+}
+
+.assistant-result-card dl > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.assistant-result-card dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.assistant-result-card dd {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .assistant-chat__heading {
+    align-items: stretch;
+    display: grid;
+  }
+}

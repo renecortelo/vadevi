@@ -1,0 +1,8 @@
+/*
+  LibraryTopicPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.library-glass-links a {
+  block-size: 100%;
+}

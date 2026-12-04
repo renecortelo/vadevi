@@ -1,3 +1,5 @@
+import "./SessionsPage.css";
+
 import type { TastingSessionResponse } from "@vadevi/contracts";
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";

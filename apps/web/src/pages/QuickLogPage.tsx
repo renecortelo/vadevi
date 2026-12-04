@@ -1,3 +1,5 @@
+import "./QuickLogPage.css";
+
 import { useQuery } from "@tanstack/react-query";
 import type {
   TastingSessionResponse,

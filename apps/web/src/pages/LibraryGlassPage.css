@@ -1,0 +1,10 @@
+/*
+  LibraryGlassPage's own styles (P-09): loaded with its code, after global.css and
+  authenticated.css. Split from global.css by script; order kept.
+*/
+
+.library-glass-serving + .library-glass-serving {
+  border-block-start: 1px solid var(--color-border);
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+}

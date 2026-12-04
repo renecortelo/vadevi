@@ -1,3 +1,5 @@
+import "./LibraryPage.css";
+
 import { useQuery } from "@tanstack/react-query";
 import type { LibrarySearchResponse, LibraryTopic, RegionDesignation } from "@vadevi/contracts";
 import { resolveSupportedLocale } from "@vadevi/i18n/runtime";
