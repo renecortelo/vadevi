@@ -323,6 +323,31 @@ describe("Deep tasting and collaborative sessions", () => {
     expect(mine?.venueName).toBe("Can Pau");
   });
 
+  it("compares an event with no wines yet as an empty comparison, not an error", async () => {
+    // Its summaries were saved in one batch, and a batch of no statements is
+    // refused by D1: the empty event answered 500 (found in the logs, S-04).
+    const { spaceId } = await sharedSpace();
+    const created = await SELF.fetch(`https://vadevi.test/api/v1/spaces/${spaceId}/sessions`, {
+      body: JSON.stringify({
+        name: "Encara buit",
+        startsAt: new Date().toISOString(),
+        status: "draft",
+      }),
+      headers: headers(ownerToken, randomOpaqueToken()),
+      method: "POST",
+    });
+    expect(created.status).toBe(201);
+    const { data } = (await created.json()) as { data: { id: string } };
+    const response = await SELF.fetch(
+      `https://vadevi.test/api/v1/spaces/${spaceId}/sessions/${data.id}/comparison`,
+      { headers: headers(ownerToken) },
+    );
+    expect(response.status).toBe(200);
+    const comparison = SessionComparisonResponseSchema.parse(await response.json());
+    expect(comparison.data.wines).toEqual([]);
+    expect(comparison.data.mostDivisiveSessionWineId).toBeNull();
+  });
+
   it("records an event's point and gives it back, or neither half of it", async () => {
     const { spaceId } = await sharedSpace();
 

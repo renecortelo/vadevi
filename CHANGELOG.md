@@ -185,6 +185,10 @@ has the reasons.
 
 ### Lists that hold up
 
+- **An event with no wines yet compares as empty**: opening its comparison
+  answered with a server error, because saving the summaries of no wines
+  asked the database to run no statements, which it refuses. Found in the
+  new error lines of the logs.
 - **Offline, My wines answers as it does online**: with no connection the
   list comes from the copy on your phone, and that copy used to answer
   differently. A grape filter was ignored, a wine with no vintage passed

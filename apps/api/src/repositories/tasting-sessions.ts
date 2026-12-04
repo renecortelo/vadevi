@@ -1469,7 +1469,9 @@ export async function getSessionComparison(
         );
     }),
   );
-  await database.batch(summaryStatements);
+  // An event with no wines yet has nothing to keep, and D1 refuses a batch
+  // of no statements: the empty comparison answered 500.
+  if (summaryStatements.length > 0) await database.batch(summaryStatements);
   return response;
 }
 
