@@ -195,6 +195,12 @@ export const WineSummarySchema = z
     /** The registered name the region is, for certain: the library's id. */
     regionRef: z.string().nullable().optional(),
     score100: z.number().int().min(0).max(100).nullable(),
+    /**
+     * When the wine last changed: what «most recent» orders by, so the copy on
+     * a device can order alike (D-03). Optional, like `lastVenue`, so copies
+     * saved before it was sent still parse.
+     */
+    updatedAt: ResourceTimestampSchema.optional(),
     vintageYear: z.number().int().nullable(),
     version: z.number().int().positive(),
     wineType: WineTypeSchema.nullable(),

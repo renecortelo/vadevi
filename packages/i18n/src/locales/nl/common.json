@@ -776,6 +776,7 @@
     "typeFilter": "Wijnsoort",
     "allTypes": "Alle soorten",
     "cached": "De privékopie op dit apparaat wordt getoond.",
+    "tastingFiltersOffline": "De kopie op dit apparaat houdt geen rekening met de indruk: die hangt af van de proeverijen, die alleen de server kent.",
     "emptyTitle": "Nog geen overeenkomende wijn.",
     "emptyBody": "Leg je eerste fles vast of wijzig de filters.",
     "possibleDuplicate": "Mogelijk duplicaat — apart gehouden",

@@ -14,6 +14,7 @@
     "@tanstack/react-query": "*",
     "@types/leaflet": "^1.9.22",
     "@vadevi/contracts": "workspace:*",
+    "@vadevi/domain": "workspace:*",
     "@vadevi/i18n": "workspace:*",
     "@vadevi/ui": "workspace:*",
     "dexie": "4.4.6",

@@ -1,4 +1,10 @@
 import type { RegionPointsResponse, TastingSessionResponse, WineSummary } from "@vadevi/contracts";
+import {
+  compareListedWines,
+  type WineListFilters,
+  type WineListSort,
+  wineListMatcher,
+} from "@vadevi/domain/wine-filters";
 import { useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,6 +29,8 @@ import { getRegionPoints, getWineMemory } from "../services/api";
 import { mergeWines } from "../services/data-rights";
 import { EditWineDialog } from "../components/EditWineDialog";
 import { LoadError } from "../components/LoadError";
+import { NeedsConnection } from "../components/NeedsConnection";
+import { useOnlineStatus } from "../lib/online-status";
 import { useLibraryNames } from "../library/names";
 import { useSession } from "../session/SessionContext";
 import { SmoothLink } from "../motion/SmoothLink";
@@ -90,23 +98,43 @@ function memoryParameters({ filters, query, wineType }: MemoryAsk) {
   };
 }
 
-/** The ask applied to the device's copy, as near the server's as it can be. */
-function matches({ filters, query, wineType }: MemoryAsk) {
-  const normalizedQuery = normalize(query);
-  const normalizedRegion = normalize(filters.region);
-  return (wine: WineSummary) =>
-    (normalizedQuery.length === 0 ||
-      normalize(`${wine.producerName} ${wine.displayName}`).includes(normalizedQuery)) &&
-    (wineType.length === 0 || wine.wineType === wineType) &&
-    (filters.countryCode.length === 0 ||
-      wine.countryCode?.toUpperCase() === filters.countryCode.toUpperCase()) &&
-    (normalizedRegion.length === 0 || normalize(wine.region ?? "").includes(normalizedRegion)) &&
-    (filters.vintageFrom.length === 0 || (wine.vintageYear ?? 0) >= Number(filters.vintageFrom)) &&
-    (filters.vintageTo.length === 0 || (wine.vintageYear ?? 0) <= Number(filters.vintageTo)) &&
-    (filters.minScore.length === 0 || (wine.score100 ?? -1) >= Number(filters.minScore)) &&
-    (filters.maxScore.length === 0 ||
-      (wine.score100 ?? Number.POSITIVE_INFINITY) <= Number(filters.maxScore)) &&
-    (filters.hasMedia.length === 0 || (filters.hasMedia === "true") === (wine.mediaId !== null));
+/** A typed number, or nothing — as `getWineMemory` would send it. */
+function numberOrNothing(text: string): number | undefined {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return undefined;
+  const value = Number(trimmed);
+  return Number.isFinite(value) ? value : undefined;
+}
+
+/** A typed word, trimmed, or nothing. */
+function textOrNothing(text: string): string | undefined {
+  const trimmed = text.trim();
+  return trimmed.length === 0 ? undefined : trimmed;
+}
+
+/**
+ * The ask as the shared list rules take it (D-03): what the server is sent,
+ * read the way the server reads it, so the device's copy answers alike.
+ */
+function listFilters({ filters, query, wineType }: MemoryAsk): WineListFilters {
+  return {
+    countryCode: textOrNothing(filters.countryCode),
+    grape: textOrNothing(filters.grape),
+    hasMedia:
+      filters.hasMedia === "true" || filters.hasMedia === "false" ? filters.hasMedia : undefined,
+    maxScore: numberOrNothing(filters.maxScore),
+    minScore: numberOrNothing(filters.minScore),
+    query: textOrNothing(query),
+    region: textOrNothing(filters.region),
+    sentiment: textOrNothing(filters.sentiment),
+    vintageFrom: numberOrNothing(filters.vintageFrom),
+    vintageTo: numberOrNothing(filters.vintageTo),
+    wineType: textOrNothing(wineType),
+  };
+}
+
+function listSort(sort: string): WineListSort {
+  return sort === "name" || sort === "score" || sort === "tasted" ? sort : "recent";
 }
 
 /** `value` once it has held for `ms`; the first one at once. */
@@ -338,9 +366,13 @@ export function WineMemoryPage() {
       .where("[userId+spaceId]")
       .equals([userId, spaceId])
       .toArray();
+    const { matches } = wineListMatcher(listFilters(asked));
     return {
       nextCursor: null,
-      wines: snapshots.map((snapshot) => snapshot.wine).filter(matches(asked)),
+      wines: snapshots
+        .map((snapshot) => snapshot.wine)
+        .filter(matches)
+        .sort(compareListedWines(listSort(asked.filters.sort))),
     };
   }, [asked, spaceId, userId]);
   const memory = useServerOrCopy<MemoryList>(
@@ -372,6 +404,10 @@ export function WineMemoryPage() {
   // list stands in: its cursor is not this list's.
   const nextCursor = memory.isPlaceholderData ? null : (memory.data?.value.nextCursor ?? null);
   const usingCache = memory.data?.fromCopy ?? false;
+  // What the copy could not decide for the filters asked for (U-09): said
+  // beside the list, never let through in silence.
+  const unappliedOffline = useMemo(() => wineListMatcher(listFilters(asked)).unapplied, [asked]);
+  const online = useOnlineStatus();
   const { loading: loadingMore, nextPage } = useNextPage<MemoryList>(memoryKey);
   const showCopy = useShowCopy<MemoryList>(memoryKey);
   // A linked region reads in the app's language; anything else as typed.
@@ -785,7 +821,9 @@ export function WineMemoryPage() {
             </label>
             <label>
               <span>{t("memory.sentimentFilter")}</span>
+              {/* Decided by the tastings, which only the server reads (U-09). */}
               <select
+                disabled={!online && filters.sentiment.length === 0}
                 onChange={(event) => setFilters({ ...filters, sentiment: event.target.value })}
                 value={filters.sentiment}
               >
@@ -796,6 +834,7 @@ export function WineMemoryPage() {
                   </option>
                 ))}
               </select>
+              <NeedsConnection />
             </label>
             <label>
               <span>{t("memory.mediaFilter")}</span>
@@ -919,6 +958,7 @@ export function WineMemoryPage() {
       ) : usingCache ? (
         <p className="cache-note" role="status">
           {t("memory.cached")}
+          {unappliedOffline.length > 0 ? ` ${t("memory.tastingFiltersOffline")}` : null}
         </p>
       ) : null}
       {view !== "sessions" && view !== "map" && wines.length === 0 ? (

@@ -5,6 +5,7 @@ import { Route, Routes } from "react-router";
 import { useAuth } from "./auth/AuthContext";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ErrorBoundary, ErrorFallback } from "./components/ErrorBoundary";
+import { Delayed } from "./components/PageSkeleton";
 import {
   InstallPrompt,
   PwaUpdatePrompt,
@@ -66,10 +67,12 @@ function AuthGate() {
   return (
     <Suspense
       fallback={
-        <section aria-live="polite" className="empty-state">
-          <h1>{t("auth.loadingTitle")}</h1>
-          <p>{t("auth.loadingBody")}</p>
-        </section>
+        <Delayed>
+          <section aria-live="polite" className="empty-state">
+            <h1>{t("auth.loadingTitle")}</h1>
+            <p>{t("auth.loadingBody")}</p>
+          </section>
+        </Delayed>
       }
     >
       <AuthenticatedApp signOut={auth.signOut} user={auth.user} />

@@ -7352,3 +7352,69 @@ button.stats-bars__label:hover {
 .library-glass-links a {
   block-size: 100%;
 }
+
+/*
+  A screen's shape while its code arrives (U-08, PageSkeleton): the heading
+  and the first blocks, in the surface's muted tone. It appears only after
+  200 ms, so a quick move between screens shows nothing at all.
+*/
+.page-skeleton {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1rem;
+}
+
+.page-skeleton__heading {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.page-skeleton__line,
+.page-skeleton__block {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.page-skeleton__line {
+  block-size: 1rem;
+}
+
+.page-skeleton__line--eyebrow {
+  inline-size: min(8rem, 40%);
+}
+
+.page-skeleton__line--title {
+  block-size: 2.25rem;
+  inline-size: min(22rem, 80%);
+}
+
+.page-skeleton__line--body {
+  inline-size: min(34rem, 100%);
+}
+
+.page-skeleton__blocks {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+}
+
+.page-skeleton__block {
+  block-size: 9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-skeleton {
+    animation: page-skeleton-breathe 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes page-skeleton-breathe {
+    from {
+      opacity: 0.55;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}

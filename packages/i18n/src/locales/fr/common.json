@@ -776,6 +776,7 @@
     "typeFilter": "Type de vin",
     "allTypes": "Tous les types",
     "cached": "Affichage de la copie privée enregistrée sur cet appareil.",
+    "tastingFiltersOffline": "La copie de cet appareil ne tient pas compte de l'impression : elle dépend des dégustations, que seul le serveur connaît.",
     "emptyTitle": "Aucun vin correspondant.",
     "emptyBody": "Enregistrez votre première bouteille ou modifiez les filtres.",
     "possibleDuplicate": "Doublon possible — conservé séparément",

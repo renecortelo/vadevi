@@ -12,7 +12,7 @@ import type {
   WineMemoryResponse,
   WineSummary,
 } from "@vadevi/contracts";
-import type { PlaceSearchPort, ResearchLocale } from "@vadevi/domain";
+import { normalizeWineText, type PlaceSearchPort, type ResearchLocale } from "@vadevi/domain";
 import { ulid } from "ulid";
 
 import { sha256Base64Url } from "../security/opaque-token";
@@ -48,6 +48,8 @@ type WineRow = {
   version: number;
   vintage_year: number | null;
   wine_type: WineSummary["wineType"];
+  /** Every query of `wineSelect` reads it. */
+  updated_at: string;
 };
 
 type TastingRow = {
@@ -68,15 +70,9 @@ type TastingRow = {
 
 type CommandRow = { request_hash: string; resource_id: string };
 
-export function normalizeWineText(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("en")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-}
+// The one normalizer, shared with the device's copy of the list (D-03): what
+// is stored for matching and what the copy matches on must be the same text.
+export { normalizeWineText };
 
 function plusHours(timestamp: string, hours: number): string {
   return new Date(Date.parse(timestamp) + hours * 60 * 60 * 1_000).toISOString();
@@ -124,6 +120,7 @@ function wineSummary(row: WineRow): WineSummary {
     region: row.region,
     regionRef: row.region_ref ?? null,
     score100: row.score_100,
+    updatedAt: row.updated_at,
     version: row.version,
     vintageYear: row.vintage_year,
     wineType: row.wine_type,

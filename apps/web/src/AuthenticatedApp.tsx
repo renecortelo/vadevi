@@ -1,10 +1,10 @@
 import { lazy, type ReactNode, Suspense } from "react";
-import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router";
 
 import type { FirebaseUser } from "./auth/firebase";
 import { AppShell } from "./components/AppShell";
 import { ErrorBoundary, ErrorFallback } from "./components/ErrorBoundary";
+import { PageSkeleton } from "./components/PageSkeleton";
 import { HomePage } from "./pages/HomePage";
 import { AboutPage } from "./pages/AboutPage";
 import { InfoPage } from "./pages/InfoPage";
@@ -94,19 +94,9 @@ const WishlistPage = lazy(() =>
  * still there around it.
  */
 function DeferredPage({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
   return (
     <ErrorBoundary fallback={(error, reset) => <ErrorFallback error={error} home reset={reset} />}>
-      <Suspense
-        fallback={
-          <section aria-live="polite" className="empty-state">
-            <h1>{t("auth.loadingTitle")}</h1>
-            <p>{t("auth.loadingBody")}</p>
-          </section>
-        }
-      >
-        {children}
-      </Suspense>
+      <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
     </ErrorBoundary>
   );
 }

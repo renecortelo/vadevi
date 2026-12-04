@@ -185,6 +185,18 @@ has the reasons.
 
 ### Lists that hold up
 
+- **Offline, My wines answers as it does online**: with no connection the
+  list comes from the copy on your phone, and that copy used to answer
+  differently. A grape filter was ignored, a wine with no vintage passed
+  «up to 2015», and the order you chose was not kept. Now the copy follows
+  the same rules as the server, written once and checked against it. The
+  impression filter depends on your tastings, which only the server reads:
+  offline it cannot be chosen, says it needs a connection, and if it was
+  already set the list says it is not being applied.
+- **No flash while a screen loads**: moving to a screen whose code has not
+  arrived showed a page-wide «Opening…» heading for a moment. Now nothing
+  shows for the first fifth of a second, which is all most screens need,
+  and after that the outline of the page.
 - **Bottles and wishlist items keep their names**: the cards read "unknown
   wine" for anything past the hundred latest wines, and for everything the
   moment the picker's search was used. The lists now carry the name.

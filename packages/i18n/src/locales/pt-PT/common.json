@@ -776,6 +776,7 @@
     "typeFilter": "Tipo de vinho",
     "allTypes": "Todos os tipos",
     "cached": "A mostrar a cópia privada guardada neste dispositivo.",
+    "tastingFiltersOffline": "A cópia deste dispositivo não tem em conta a impressão: depende das provas, que só o servidor conhece.",
     "emptyTitle": "Ainda não há vinho correspondente.",
     "emptyBody": "Registe a primeira garrafa ou altere os filtros.",
     "possibleDuplicate": "Possível duplicado — mantido separado",

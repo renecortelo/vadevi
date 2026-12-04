@@ -776,6 +776,7 @@
     "typeFilter": "Weinart",
     "allTypes": "Alle Arten",
     "cached": "Die auf diesem Gerät gespeicherte private Kopie wird angezeigt.",
+    "tastingFiltersOffline": "Die Kopie auf diesem Gerät berücksichtigt den Eindruck nicht: Er hängt von den Verkostungen ab, die nur der Server kennt.",
     "emptyTitle": "Noch kein passender Wein.",
     "emptyBody": "Protokollieren Sie Ihre erste Flasche oder ändern Sie die Filter.",
     "possibleDuplicate": "Mögliches Duplikat — getrennt aufbewahrt",

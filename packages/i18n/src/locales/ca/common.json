@@ -776,6 +776,7 @@
     "typeFilter": "Tipus de vi",
     "allTypes": "Tots els tipus",
     "cached": "Es mostra la còpia privada desada en aquest dispositiu.",
+    "tastingFiltersOffline": "La còpia d'aquest dispositiu no té en compte la impressió: depèn dels tastos, que només coneix el servidor.",
     "emptyTitle": "Encara no hi ha cap vi coincident.",
     "emptyBody": "Registra la primera ampolla o canvia els filtres.",
     "possibleDuplicate": "Possible duplicat — es manté separat",

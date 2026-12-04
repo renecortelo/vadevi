@@ -776,6 +776,7 @@
     "typeFilter": "Wine type",
     "allTypes": "All types",
     "cached": "Showing the private copy saved on this device.",
+    "tastingFiltersOffline": "The copy on this device does not apply the impression filter: it depends on your tastings, which only the server holds.",
     "emptyTitle": "No matching wine yet.",
     "emptyBody": "Log your first bottle or change the search filters.",
     "possibleDuplicate": "Possible duplicate — kept separate",
