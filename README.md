@@ -8,7 +8,7 @@ Phase 6 is code-complete, but the MVP is not yet production-ready. Fluent-human 
 
 ## Prerequisites
 
-- Node.js 24 or newer
+- Node.js 24 or newer (`.nvmrc` names it, for `nvm use` and for CI)
 - Corepack (included with Node.js)
 
 No production Firebase, Cloudflare, AI, research, or price-provider credentials are needed for the local workflow.

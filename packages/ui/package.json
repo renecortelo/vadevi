@@ -14,10 +14,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "react": "*"
+    "react": "^19.2.8"
   },
   "devDependencies": {
-    "@types/react": "*",
+    "@types/react": "^19.2.18",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

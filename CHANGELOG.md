@@ -769,6 +769,12 @@ has the reasons.
 
 ### Maintenance
 
+- **Every dependency names its range**: 26 were declared as `*`, so a fresh
+  install could have taken any major version that came out. Each now names
+  the one installed (`^` and the version), with nothing installed changing;
+  the lockfile's resolutions are the same. `.nvmrc` names Node 24, the
+  version CI runs and `engines` asks for, and CI now reads it from there.
+
 - **The four largest files split by what they do**, with no change in
   behaviour: Vicenç's `assistant.ts` (3,265 lines) into the question's
   intent, the wording of the answer, the library's statements and the tools

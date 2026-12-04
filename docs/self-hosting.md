@@ -20,7 +20,7 @@ change; recheck them before you rely on them.
 
 ## What you need
 
-- Node.js 24 or newer
+- Node.js 24 or newer (`.nvmrc` names it, for `nvm use` and for CI)
 - A Cloudflare account
 - A Google account, for Firebase
 - About 30 minutes
