@@ -43,7 +43,60 @@ export function isBrowserHandledRequest(url: URL): boolean {
  * served stale-while-revalidate and keep the current plus previous build.
  */
 export function isVersionedBundleRequest(url: URL): boolean {
-  return /\/(locales|ontology)[-/]/.test(url.pathname) || /common-[\w-]+\.js$/.test(url.pathname);
+  return /\/(locales|ontology)[-/]/.test(url.pathname);
+}
+
+/**
+ * The language a catalogue chunk holds (`assets/locales-es-<hash>.js`, named
+ * so by `vite.config.ts`), or null for anything else.
+ */
+export function catalogueLocale(path: string): string | null {
+  return /\/?assets\/locales-(pt-PT|[a-z]{2})-[\w-]+\.js$/.exec(path)?.[1] ?? null;
+}
+
+/** A path as the caches key it: absolute from the site's root. */
+export function sitePath(url: string): string {
+  return new URL(url, "https://site.invalid/").pathname;
+}
+
+export type PrecacheEntry = Readonly<{ revision: string | null; url: string }>;
+
+/**
+ * What a new build's install stores, and how (P-07).
+ *
+ * Every deploy used to download the whole precache again — 143 files, 2.4 MB —
+ * whatever had changed, and the catalogues of all seven languages besides
+ * English, of which a reader uses one. Now:
+ *
+ * - a file whose name carries its hash (`revision` null) and that an earlier
+ *   build of this app already holds is the same file: copied, not fetched;
+ * - the other languages' catalogues are left out, except those the reader has
+ *   used — any an earlier build kept, in this build's version. The one in use
+ *   is also kept as soon as the app runs in it (`keepCatalogue`).
+ */
+export function precachePlan(
+  manifest: readonly PrecacheEntry[],
+  previouslyCached: ReadonlySet<string>,
+): { copy: string[]; fetch: string[] } {
+  const usedLocales = new Set(
+    [...previouslyCached].map(catalogueLocale).filter((locale) => locale !== null),
+  );
+  const copy: string[] = [];
+  const fetch: string[] = [];
+  for (const entry of manifest) {
+    const path = sitePath(entry.url);
+    const locale = catalogueLocale(path);
+    if (locale !== null && !usedLocales.has(locale)) continue;
+    if (entry.revision === null && previouslyCached.has(path)) copy.push(path);
+    else fetch.push(path);
+  }
+  return { copy, fetch };
+}
+
+/** This build's catalogue for `locale`, if it has one (English is inline). */
+export function catalogueFor(manifest: readonly PrecacheEntry[], locale: string): string | null {
+  const entry = manifest.find((candidate) => catalogueLocale(sitePath(candidate.url)) === locale);
+  return entry === undefined ? null : sitePath(entry.url);
 }
 
 /**

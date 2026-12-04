@@ -81,6 +81,23 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Each language's catalogue named for its language (P-07), so the
+        // service worker can keep the reader's and leave the other six:
+        // `common-<hash>.js` said nothing of which language it held.
+        chunkFileNames: (chunk) => {
+          const locale = /[\\/]locales[\\/]([\w-]+)[\\/]common\.json$/.exec(
+            chunk.facadeModuleId ?? "",
+          )?.[1];
+          return locale === undefined
+            ? "assets/[name]-[hash].js"
+            : `assets/locales-${locale}-[hash].js`;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

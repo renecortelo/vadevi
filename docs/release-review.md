@@ -113,6 +113,13 @@ Test totals: 4 contract, 9 domain, 66 Workers-runtime/API, 30 web — 109 total.
   another application on the same origin is untouched.
 - Precaching tolerates an individually unreachable asset, so one missing file
   cannot strand the user on a worker that can never update.
+- An update copies every hashed file an earlier build already holds and
+  downloads only what changed (P-07, `precachePlan` in
+  `offline/cache-policy.ts`); measured locally on a one-setting change, 23
+  downloads instead of 145. The languages' catalogues are not precached:
+  the worker keeps the one the app runs in (`KEEP_CATALOGUE`, sent at start
+  and on every change of language) and, on each update, this build's version
+  of every one an earlier build kept.
 - Exactly-once offline replay, conflict preservation, and user/Space-partitioned
   clearing on logout and account switch remain covered by the Phase 2–3 suites.
 

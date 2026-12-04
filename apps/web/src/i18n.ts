@@ -3,6 +3,8 @@ import { resolveSupportedLocale, type SupportedLocale } from "@vadevi/i18n/runti
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
+import { keepCatalogueOffline } from "./offline/keep-catalogue";
+
 type CatalogModule = { default: typeof en };
 
 const catalogLoaders: Record<Exclude<SupportedLocale, "en">, () => Promise<CatalogModule>> = {
@@ -67,6 +69,8 @@ await i18n.use(initReactI18next).init({
 // bezeichnungen") by that language's rules. It said "en" whatever was shown.
 i18n.on("languageChanged", (language) => {
   if (typeof document !== "undefined") document.documentElement.lang = language;
+  // And the worker keeps this language's catalogue for offline (P-07).
+  keepCatalogueOffline(language);
 });
 
 export async function changeLanguage(locale: SupportedLocale): Promise<void> {

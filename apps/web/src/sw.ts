@@ -2,10 +2,12 @@
 
 import {
   cacheNamesFor,
+  catalogueFor,
   isBrowserHandledRequest,
   isNetworkOnlyRequest,
   isOwnStaleCache,
   isVersionedBundleRequest,
+  precachePlan,
 } from "./offline/cache-policy";
 
 /**
@@ -41,8 +43,6 @@ const { bundleCacheName, cacheName } = cacheNamesFor(
   manifest.map((entry) => entry.revision ?? entry.url),
 );
 
-const precacheUrls = manifest.map((entry) => entry.url);
-
 /**
  * Precache each asset independently. One unreachable file then degrades a
  * single resource instead of failing the whole install and leaving the user on
@@ -61,40 +61,89 @@ const precacheUrls = manifest.map((entry) => entry.url);
  * one case offline is for. Copying the body into a new Response drops the flag
  * and keeps the status and headers.
  */
+async function storeFetched(cache: Cache, url: string): Promise<void> {
+  try {
+    const response = await fetch(new Request(url, { cache: "reload" }));
+    if (!response.ok) return;
+    if (!response.redirected) {
+      // The native response, untouched. Only the shell arrives redirected;
+      // every other asset is stored exactly as the browser handed it over,
+      // which is the form every engine's Cache API stores reliably.
+      await cache.put(url, response);
+      return;
+    }
+    // Re-wrapped to drop the flag — and from a buffered body, not the
+    // stream. WebKit's Cache API has failed to store stream-bodied
+    // Responses across several versions, silently, and this install
+    // swallows per-asset failures by design: a precache that looks complete
+    // and is missing the shell is exactly the blank launch this exists to
+    // prevent. A buffer is the one body every engine stores.
+    const body = await response.arrayBuffer();
+    await cache.put(
+      url,
+      new Response(body, {
+        headers: response.headers,
+        status: response.status,
+        statusText: response.statusText,
+      }),
+    );
+  } catch {
+    // A single missing asset must not abort the install.
+  }
+}
+
+/** Every path this application's earlier builds hold, and the cache holding it. */
+async function earlierCopies(): Promise<Map<string, Cache>> {
+  const copies = new Map<string, Cache>();
+  const names = (await caches.keys()).filter((name) =>
+    isOwnStaleCache(name, [cacheName, bundleCacheName]),
+  );
+  for (const name of names) {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+      copies.set(new URL(request.url).pathname, cache);
+    }
+  }
+  return copies;
+}
+
+/**
+ * Precache what this build needs (P-07, `precachePlan`): a hashed file an
+ * earlier build already holds is copied from it — the same name is the same
+ * bytes — and only what is new is downloaded. The languages' catalogues come
+ * only for the languages the reader has used. Earlier builds' caches are
+ * still there during install; activation removes them.
+ */
 async function precache(): Promise<void> {
   const cache = await caches.open(cacheName);
-  await Promise.all(
-    precacheUrls.map(async (url) => {
+  const earlier = await earlierCopies();
+  const plan = precachePlan(manifest, new Set(earlier.keys()));
+  await Promise.all([
+    ...plan.copy.map(async (path) => {
       try {
-        const response = await fetch(new Request(url, { cache: "reload" }));
-        if (!response.ok) return;
-        if (!response.redirected) {
-          // The native response, untouched. Only the shell arrives redirected;
-          // every other asset is stored exactly as the browser handed it over,
-          // which is the form every engine's Cache API stores reliably.
-          await cache.put(url, response);
+        const copy = await earlier.get(path)?.match(path);
+        if (copy !== undefined) {
+          await cache.put(path, copy);
           return;
         }
-        // Re-wrapped to drop the flag — and from a buffered body, not the
-        // stream. WebKit's Cache API has failed to store stream-bodied
-        // Responses across several versions, silently, and this install
-        // swallows per-asset failures by design: a precache that looks complete
-        // and is missing the shell is exactly the blank launch this exists to
-        // prevent. A buffer is the one body every engine stores.
-        const body = await response.arrayBuffer();
-        await cache.put(
-          url,
-          new Response(body, {
-            headers: response.headers,
-            status: response.status,
-            statusText: response.statusText,
-          }),
-        );
       } catch {
-        // A single missing asset must not abort the install.
+        // Fall through to the network.
       }
+      await storeFetched(cache, path);
     }),
-  );
+    ...plan.fetch.map((path) => storeFetched(cache, path)),
+  ]);
+}
+
+/**
+ * The catalogue of the language the app is running in, kept for offline
+ * use (P-07). The precache no longer brings every language; the page says
+ * which one it uses, at start and whenever the reader changes it.
+ */
+async function keepCatalogue(locale: string): Promise<void> {
+  const path = catalogueFor(manifest, locale);
+  if (path === null || (await caches.match(path)) !== undefined) return;
+  await storeFetched(await caches.open(cacheName), path);
 }
 
 /** Remove this application's superseded caches, never third-party ones. */
@@ -120,8 +169,11 @@ serviceWorker.addEventListener("activate", (event) => {
  * would have to close every tab before a new version could activate.
  */
 serviceWorker.addEventListener("message", (event) => {
-  const data = event.data as { type?: string } | null;
+  const data = event.data as { locale?: unknown; type?: string } | null;
   if (data?.type === "SKIP_WAITING") void serviceWorker.skipWaiting();
+  if (data?.type === "KEEP_CATALOGUE" && typeof data.locale === "string") {
+    event.waitUntil(keepCatalogue(data.locale));
+  }
 });
 
 async function networkFirstShell(request: Request): Promise<Response> {
@@ -144,7 +196,7 @@ async function staleWhileRevalidate(request: Request): Promise<Response> {
   // cold launch has fetched nothing through here, so it is empty — while the
   // precache put this same build's bundles in the shell cache, unlooked-at.
   // That gap was a blank screen: the app boots by awaiting its locale catalogue,
-  // a `common-*.js` chunk this branch serves, and with the network down and the
+  // a `locales-*.js` chunk this branch serves, and with the network down and the
   // bundle cache empty the import rejected and took the whole module graph
   // with it. Only for readers whose language is not English, which is inline,
   // and only on a cold start — which is the one offline exists for.

@@ -226,6 +226,14 @@ has the reasons.
 
 ### On a phone
 
+- **Updates download what changed, not the whole app**: each new version
+  used to fetch every file again — about 2.4 MB, the catalogues of all seven
+  other languages included — whether it had changed or not. Now an update
+  keeps the files it already has and downloads the rest: on a small change,
+  23 files instead of 145. Only your language's catalogue is kept on the
+  phone, as soon as the app runs in it; choosing another language keeps that
+  one too.
+
 - **Wine photographs come small, once, and stay on the phone**: a wine's
   card used to fetch the whole photograph — up to 2048 pixels — every time
   the list was drawn, cards far below the screen included, and kept

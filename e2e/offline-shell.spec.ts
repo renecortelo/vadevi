@@ -61,6 +61,18 @@ test.describe("offline shell", () => {
       route.fulfill({ headers: { location: "/" }, status: 307 }),
     );
 
+    // A reader whose language is not English, from the first visit. This is
+    // the case that stayed blank after the redirect was fixed: the app boots
+    // by awaiting its locale catalogue, a chunk the worker serves
+    // stale-while-revalidate from a cache that only ever fills online.
+    // English is inline and never needs the chunk, which is why a test in
+    // English could not see it.
+    await page.addInitScript(() => {
+      if (localStorage.getItem("vadevi.locale") === null) {
+        localStorage.setItem("vadevi.locale", "es");
+      }
+    });
+
     // First visit: installs the worker and runs its precache. This navigation
     // is not yet controlled, so nothing here stores the shell the good way.
     await page.goto("/");
@@ -69,13 +81,25 @@ test.describe("offline shell", () => {
     });
     await page.unroute("**/index.html");
 
-    // A reader whose language is not English. This is the case that stayed
-    // blank after the redirect was fixed: the app boots by awaiting its locale
-    // catalogue, a chunk the worker serves stale-while-revalidate from a cache
-    // that only ever fills online. English is inline and never needs the chunk,
-    // which is why a test in English could not see it. The catalogue is in the
-    // precache — it has to be found there.
-    await page.evaluate(() => localStorage.setItem("vadevi.locale", "es"));
+    // The precache no longer brings every language (P-07): the worker keeps
+    // the catalogue of the language the app runs in — Spanish here — and
+    // none of the other six.
+    const keptCatalogues = () =>
+      page.evaluate(async () => {
+        const kept = new Set<string>();
+        for (const name of await caches.keys()) {
+          for (const request of await (await caches.open(name)).keys()) {
+            const locale = /\/assets\/locales-(pt-PT|[a-z]{2})-/.exec(request.url)?.[1];
+            if (locale !== undefined) kept.add(locale);
+          }
+        }
+        return [...kept].sort();
+      });
+    await expect.poll(keptCatalogues, { timeout: 15_000 }).toEqual(["es"]);
+    // A language chosen later is kept as soon as it is chosen.
+    await page.locator("#access-locale").selectOption("ca");
+    await expect.poll(keptCatalogues, { timeout: 15_000 }).toEqual(["ca", "es"]);
+    await page.locator("#access-locale").selectOption("es");
 
     // Close the app. What is left is exactly what an installed PWA has.
     await page.close();
@@ -87,8 +111,8 @@ test.describe("offline shell", () => {
     await relaunched.goto("/");
     await expect(relaunched.locator("#boot")).toHaveCount(0, { timeout: 15_000 });
     expect(await relaunched.title()).toContain("Va de Vi");
-    // And it booted in the reader's language, from the precached catalogue —
-    // not silently in English because the chunk could not be found. Offline
+    // And it booted in the reader's language, from the kept catalogue — not
+    // silently in English because the chunk could not be found. Offline
     // and signed out, the first screen is the sign-in one; its Spanish copy is
     // the proof the catalogue arrived.
     await expect(relaunched.getByText("Tu memoria del vino")).toBeVisible({ timeout: 15_000 });
