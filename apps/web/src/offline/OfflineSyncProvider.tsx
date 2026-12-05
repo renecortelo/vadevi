@@ -36,11 +36,28 @@ import {
 } from "./database";
 import { OfflineSyncContext, type SyncStatus } from "./OfflineSyncContext";
 import { memoryChangedEvent, sessionsChangedEvent } from "./events";
+import { inOneTabAtATime } from "./one-tab";
 import { cacheSessionDetail, cacheSessionList, storeSyncedDeepNote } from "./phase3";
 
 /** The most wines a device keeps for offline use, and how often an idle one asks again. */
 const offlineWineCeiling = 2_000;
 const refreshInterval = 5 * 60_000;
+
+/**
+ * When this device's copy of a Space was last refreshed, by whichever tab
+ * (P-10): kept with the sync metadata every tab reads, so the few minutes a
+ * copy is good for are counted once for all of them.
+ */
+async function markRefreshed(userId: string, spaceId: string): Promise<void> {
+  const id = partitionId(userId, spaceId);
+  await offlineDatabase.transaction("rw", offlineDatabase.syncMetadata, async () => {
+    const current = await offlineDatabase.syncMetadata.get(id);
+    await offlineDatabase.syncMetadata.put({
+      ...(current ?? { cursor: null, deviceId: createUlid(), id, spaceId, userId }),
+      refreshedAt: Date.now(),
+    });
+  });
+}
 
 function asSyncMutation(mutation: QueuedMutation): SyncMutation {
   return {
@@ -111,7 +128,8 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus>(navigator.onLine ? "idle" : "offline");
   const [pendingCount, setPendingCount] = useState(0);
   const flushing = useRef(new Set<string>());
-  const lastRefresh = useRef(new Map<string, number>());
+  /** The Spaces this tab has refreshed since it started (see `flush`). */
+  const refreshedSinceStart = useRef(new Set<string>());
   const userId = user?.uid ?? "";
   const activeSpaceId = bootstrap.data.user.activeSpaceId;
   const allowedSpaceIds = useMemo(
@@ -265,175 +283,192 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
         return;
       }
       flushing.current.add(spaceId);
-      setStatus("syncing");
       // Whether a batch left more behind: the queue drains fifty at a time, and
       // used to stop after the first fifty until the next reconnect or tab
       // switch — a long evening offline was synced by halves.
       let more = false;
-      try {
-        const mutations = await offlineDatabase.mutations
-          .where("[userId+spaceId]")
-          .equals([user.uid, spaceId])
-          .filter((mutation) => mutation.state === "queued" || mutation.state === "syncing")
-          .sortBy("occurredAt");
-        if (mutations.length === 0) {
-          // Nothing of ours to send: every tab switch lands here, and the copy
-          // on this device is good for a few minutes.
-          const last = lastRefresh.current.get(spaceId) ?? 0;
-          if (Date.now() - last >= refreshInterval) {
-            await Promise.all([refreshMemory(spaceId), refreshSessions(spaceId)]);
-            lastRefresh.current.set(spaceId, Date.now());
+      const drain = async () => {
+        setStatus("syncing");
+        try {
+          const mutations = await offlineDatabase.mutations
+            .where("[userId+spaceId]")
+            .equals([user.uid, spaceId])
+            .filter((mutation) => mutation.state === "queued" || mutation.state === "syncing")
+            .sortBy("occurredAt");
+          if (mutations.length === 0) {
+            // Nothing of ours to send: every tab switch lands here, and the copy
+            // on this device is good for a few minutes — whichever tab refreshed
+            // it, since they share it (P-10): the time is kept with the device's
+            // copy, not in this tab's memory. A tab that starts refreshes it
+            // anyway: a wine added elsewhere a minute ago must be in the copy
+            // the tasting reads its type from, and a reload is how one asks.
+            const stored = await offlineDatabase.syncMetadata.get(partitionId(user.uid, spaceId));
+            if (
+              !refreshedSinceStart.current.has(spaceId) ||
+              Date.now() - (stored?.refreshedAt ?? 0) >= refreshInterval
+            ) {
+              await Promise.all([refreshMemory(spaceId), refreshSessions(spaceId)]);
+              await markRefreshed(user.uid, spaceId);
+              refreshedSinceStart.current.add(spaceId);
+            }
+            setStatus("synced");
+            return;
           }
-          setStatus("synced");
-          return;
-        }
 
-        const batch = mutations.slice(0, 50);
-        // Mutations this pass must not send. A photograph the server will never
-        // accept used to throw straight out of this loop, which reset the whole
-        // batch to queued and left it to be retried identically for ever —
-        // silently, and taking every later write down with it.
-        const held = new Set<string>();
-        for (const mutation of batch) {
-          if (mutation.resourceType !== "wine_record" || mutation.localMedia === undefined)
-            continue;
-          try {
-            const media = await healMedia({ ...mutation, localMedia: mutation.localMedia });
-            const reservation = await reserveMedia(
-              user,
-              spaceId,
-              {
-                byteSize: media.byteSize,
-                height: media.height,
-                kind: "label",
-                mimeType: media.mimeType,
-                sha256: media.sha256,
-                width: media.width,
-              },
-              media.idempotencyKey,
-            );
-            const mediaId = await uploadMedia(user, reservation.data.uploadPath, media.blob);
-            mutation.payload = { ...mutation.payload, mediaId };
-            delete mutation.localMedia;
-            await offlineDatabase.mutations.put(mutation);
-            void identifyWine(user, spaceId, {
-              locale: bootstrap.data.user.preferredLocale,
-              mediaId,
-            }).catch(() => undefined);
-          } catch (error) {
-            // A refusal is the client's to fix and will not come good on its
-            // own; anything else is the network or the server, and retrying is
-            // the right response to that.
-            if (!(error instanceof ApiError) || error.status >= 500) throw error;
-            // The note belongs to this wine and names it by an id the server
-            // has never seen, so it travels with it or not at all.
-            const family = [
-              mutation,
-              ...batch.filter(
-                (candidate) =>
-                  candidate.resourceType === "tasting_note" &&
-                  candidate.payload.wineId === mutation.resourceId,
-              ),
-            ];
-            for (const member of family) held.add(member.id);
-            await offlineDatabase.mutations.bulkPut(
-              family.map((member) => ({
-                ...member,
+          const batch = mutations.slice(0, 50);
+          // Mutations this pass must not send. A photograph the server will never
+          // accept used to throw straight out of this loop, which reset the whole
+          // batch to queued and left it to be retried identically for ever —
+          // silently, and taking every later write down with it.
+          const held = new Set<string>();
+          for (const mutation of batch) {
+            if (mutation.resourceType !== "wine_record" || mutation.localMedia === undefined)
+              continue;
+            try {
+              const media = await healMedia({ ...mutation, localMedia: mutation.localMedia });
+              const reservation = await reserveMedia(
+                user,
+                spaceId,
+                {
+                  byteSize: media.byteSize,
+                  height: media.height,
+                  kind: "label",
+                  mimeType: media.mimeType,
+                  sha256: media.sha256,
+                  width: media.width,
+                },
+                media.idempotencyKey,
+              );
+              const mediaId = await uploadMedia(user, reservation.data.uploadPath, media.blob);
+              mutation.payload = { ...mutation.payload, mediaId };
+              delete mutation.localMedia;
+              await offlineDatabase.mutations.put(mutation);
+              void identifyWine(user, spaceId, {
+                locale: bootstrap.data.user.preferredLocale,
+                mediaId,
+              }).catch(() => undefined);
+            } catch (error) {
+              // A refusal is the client's to fix and will not come good on its
+              // own; anything else is the network or the server, and retrying is
+              // the right response to that.
+              if (!(error instanceof ApiError) || error.status >= 500) throw error;
+              // The note belongs to this wine and names it by an id the server
+              // has never seen, so it travels with it or not at all.
+              const family = [
+                mutation,
+                ...batch.filter(
+                  (candidate) =>
+                    candidate.resourceType === "tasting_note" &&
+                    candidate.payload.wineId === mutation.resourceId,
+                ),
+              ];
+              for (const member of family) held.add(member.id);
+              await offlineDatabase.mutations.bulkPut(
+                family.map((member) => ({
+                  ...member,
+                  lastError: error.code,
+                  state: "needs_attention" as const,
+                })),
+              );
+              await offlineDatabase.conflicts.put({
+                id: mutation.id,
+                localPayload: mutation.payload,
+                resourceId: mutation.resourceId,
+                resourceType: mutation.resourceType,
+                spaceId,
+                userId: user.uid,
+              });
+            }
+          }
+          const ready = batch.filter((mutation) => !held.has(mutation.id));
+
+          await offlineDatabase.mutations.bulkPut(
+            ready.map((mutation) => ({ ...mutation, state: "syncing" as const })),
+          );
+          const metadataId = partitionId(user.uid, spaceId);
+          const metadata = (await offlineDatabase.syncMetadata.get(metadataId)) ?? {
+            cursor: null,
+            deviceId: createUlid(),
+            id: metadataId,
+            spaceId,
+            userId: user.uid,
+          };
+          const phaseTwo = ready.filter(isPhaseTwoMutation);
+          const response = await syncSpace(user, spaceId, {
+            cursor: metadata.cursor,
+            deviceId: metadata.deviceId,
+            mutations: phaseTwo.map(asSyncMutation),
+          });
+          for (const result of response.data.mutationResults) {
+            const mutation = phaseTwo.find((candidate) => candidate.id === result.mutationId);
+            if (mutation === undefined) continue;
+            if (result.status === "applied" || result.status === "replayed") {
+              await offlineDatabase.mutations.delete(mutation.id);
+            } else {
+              await offlineDatabase.mutations.put({
+                ...mutation,
+                lastError: result.code ?? "SYNC_REJECTED",
+                state: "needs_attention",
+              });
+              await offlineDatabase.conflicts.put({
+                id: mutation.id,
+                localPayload: mutation.payload,
+                resourceId: mutation.resourceId,
+                resourceType: mutation.resourceType,
+                serverPayload: result.current,
+                spaceId,
+                userId: user.uid,
+              });
+            }
+          }
+          for (const mutation of ready.filter((candidate) => !isPhaseTwoMutation(candidate))) {
+            try {
+              await applyPhaseThreeMutation(mutation);
+              await offlineDatabase.mutations.delete(mutation.id);
+            } catch (error) {
+              if (!(error instanceof ApiError) || error.status >= 500) throw error;
+              await offlineDatabase.mutations.put({
+                ...mutation,
                 lastError: error.code,
-                state: "needs_attention" as const,
-              })),
-            );
-            await offlineDatabase.conflicts.put({
-              id: mutation.id,
-              localPayload: mutation.payload,
-              resourceId: mutation.resourceId,
-              resourceType: mutation.resourceType,
-              spaceId,
-              userId: user.uid,
-            });
+                state: "needs_attention",
+              });
+              await offlineDatabase.conflicts.put({
+                id: mutation.id,
+                localPayload: mutation.payload,
+                resourceId: mutation.resourceId,
+                resourceType: mutation.resourceType,
+                ...(error.details?.current === undefined
+                  ? {}
+                  : { serverPayload: error.details.current }),
+                spaceId,
+                userId: user.uid,
+              });
+            }
           }
+          await offlineDatabase.syncMetadata.put({
+            ...metadata,
+            cursor: response.data.nextCursor,
+          });
+          await Promise.all([refreshMemory(spaceId), refreshSessions(spaceId)]);
+          await markRefreshed(user.uid, spaceId);
+          refreshedSinceStart.current.add(spaceId);
+          globalThis.dispatchEvent(new CustomEvent(sessionsChangedEvent, { detail: { spaceId } }));
+          more = mutations.length > batch.length;
+        } catch {
+          const syncing = await offlineDatabase.mutations
+            .where("[userId+spaceId]")
+            .equals([user.uid, spaceId])
+            .filter((mutation) => mutation.state === "syncing")
+            .toArray();
+          await offlineDatabase.mutations.bulkPut(
+            syncing.map((mutation) => ({ ...mutation, state: "queued" as const })),
+          );
         }
-        const ready = batch.filter((mutation) => !held.has(mutation.id));
-
-        await offlineDatabase.mutations.bulkPut(
-          ready.map((mutation) => ({ ...mutation, state: "syncing" as const })),
-        );
-        const metadataId = partitionId(user.uid, spaceId);
-        const metadata = (await offlineDatabase.syncMetadata.get(metadataId)) ?? {
-          cursor: null,
-          deviceId: createUlid(),
-          id: metadataId,
-          spaceId,
-          userId: user.uid,
-        };
-        const phaseTwo = ready.filter(isPhaseTwoMutation);
-        const response = await syncSpace(user, spaceId, {
-          cursor: metadata.cursor,
-          deviceId: metadata.deviceId,
-          mutations: phaseTwo.map(asSyncMutation),
-        });
-        for (const result of response.data.mutationResults) {
-          const mutation = phaseTwo.find((candidate) => candidate.id === result.mutationId);
-          if (mutation === undefined) continue;
-          if (result.status === "applied" || result.status === "replayed") {
-            await offlineDatabase.mutations.delete(mutation.id);
-          } else {
-            await offlineDatabase.mutations.put({
-              ...mutation,
-              lastError: result.code ?? "SYNC_REJECTED",
-              state: "needs_attention",
-            });
-            await offlineDatabase.conflicts.put({
-              id: mutation.id,
-              localPayload: mutation.payload,
-              resourceId: mutation.resourceId,
-              resourceType: mutation.resourceType,
-              serverPayload: result.current,
-              spaceId,
-              userId: user.uid,
-            });
-          }
-        }
-        for (const mutation of ready.filter((candidate) => !isPhaseTwoMutation(candidate))) {
-          try {
-            await applyPhaseThreeMutation(mutation);
-            await offlineDatabase.mutations.delete(mutation.id);
-          } catch (error) {
-            if (!(error instanceof ApiError) || error.status >= 500) throw error;
-            await offlineDatabase.mutations.put({
-              ...mutation,
-              lastError: error.code,
-              state: "needs_attention",
-            });
-            await offlineDatabase.conflicts.put({
-              id: mutation.id,
-              localPayload: mutation.payload,
-              resourceId: mutation.resourceId,
-              resourceType: mutation.resourceType,
-              ...(error.details?.current === undefined
-                ? {}
-                : { serverPayload: error.details.current }),
-              spaceId,
-              userId: user.uid,
-            });
-          }
-        }
-        await offlineDatabase.syncMetadata.put({
-          ...metadata,
-          cursor: response.data.nextCursor,
-        });
-        await Promise.all([refreshMemory(spaceId), refreshSessions(spaceId)]);
-        globalThis.dispatchEvent(new CustomEvent(sessionsChangedEvent, { detail: { spaceId } }));
-        more = mutations.length > batch.length;
-      } catch {
-        const syncing = await offlineDatabase.mutations
-          .where("[userId+spaceId]")
-          .equals([user.uid, spaceId])
-          .filter((mutation) => mutation.state === "syncing")
-          .toArray();
-        await offlineDatabase.mutations.bulkPut(
-          syncing.map((mutation) => ({ ...mutation, state: "queued" as const })),
-        );
+      };
+      try {
+        // One tab syncs for all of them; one that finds another at it leaves
+        // the work to that one (P-10). Per reader and Space, like the queue.
+        await inOneTabAtATime(`vadevi-sync:${user.uid}:${spaceId}`, drain);
       } finally {
         flushing.current.delete(spaceId);
         await refreshStatus();

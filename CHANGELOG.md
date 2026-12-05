@@ -237,6 +237,13 @@ has the reasons.
 
 ### On a phone
 
+- **Two tabs of the app sync as one**: with two tabs open, each synced the
+  phone's queue on its own — on reconnecting both sent the same changes, and
+  could even introduce themselves to the server as two different devices.
+  One tab now syncs for both. Coming back to a tab skips the refresh if any
+  tab refreshed the copy in the last few minutes; opening or reloading the
+  app still brings it up to date.
+
 - **The sign-in screen waits for half the styling**: it loaded every
   screen's styles before showing anything — 20.7 KiB compressed. It now loads
   only its own and the shared basics, 10.3 KiB; the signed-in screens' styles

@@ -107,6 +107,8 @@ export type SyncMetadata = {
   id: string;
   cursor: string | null;
   deviceId: string;
+  /** When any tab last refreshed this device's copy of the Space (P-10). */
+  refreshedAt?: number;
   spaceId: string;
   userId: string;
 };
