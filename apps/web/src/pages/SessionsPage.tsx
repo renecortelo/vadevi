@@ -12,7 +12,7 @@ import { MapLink } from "../components/MapLink";
 import { useNextPage, useServerOrCopy, useShowCopy } from "../lib/offline-query";
 import { offlineDatabase } from "../offline/database";
 import { sessionsChangedEvent } from "../offline/events";
-import { cacheSessionList } from "../offline/phase3";
+import { cacheSessionList } from "../offline/sessions-and-deep-notes";
 import { listTastingSessions } from "../services/tasting";
 import { useSession } from "../session/SessionContext";
 import { SmoothLink } from "../motion/SmoothLink";

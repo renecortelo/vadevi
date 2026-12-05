@@ -31,7 +31,7 @@ textarea {
 /*
   Every text-entry field, styled once by element.
   This used to be repeated per container — .form-section, .profile-form,
-  .memory-filters, .phase5-form, .invitation-link — so a field on a screen
+  .memory-filters, .collection-form, .invitation-link — so a field on a screen
   nobody had added to that list kept the browser's own appearance, which under a
   dark palette is a black box on a wine page. The containers below set layout
   only.
@@ -1525,7 +1525,7 @@ p {
   }
 }
 
-.phase5-form {
+.collection-form {
   align-items: start;
   display: grid;
   gap: var(--space-4);
@@ -1533,7 +1533,7 @@ p {
   margin-top: var(--space-5);
 }
 
-.phase5-form label,
+.collection-form label,
 .shop-wine-picker {
   color: var(--color-text-muted);
   display: grid;
@@ -1545,14 +1545,14 @@ p {
 /* The submit is a row of its own under the fields, not one more cell in the
    grid — as a cell it sat beside "Quantity", wrapped onto two lines, and
    aligned with nothing. */
-.phase5-form > .primary-button {
+.collection-form > .primary-button {
   grid-column: 1 / -1;
   justify-self: start;
   margin-block-start: var(--space-2);
 }
 
-.phase5-form input,
-.phase5-form select,
+.collection-form input,
+.collection-form select,
 .shop-wine-picker select {
   inline-size: 100%;
 }

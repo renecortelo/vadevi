@@ -179,8 +179,8 @@ export function ShopPage() {
   }
 
   return (
-    <section className="phase5-page">
-      <header className="page-heading phase5-heading">
+    <section className="collection-page">
+      <header className="page-heading collection-heading">
         <div>
           <p className="eyebrow">{t("shop.eyebrow")}</p>
           <h1>{t("shop.title")}</h1>
@@ -197,10 +197,10 @@ export function ShopPage() {
         value={wineId}
         wines={wines}
       />
-      <section className="phase5-form-card">
+      <section className="collection-form-card">
         <h2>{t("shop.recordTitle")}</h2>
         <p>{t("shop.coverageWarning")}</p>
-        <form className="phase5-form" onSubmit={(event) => void submit(event)}>
+        <form className="collection-form" onSubmit={(event) => void submit(event)}>
           <label>
             {t("shop.amount")}
             <input

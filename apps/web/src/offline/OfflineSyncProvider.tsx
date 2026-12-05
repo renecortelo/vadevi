@@ -37,7 +37,11 @@ import {
 import { OfflineSyncContext, type SyncStatus } from "./OfflineSyncContext";
 import { memoryChangedEvent, sessionsChangedEvent } from "./events";
 import { inOneTabAtATime } from "./one-tab";
-import { cacheSessionDetail, cacheSessionList, storeSyncedDeepNote } from "./phase3";
+import {
+  cacheSessionDetail,
+  cacheSessionList,
+  storeSyncedDeepNote,
+} from "./sessions-and-deep-notes";
 
 /** The most wines a device keeps for offline use, and how often an idle one asks again. */
 const offlineWineCeiling = 2_000;
@@ -99,7 +103,7 @@ async function healMedia(
   return healed;
 }
 
-function isPhaseTwoMutation(mutation: QueuedMutation): boolean {
+function isSyncMutation(mutation: QueuedMutation): boolean {
   return (
     mutation.operation === "create" &&
     (mutation.resourceType === "wine_record" || mutation.resourceType === "tasting_note")
@@ -205,7 +209,7 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
-  const applyPhaseThreeMutation = useCallback(
+  const applyDirectMutation = useCallback(
     async (mutation: QueuedMutation) => {
       if (user === null) return;
       const idempotencyKey = await idempotencyKeyForMutation(mutation.id);
@@ -393,14 +397,14 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
             spaceId,
             userId: user.uid,
           };
-          const phaseTwo = ready.filter(isPhaseTwoMutation);
+          const throughSync = ready.filter(isSyncMutation);
           const response = await syncSpace(user, spaceId, {
             cursor: metadata.cursor,
             deviceId: metadata.deviceId,
-            mutations: phaseTwo.map(asSyncMutation),
+            mutations: throughSync.map(asSyncMutation),
           });
           for (const result of response.data.mutationResults) {
-            const mutation = phaseTwo.find((candidate) => candidate.id === result.mutationId);
+            const mutation = throughSync.find((candidate) => candidate.id === result.mutationId);
             if (mutation === undefined) continue;
             if (result.status === "applied" || result.status === "replayed") {
               await offlineDatabase.mutations.delete(mutation.id);
@@ -421,9 +425,9 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
               });
             }
           }
-          for (const mutation of ready.filter((candidate) => !isPhaseTwoMutation(candidate))) {
+          for (const mutation of ready.filter((candidate) => !isSyncMutation(candidate))) {
             try {
-              await applyPhaseThreeMutation(mutation);
+              await applyDirectMutation(mutation);
               await offlineDatabase.mutations.delete(mutation.id);
             } catch (error) {
               if (!(error instanceof ApiError) || error.status >= 500) throw error;
@@ -478,7 +482,7 @@ export function OfflineSyncProvider({ children }: { children: ReactNode }) {
     },
     [
       activeSpaceId,
-      applyPhaseThreeMutation,
+      applyDirectMutation,
       bootstrap.data.user.preferredLocale,
       refreshMemory,
       refreshSessions,

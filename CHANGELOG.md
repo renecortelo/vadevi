@@ -776,6 +776,14 @@ has the reasons.
 
 ### Maintenance
 
+- **Nothing is named after the phase it was built in any more**: the offline
+  module for events and deep tastings was `offline/phase3.ts` and is
+  `offline/sessions-and-deep-notes.ts`; the queue's two paths are
+  `isSyncMutation` (created through `/sync`) and `applyDirectMutation` (sent
+  to their own endpoint); the cellar, wishlist and price screens' shared
+  classes are `collection-*`, not `phase5-*`. Screens unchanged, checked by
+  screenshot.
+
 - **Every dependency names its range**: 26 were declared as `*`, so a fresh
   install could have taken any major version that came out. Each now names
   the one installed (`^` and the version), with nothing installed changing;

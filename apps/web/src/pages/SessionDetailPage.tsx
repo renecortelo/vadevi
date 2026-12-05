@@ -20,7 +20,7 @@ import {
   queueSessionOrder,
   queueSessionWines,
   sessionSnapshotId,
-} from "../offline/phase3";
+} from "../offline/sessions-and-deep-notes";
 import { useWineChoice } from "../components/use-wine-choice";
 import { useWineSearch } from "../components/use-wine-search";
 import { lookupWines } from "../services/api";

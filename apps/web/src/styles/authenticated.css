@@ -1110,12 +1110,12 @@ html.modal-open body {
   }
 }
 
-.phase5-page {
+.collection-page {
   display: grid;
   gap: var(--space-8);
 }
 
-.phase5-heading {
+.collection-heading {
   align-items: end;
   display: flex;
   flex-wrap: wrap;
@@ -1124,12 +1124,12 @@ html.modal-open body {
   max-inline-size: none;
 }
 
-.phase5-heading > div {
+.collection-heading > div {
   flex: 1 1 24rem;
   max-inline-size: 48rem;
 }
 
-.phase5-card-actions {
+.collection-card-actions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
@@ -1139,7 +1139,7 @@ html.modal-open body {
 /* A card's own buttons are secondary buttons — the same shape as everywhere
    else. This rule used to include .text-button, and being later in the file
    it turned every underlined text button in the app into a bordered pill. */
-.phase5-card-actions button {
+.collection-card-actions button {
   align-items: center;
   background: var(--color-surface-raised);
   border: 1px solid var(--color-field-border);
@@ -1157,12 +1157,12 @@ html.modal-open body {
     border-color var(--motion-fast);
 }
 
-.phase5-card-actions button:hover:not(:disabled) {
+.collection-card-actions button:hover:not(:disabled) {
   background: var(--color-surface-muted);
   border-color: var(--color-field-border-hover);
 }
 
-.phase5-form-card,
+.collection-form-card,
 .action-draft-card {
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
@@ -1261,12 +1261,12 @@ html.modal-open body {
        column it became a height, and the heading grew a 24rem hole between
        the sentence and the links. In a column the block sizes to its text. */
 
-  .phase5-heading {
+  .collection-heading {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .phase5-heading > div {
+  .collection-heading > div {
     flex: 0 0 auto;
   }
 }

@@ -30,7 +30,7 @@ test("the cellar's actions follow the connection and say why they wait", async (
 
   await context.setOffline(true);
   await expect(record).toBeDisabled();
-  await expect(page.locator(".phase5-form").getByText("Needs a connection")).toBeVisible();
+  await expect(page.locator(".collection-form").getByText("Needs a connection")).toBeVisible();
 
   // Back online, with nothing else on the screen changing.
   await context.setOffline(false);

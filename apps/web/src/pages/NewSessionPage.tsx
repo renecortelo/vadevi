@@ -8,7 +8,7 @@ import { Dictate } from "../components/Dictate";
 import { VenuePicker } from "../components/VenuePicker";
 import { offlineDatabase } from "../offline/database";
 import { useOfflineSync } from "../offline/OfflineSyncContext";
-import { queueNewSession } from "../offline/phase3";
+import { queueNewSession } from "../offline/sessions-and-deep-notes";
 import { wholeWines } from "../offline/whole-wines";
 import { useWineChoice } from "../components/use-wine-choice";
 import { useWineSearch } from "../components/use-wine-search";

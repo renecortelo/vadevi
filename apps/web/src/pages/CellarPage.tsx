@@ -194,8 +194,8 @@ export function CellarPage() {
   }
 
   return (
-    <section className="phase5-page">
-      <header className="page-heading phase5-heading">
+    <section className="collection-page">
+      <header className="page-heading collection-heading">
         <div>
           <p className="eyebrow">{t("cellar.eyebrow")}</p>
           <h1>{t("cellar.title")}</h1>
@@ -226,10 +226,10 @@ export function CellarPage() {
         </article>
       </section>
 
-      <section className="phase5-form-card">
+      <section className="collection-form-card">
         <h2>{t("cellar.purchaseTitle")}</h2>
         <p>{online ? t("cellar.purchaseBody") : t("cellar.onlineRequired")}</p>
-        <form className="phase5-form" onSubmit={(event) => void submitPurchase(event)}>
+        <form className="collection-form" onSubmit={(event) => void submitPurchase(event)}>
           <WinePicker
             onSearch={searchWines}
             label={t("cellar.wine")}
@@ -316,7 +316,7 @@ export function CellarPage() {
                   <h3>{wine?.displayName ?? t("cellar.unknownWine")}</h3>
                   <p>{wine?.producerName ?? "—"}</p>
                   {bottle.storageLocation === null ? null : <p>{bottle.storageLocation}</p>}
-                  <div className="phase5-card-actions">
+                  <div className="collection-card-actions">
                     {bottle.state === "owned" ? (
                       <>
                         <button

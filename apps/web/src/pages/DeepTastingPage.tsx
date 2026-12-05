@@ -16,7 +16,11 @@ import { VoiceNote } from "../components/VoiceNote";
 import { type DeepTastingDraft, offlineDatabase, type SyncConflict } from "../offline/database";
 import { deepTastingChangedEvent } from "../offline/events";
 import { useOfflineSync } from "../offline/OfflineSyncContext";
-import { deepDraftId, deepNoteToRequest, queueDeepTasting } from "../offline/phase3";
+import {
+  deepDraftId,
+  deepNoteToRequest,
+  queueDeepTasting,
+} from "../offline/sessions-and-deep-notes";
 import { createUlid } from "../security/ulid";
 import { getDeepTastingNote } from "../services/tasting";
 import { useSession } from "../session/SessionContext";

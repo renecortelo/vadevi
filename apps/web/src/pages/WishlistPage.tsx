@@ -168,8 +168,8 @@ export function WishlistPage() {
   }
 
   return (
-    <section className="phase5-page">
-      <header className="page-heading phase5-heading">
+    <section className="collection-page">
+      <header className="page-heading collection-heading">
         <div>
           <p className="eyebrow">{t("wishlist.eyebrow")}</p>
           <h1>{t("wishlist.title")}</h1>
@@ -185,9 +185,9 @@ export function WishlistPage() {
         />
       ) : null}
       {failed ? <p className="form-error">{t("wishlist.error")}</p> : null}
-      <section className="phase5-form-card">
+      <section className="collection-form-card">
         <h2>{t("wishlist.addTitle")}</h2>
-        <form className="phase5-form" onSubmit={(event) => void submit(event)}>
+        <form className="collection-form" onSubmit={(event) => void submit(event)}>
           <WinePicker
             onSearch={searchWines}
             label={t("wishlist.wine")}
@@ -271,7 +271,7 @@ export function WishlistPage() {
                     </strong>
                   )}
                   {item.state === "active" ? (
-                    <div className="phase5-card-actions">
+                    <div className="collection-card-actions">
                       <button
                         disabled={saving || !online}
                         onClick={() => void close(item, "purchased")}
