@@ -210,3 +210,28 @@ test("a grape card shows its aromas and its structure at a glance", async ({ pag
   await expect(sugar).toContainText(/Según el azúcar residual de los vinos de \d+ bodegas/);
   await expect(sugar.getByRole("link").first()).toContainText(/\(\d+(,\d+)?\sg\/l\)/);
 });
+
+test("a card says what no source gives yet, rather than leaving it out", async ({ page }) => {
+  // D-01: a card used to drop a part no source gave — Cardinal's showed no
+  // structure, no aromas and no pairings at all, which reads as «does not
+  // apply». Each part is there now, saying the sources have nothing yet.
+  test.setTimeout(120_000);
+  await signIn(page);
+  await completeOnboarding(page);
+  await page.goto("/library/grapes/cardinal");
+
+  const profile = page.locator("section.settings-card", { has: page.locator("#library-profile") });
+  await expect(profile).toBeVisible({ timeout: 15_000 });
+  await expect(profile.getByText("No aromas in the sources yet.")).toBeVisible();
+  // Every gauge is there, empty, and says why.
+  await expect(profile.locator(".library-bar--none")).toHaveCount(
+    await profile.locator(".library-bar").count(),
+  );
+  await expect(profile.getByText("no figure in the sources").first()).toBeVisible();
+  const pairing = page.locator("section.settings-card", { has: page.locator("#library-pairing") });
+  await expect(
+    pairing.getByText(
+      "No pairing in the sources yet, and too little known of its wine to suggest one.",
+    ),
+  ).toBeVisible();
+});

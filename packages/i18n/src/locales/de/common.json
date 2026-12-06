@@ -563,7 +563,9 @@
       "kindLink": "Diese Weinart",
       "servedIn": "Serviert in"
     },
-    "yoursLoadError": "Deine Weine von hier konnten nicht geladen werden."
+    "yoursLoadError": "Deine Weine von hier konnten nicht geladen werden.",
+    "noAromasInSources": "Noch keine Aromen in den Quellen.",
+    "noPairingsInSources": "Noch keine Kombinationen mit Speisen in den Quellen, und zu wenig über den Wein bekannt, um eine vorzuschlagen."
   },
   "space": {
     "switchLabel": "Aktiver Bereich",

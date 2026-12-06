@@ -563,7 +563,9 @@
       "kindLink": "Aquesta mena de vi",
       "servedIn": "Se serveix en"
     },
-    "yoursLoadError": "No s'han pogut carregar els teus vins d'aquí."
+    "yoursLoadError": "No s'han pogut carregar els teus vins d'aquí.",
+    "noAromasInSources": "Encara no hi ha aromes a les fonts.",
+    "noPairingsInSources": "Encara no hi ha maridatges a les fonts, i se sap massa poc del seu vi per suggerir-ne un."
   },
   "space": {
     "switchLabel": "Espai actiu",

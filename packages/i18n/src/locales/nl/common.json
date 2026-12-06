@@ -563,7 +563,9 @@
       "kindLink": "Deze soort wijn",
       "servedIn": "Geschonken in"
     },
-    "yoursLoadError": "Je wijnen van hier konden niet worden geladen."
+    "yoursLoadError": "Je wijnen van hier konden niet worden geladen.",
+    "noAromasInSources": "Nog geen aroma's in de bronnen.",
+    "noPairingsInSources": "Nog geen combinaties in de bronnen, en te weinig bekend over de wijn om er een voor te stellen."
   },
   "space": {
     "switchLabel": "Actieve Ruimte",

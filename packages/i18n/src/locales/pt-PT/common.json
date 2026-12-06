@@ -563,7 +563,9 @@
       "kindLink": "Este tipo de vinho",
       "servedIn": "Serve-se em"
     },
-    "yoursLoadError": "Não foi possível carregar os seus vinhos daqui."
+    "yoursLoadError": "Não foi possível carregar os seus vinhos daqui.",
+    "noAromasInSources": "Ainda não há aromas nas fontes.",
+    "noPairingsInSources": "Ainda não há harmonizações nas fontes, e sabe-se demasiado pouco do seu vinho para sugerir uma."
   },
   "space": {
     "switchLabel": "Espaço ativo",

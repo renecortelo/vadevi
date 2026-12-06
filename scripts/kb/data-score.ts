@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { type GapGrape, grapeGaps } from "./grape-gaps";
+
 /**
  * How complete the wine library is, as one number to follow while looking for
  * more data: the plain mean of each field's coverage, ten for the grapes and
@@ -15,7 +17,11 @@ import { resolve } from "node:path";
  * are those no open source we have found fills. At the end, the points each
  * cause keeps from the score, and the score the permissions would give.
  *
- * Usage: pnpm kb:score
+ * With `--gaps` (and a number, 40 by default), the grapes whose cards lack
+ * something, the best known first, and what each lacks: the research
+ * backlog (D-01, `grape-gaps.ts`).
+ *
+ * Usage: pnpm kb:score [--gaps [count]]
  */
 
 const locales = ["en", "es", "ca", "fr", "de", "it", "nl", "pt"] as const;
@@ -180,3 +186,24 @@ console.info(
 console.info(
   `  With every permission granted: ${(score + awaiting + unasked).toFixed(1)}; with the declined licence too: ${(score + awaiting + unasked + declined).toFixed(1)}.`,
 );
+
+// The research backlog: what the best-known cards lack (D-01).
+const gapsAt = process.argv.indexOf("--gaps");
+if (gapsAt !== -1) {
+  const asked = Number(process.argv[gapsAt + 1]);
+  const count = Number.isInteger(asked) && asked > 0 ? asked : 40;
+  const lacking = grapeGaps(read<GapGrape[]>("data/kb/grapes.json")).filter(
+    ({ missing }) => missing.length > 0,
+  );
+  console.info(
+    `\nWhat the best-known cards lack — ${lacking.length} of ${grapes.length} grapes lack something; the first ${Math.min(count, lacking.length)}, by Wikipedia editions:`,
+  );
+  for (const { disputed, grape, missing } of lacking.slice(0, count)) {
+    const fields = missing.map((field) =>
+      disputed.includes(field) ? `${field} (sources disagree)` : field,
+    );
+    console.info(
+      `  ${String(grape.prominence).padStart(3)}  ${(grape.names.en ?? grape.id).padEnd(24)} ${fields.join(", ")}`,
+    );
+  }
+}

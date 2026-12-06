@@ -8,6 +8,12 @@ has the reasons.
 
 ### The library
 
+- **A grape's card says what no source gives yet**: a card dropped a part
+  its sources gave nothing for — a grape with no structure, aromas or
+  pairings on record showed none of those sections, which reads as «does
+  not apply». Each part is there now, saying the sources have nothing yet;
+  where there is no pairing to suggest either, it says why.
+
 - **Glasses**: a new shelf in the library explains nine glasses — the ISO
   tasting glass, Bordeaux, Burgundy, white wine, flute, coupe, tulip, the
   sherry copita (and Andalusia's catavino) and the stemless glass — each
@@ -1132,6 +1138,12 @@ has the reasons.
   bulk data, names the right one.
 
 ### For operators
+
+- **`pnpm kb:score --gaps [count]`** lists what the grape cards lack, the
+  best-known grapes first (by Wikipedia editions), marking the gaps whose
+  sources disagree: the order to look for sources in. The check now fails if
+  a rebuild of the data lowers what the fifty best-known cards show
+  (`scripts/kb/grape-coverage.test.ts`; raise its numbers as gaps fill).
 
 - **Alerts on server errors and refusals**: the per-request log line now
   carries the refusal's error code and, for a signed-in request, a

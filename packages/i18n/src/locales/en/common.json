@@ -563,7 +563,9 @@
       "kindLink": "This kind of wine",
       "servedIn": "Served in"
     },
-    "yoursLoadError": "Your wines from here could not be loaded."
+    "yoursLoadError": "Your wines from here could not be loaded.",
+    "noAromasInSources": "No aromas in the sources yet.",
+    "noPairingsInSources": "No pairing in the sources yet, and too little known of its wine to suggest one."
   },
   "space": {
     "switchLabel": "Active Space",

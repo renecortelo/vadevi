@@ -120,10 +120,6 @@ export function LibraryGrapePage() {
     grape.evidence.some((entry) => entry.field === field && entry.basis === "disputed");
   const unknown = (field: string) =>
     t(disputed(field) ? "library.sourcesDisagree" : "library.noSourceValue");
-  const structure = [
-    ...axes.filter((axis) => grape[axis] !== null),
-    ...(grape.sweetness === null ? [] : ["sweetness"]),
-  ];
   // Alcohol read from the producers' sheets: the lowest and highest figure of
   // most of its wines (the tenth at each end left out, so one sweet Mosel or
   // one fortified bottle does not stretch it), on an axis from 8 % to 17 %
@@ -360,185 +356,186 @@ export function LibraryGrapePage() {
         </section>
       )}
 
-      {structure.length === 0 && grape.aromas.length === 0 ? null : (
-        <section aria-labelledby="library-profile" className="settings-card">
-          <h2 id="library-profile">{t("library.profileTitle")}</h2>
-          {grape.aromas.length === 0 ? null : (
-            <>
-              <h3>{t("library.aromas")}</h3>
-              <AromaRing
-                descriptors={grape.aromaTerms.flatMap((term) => {
-                  const descriptor = aromaFromTerm(term);
-                  return descriptor === null ? [] : [descriptor];
-                })}
-                trail={backHere}
-              />
-              {/* Each aroma with its drawing over its name in the reader's
+      {/* Always shown (D-01): a part no source gives says so, so the reader
+          tells «not known yet» from «does not apply». */}
+      <section aria-labelledby="library-profile" className="settings-card">
+        <h2 id="library-profile">{t("library.profileTitle")}</h2>
+        {grape.aromas.length === 0 ? (
+          <>
+            <h3>{t("library.aromas")}</h3>
+            <p className="section-help">{t("library.noAromasInSources")}</p>
+          </>
+        ) : (
+          <>
+            <h3>{t("library.aromas")}</h3>
+            <AromaRing
+              descriptors={grape.aromaTerms.flatMap((term) => {
+                const descriptor = aromaFromTerm(term);
+                return descriptor === null ? [] : [descriptor];
+              })}
+              trail={backHere}
+            />
+            {/* Each aroma with its drawing over its name in the reader's
                   language. */}
-              <ul className="aroma-grid">
-                {grape.aromas.map((aroma, index) => {
-                  const term = grape.aromaTerms[index];
-                  const descriptor = term === undefined ? null : aromaFromTerm(term);
-                  return (
-                    <li key={term ?? aroma}>
-                      {descriptor === null ? null : <AromaIcon descriptor={descriptor} />}
-                      <span>{aroma}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-          {structure.length === 0 ? null : (
-            <dl className="library-bars">
-              {axes.map((axis) => {
-                const level = grape[axis];
-                // One continuous gauge, filled to where the level sits; the
-                // sources give three levels, and the gauge claims no more —
-                // but for alcohol read from figures, which it shows as they are.
-                const reach =
-                  level === null ? "0%" : { high: "85%", low: "25%", medium: "55%" }[level];
-                const span =
-                  axis === "alcohol" && degrees !== null
-                    ? {
-                        from: onAxis(degrees.low),
-                        // A single figure still shows as a mark.
-                        to: onAxis(Math.max(degrees.high, degrees.low + 0.2)),
-                      }
-                    : null;
+            <ul className="aroma-grid">
+              {grape.aromas.map((aroma, index) => {
+                const term = grape.aromaTerms[index];
+                const descriptor = term === undefined ? null : aromaFromTerm(term);
                 return (
-                  <div
-                    className={level === null ? "library-bar library-bar--none" : "library-bar"}
-                    key={axis}
-                  >
-                    <dt>{t(`library.axis.${axis}`)}</dt>
-                    <dd>
-                      <span aria-hidden="true" className="library-gauge">
-                        <i
-                          style={
-                            (span === null
-                              ? { "--from": "0%", "--to": reach }
-                              : {
-                                  "--from": `${span.from}%`,
-                                  "--to": `${span.to}%`,
-                                }) as CSSProperties
-                          }
-                        />
-                      </span>
-                      {span === null || degrees === null
-                        ? level === null
-                          ? unknown(axis)
-                          : t(`library.level.${level}`)
-                        : ends(
-                            span.from,
-                            span.to,
-                            percent(degrees.low),
-                            percent(degrees.high),
-                            sentence(
-                              t("library.sweetnessRange", {
-                                from: percent(degrees.low),
-                                to: percent(degrees.high),
-                              }),
-                            ),
-                          )}
-                    </dd>
-                  </div>
+                  <li key={term ?? aroma}>
+                    {descriptor === null ? null : <AromaIcon descriptor={descriptor} />}
+                    <span>{aroma}</span>
+                  </li>
                 );
               })}
-              {/* From dry to sweet: the range of the wines it makes, as its
-                  sources give it — Riesling's runs the whole bar. */}
+            </ul>
+          </>
+        )}
+        <dl className="library-bars">
+          {axes.map((axis) => {
+            const level = grape[axis];
+            // One continuous gauge, filled to where the level sits; the
+            // sources give three levels, and the gauge claims no more —
+            // but for alcohol read from figures, which it shows as they are.
+            const reach = level === null ? "0%" : { high: "85%", low: "25%", medium: "55%" }[level];
+            const span =
+              axis === "alcohol" && degrees !== null
+                ? {
+                    from: onAxis(degrees.low),
+                    // A single figure still shows as a mark.
+                    to: onAxis(Math.max(degrees.high, degrees.low + 0.2)),
+                  }
+                : null;
+            return (
               <div
-                className={
-                  grape.sweetness === null ? "library-bar library-bar--none" : "library-bar"
-                }
+                className={level === null ? "library-bar library-bar--none" : "library-bar"}
+                key={axis}
               >
-                <dt>{t("library.axis.sweetness")}</dt>
+                <dt>{t(`library.axis.${axis}`)}</dt>
                 <dd>
-                  {/* Dry, off-dry and sweet are thirds of the gauge; the
-                      range fills from one to the other. */}
-                  {(() => {
-                    if (grape.sweetness === null) {
-                      return (
-                        <>
-                          <span aria-hidden="true" className="library-gauge" />
-                          {unknown("sweetness")}
-                        </>
-                      );
-                    }
-                    // A level like the others, filled from the left: dry
-                    // leaves it empty, semi-dry fills half, sweet all of it.
-                    // A grape made both ways (Riesling, dry to sweet) fills to
-                    // the middle of its range, and the line says the range.
-                    const reach = { dry: 0, medium: 50, sweet: 100 };
-                    const fill = (reach[grape.sweetness.from] + reach[grape.sweetness.to]) / 2;
-                    const start = t(`library.sweetness.${grape.sweetness.from}`);
-                    const end = t(`library.sweetness.${grape.sweetness.to}`);
-                    return (
-                      <>
-                        <span aria-hidden="true" className="library-gauge">
-                          <i style={{ "--from": "0%", "--to": `${fill}%` } as CSSProperties} />
-                        </span>
-                        {start === end
-                          ? start
-                          : sentence(
-                              t("library.sweetnessRange", {
-                                from: start.toLocaleLowerCase(i18n.language),
-                                to: end.toLocaleLowerCase(i18n.language),
-                              }),
-                            )}
-                      </>
-                    );
-                  })()}
+                  <span aria-hidden="true" className="library-gauge">
+                    <i
+                      style={
+                        (span === null
+                          ? { "--from": "0%", "--to": reach }
+                          : {
+                              "--from": `${span.from}%`,
+                              "--to": `${span.to}%`,
+                            }) as CSSProperties
+                      }
+                    />
+                  </span>
+                  {span === null || degrees === null
+                    ? level === null
+                      ? unknown(axis)
+                      : t(`library.level.${level}`)
+                    : ends(
+                        span.from,
+                        span.to,
+                        percent(degrees.low),
+                        percent(degrees.high),
+                        sentence(
+                          t("library.sweetnessRange", {
+                            from: percent(degrees.low),
+                            to: percent(degrees.high),
+                          }),
+                        ),
+                      )}
                 </dd>
               </div>
-            </dl>
-          )}
-        </section>
-      )}
+            );
+          })}
+          {/* From dry to sweet: the range of the wines it makes, as its
+                  sources give it — Riesling's runs the whole bar. */}
+          <div
+            className={grape.sweetness === null ? "library-bar library-bar--none" : "library-bar"}
+          >
+            <dt>{t("library.axis.sweetness")}</dt>
+            <dd>
+              {/* Dry, off-dry and sweet are thirds of the gauge; the
+                      range fills from one to the other. */}
+              {(() => {
+                if (grape.sweetness === null) {
+                  return (
+                    <>
+                      <span aria-hidden="true" className="library-gauge" />
+                      {unknown("sweetness")}
+                    </>
+                  );
+                }
+                // A level like the others, filled from the left: dry
+                // leaves it empty, semi-dry fills half, sweet all of it.
+                // A grape made both ways (Riesling, dry to sweet) fills to
+                // the middle of its range, and the line says the range.
+                const reach = { dry: 0, medium: 50, sweet: 100 };
+                const fill = (reach[grape.sweetness.from] + reach[grape.sweetness.to]) / 2;
+                const start = t(`library.sweetness.${grape.sweetness.from}`);
+                const end = t(`library.sweetness.${grape.sweetness.to}`);
+                return (
+                  <>
+                    <span aria-hidden="true" className="library-gauge">
+                      <i style={{ "--from": "0%", "--to": `${fill}%` } as CSSProperties} />
+                    </span>
+                    {start === end
+                      ? start
+                      : sentence(
+                          t("library.sweetnessRange", {
+                            from: start.toLocaleLowerCase(i18n.language),
+                            to: end.toLocaleLowerCase(i18n.language),
+                          }),
+                        )}
+                  </>
+                );
+              })()}
+            </dd>
+          </div>
+        </dl>
+      </section>
 
-      {fromSource.length === 0 && suggested === null ? null : (
-        <section aria-labelledby="library-pairing" className="settings-card">
-          <h2 id="library-pairing">{t("library.suggestedTitle")}</h2>
-          {fromSource.length === 0 ? null : (
-            <div className="library-pairing-group">
-              <h3>{t("library.fromSource")}</h3>
-              <ul className="library-chips">
-                {fromSource.map((food) => (
-                  <li key={food}>{food}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {suggested === null ? null : (
-            <>
-              {/* Each style its own dishes: a dry Riesling and a sweet one do
-                  not go with the same things. */}
-              {suggested.groups.map((group) => (
-                <div className="library-pairing-group" key={group.style}>
-                  <h3>
-                    {t(`library.style.${group.style}`)}
-                    {group.basis === "profile" && suggested.basis === "catalogue"
-                      ? ` ${t("library.suggestedByProfile")}`
-                      : null}
-                  </h3>
-                  <ul className="library-chips library-chips--suggested">
-                    {group.families.map((family) => (
-                      <li key={family}>{t(`library.dish.${family}`)}</li>
-                    ))}
-                  </ul>
-                </div>
+      <section aria-labelledby="library-pairing" className="settings-card">
+        <h2 id="library-pairing">{t("library.suggestedTitle")}</h2>
+        {fromSource.length === 0 && suggested === null ? (
+          <p className="section-help">{t("library.noPairingsInSources")}</p>
+        ) : null}
+        {fromSource.length === 0 ? null : (
+          <div className="library-pairing-group">
+            <h3>{t("library.fromSource")}</h3>
+            <ul className="library-chips">
+              {fromSource.map((food) => (
+                <li key={food}>{food}</li>
               ))}
-              <p className="section-help">
-                {t(
-                  suggested.basis === "catalogue"
-                    ? "library.suggestedBasisCatalogue"
-                    : "library.suggestedBasisProfile",
-                )}
-              </p>
-            </>
-          )}
-        </section>
-      )}
+            </ul>
+          </div>
+        )}
+        {suggested === null ? null : (
+          <>
+            {/* Each style its own dishes: a dry Riesling and a sweet one do
+                  not go with the same things. */}
+            {suggested.groups.map((group) => (
+              <div className="library-pairing-group" key={group.style}>
+                <h3>
+                  {t(`library.style.${group.style}`)}
+                  {group.basis === "profile" && suggested.basis === "catalogue"
+                    ? ` ${t("library.suggestedByProfile")}`
+                    : null}
+                </h3>
+                <ul className="library-chips library-chips--suggested">
+                  {group.families.map((family) => (
+                    <li key={family}>{t(`library.dish.${family}`)}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="section-help">
+              {t(
+                suggested.basis === "catalogue"
+                  ? "library.suggestedBasisCatalogue"
+                  : "library.suggestedBasisProfile",
+              )}
+            </p>
+          </>
+        )}
+      </section>
 
       {grape.regions.length === 0 && grape.styles.length === 0 ? null : (
         <section aria-labelledby="library-where" className="settings-card">
