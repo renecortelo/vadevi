@@ -8,6 +8,13 @@ has the reasons.
 
 ### The library
 
+- **Photographs for Marzemino and Ortega**: Viala and Vermorel's plate of
+  Berzamino, Marzemino's other name (public domain), and the Geisenheim
+  institute's photograph of Ortega's grapes (CC BY-SA 3.0), each looked at
+  and credited on the card. The other grapes without a photograph were
+  searched on Wikimedia Commons too: what is there is bottles, labels,
+  landscapes and namesakes, not the fruit.
+
 - **Vicenç says where the sources disagree**: a grape's acidity or tannin
   its sources contradict on was left out of his answer, while the card said
   «the sources disagree». He now says so too, with what each source says and

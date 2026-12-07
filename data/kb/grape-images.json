@@ -629,6 +629,13 @@
     "path": "library/grapes/marselan.jpg",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marselan.jpg"
   },
+  "marzemino": {
+    "author": "Viala et Vermorel",
+    "license": "Public domain",
+    "licenseUrl": null,
+    "path": "library/grapes/marzemino.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Berzamino.jpg"
+  },
   "mauzac": {
     "author": "Jules Troncy",
     "license": "Public domain",
@@ -789,6 +796,13 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "path": "library/grapes/ojaleshi.jpg",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B4%D0%B6%D0%B0%D0%BB%D0%B5%D1%88%D0%B8.jpg"
+  },
+  "ortega": {
+    "author": "Dr. Joachim Schmid, FG RZ, FA Geisenheim",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "path": "library/grapes/ortega.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ortega_04c_4.jpg"
   },
   "palomino": {
     "author": "Pamela Heywood",

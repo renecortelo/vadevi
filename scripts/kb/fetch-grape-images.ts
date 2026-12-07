@@ -75,6 +75,8 @@ const notTheGrape = new Set([
   "goruli-mtsvane",
   "kisi",
   "muscadelle",
+  // Its item's picture since late 2026: a row of vines in a valley, no fruit.
+  "alexandrouli",
 ]);
 for (const grapeId of notTheGrape) fileOf.delete(grapeId);
 
@@ -83,6 +85,12 @@ for (const grapeId of notTheGrape) fileOf.delete(grapeId);
 const reviewedFiles: Record<string, string> = {
   // Jules Troncy's plate in Viala and Vermorel's Ampélographie (CC0).
   muscadelle: "Muscadelle - Ampélographie.jpg",
+  // Viala and Vermorel's plate of Berzamino, Marzemino's other name (public
+  // domain). Looked at 7 Dec 2026: the bunch and its leaf.
+  marzemino: "Berzamino.jpg",
+  // Leaves and grapes of Ortega, from the Geisenheim research institute
+  // (CC BY-SA 3.0). Looked at 7 Dec 2026.
+  ortega: "Ortega 04c 4.jpg",
 };
 for (const [grapeId, file] of Object.entries(reviewedFiles)) fileOf.set(grapeId, file);
 
