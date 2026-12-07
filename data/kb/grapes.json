@@ -516,6 +516,14 @@
         "factOnly": true,
         "publisher": "Club de Catas Torrejón",
         "sourceUrl": "http://catastorrejon.eu/parellada/"
+      },
+      {
+        "field": "sweetness",
+        "quote": "",
+        "value": "dry",
+        "factOnly": true,
+        "publisher": "Vine&Wine",
+        "sourceUrl": "https://vineandwine.vin/en/wine/wine-varieties/parellada/"
       }
     ],
     "id": "parellada",
@@ -597,7 +605,10 @@
         "url": "https://en.wikipedia.org/wiki/Parellada"
       }
     },
-    "sweetness": null,
+    "sweetness": {
+      "from": "dry",
+      "to": "dry"
+    },
     "synonyms": [
       {
         "name": "Martorella",
@@ -4372,7 +4383,7 @@
   },
   {
     "acidity": "high",
-    "alcohol": null,
+    "alcohol": "medium",
     "aromas": [
       "fruity",
       "mulberry",
@@ -4561,6 +4572,14 @@
         "factOnly": true,
         "publisher": "Quattrocalici",
         "sourceUrl": "https://www.quattrocalici.it/vitigni/baga/"
+      },
+      {
+        "field": "alcohol",
+        "quote": "",
+        "value": "medium",
+        "factOnly": true,
+        "publisher": "Vine to Wine Circle",
+        "sourceUrl": "https://www.vinetowinecircle.com/en/castas_post/baga-3/"
       }
     ],
     "id": "baga",
@@ -5210,6 +5229,54 @@
             "wine": "A Trincadeira Não é Tão Preta 2021"
           }
         ]
+      },
+      {
+        "field": "pairings",
+        "quote": "",
+        "value": "fish",
+        "factOnly": true,
+        "publisher": "Wines of Portugal",
+        "sourceUrl": "https://winesofportugal.com/en/portuguese-wines/grape-varieties/trincadeira/"
+      },
+      {
+        "field": "pairings",
+        "quote": "",
+        "value": "stews",
+        "factOnly": true,
+        "publisher": "Wines of Portugal",
+        "sourceUrl": "https://winesofportugal.com/en/portuguese-wines/grape-varieties/trincadeira/"
+      },
+      {
+        "field": "pairings",
+        "quote": "",
+        "value": "white meat",
+        "factOnly": true,
+        "publisher": "Wines of Portugal",
+        "sourceUrl": "https://winesofportugal.com/en/portuguese-wines/grape-varieties/trincadeira/"
+      },
+      {
+        "field": "pairings",
+        "quote": "",
+        "value": "red meat",
+        "factOnly": true,
+        "publisher": "Wines of Portugal",
+        "sourceUrl": "https://winesofportugal.com/en/portuguese-wines/grape-varieties/trincadeira/"
+      },
+      {
+        "field": "pairings",
+        "quote": "",
+        "value": "duck",
+        "factOnly": true,
+        "publisher": "Wines of Portugal",
+        "sourceUrl": "https://winesofportugal.com/en/portuguese-wines/grape-varieties/trincadeira/"
+      },
+      {
+        "field": "pairings",
+        "quote": "",
+        "value": "cured meats",
+        "factOnly": true,
+        "publisher": "Wines of Portugal",
+        "sourceUrl": "https://winesofportugal.com/en/portuguese-wines/grape-varieties/trincadeira/"
       }
     ],
     "id": "tinta-amarela",
@@ -5224,7 +5291,14 @@
       "pt": "Trincadeira"
     },
     "origin": "PT",
-    "pairings": [],
+    "pairings": [
+      "fish",
+      "stews",
+      "white meat",
+      "red meat",
+      "duck",
+      "cured meats"
+    ],
     "prominence": 8,
     "regions": [
       {
@@ -63086,6 +63160,14 @@
             "wine": "Nobilis, Ruchè di Castagnole Monferrato"
           }
         ]
+      },
+      {
+        "field": "tannin",
+        "quote": "",
+        "value": "low",
+        "factOnly": true,
+        "publisher": "Italy Abroad",
+        "sourceUrl": "https://www.italyabroad.com/grapes/ruche"
       }
     ],
     "id": "ruche",
@@ -63175,7 +63257,7 @@
         "source": "wikidata"
       }
     ],
-    "tannin": null,
+    "tannin": "low",
     "wikidataId": "Q473255",
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Ruch%C3%A9"
   },

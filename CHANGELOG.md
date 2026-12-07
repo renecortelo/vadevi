@@ -8,6 +8,14 @@ has the reasons.
 
 ### The library
 
+- **Four more facts for lesser-known grapes**: Parellada is dry (Vine&Wine),
+  Ruché's tannins are low (Italy Abroad), Baga's alcohol is medium (Vine to
+  Wine Circle), and Tinta Amarela pairs with fish, stews, white and red meat,
+  duck and cured meats (Wines of Portugal, under its other name, Trincadeira).
+  For Tinta Cão, Mandilaria, Athiri, Pamid and Black Muscat, the pairings
+  found were on sites that cannot stand as a grape's only source, or on a
+  single winery's page; they stay empty.
+
 - **Photographs for Marzemino and Ortega**: Viala and Vermorel's plate of
   Berzamino, Marzemino's other name (public domain), and the Geisenheim
   institute's photograph of Ortega's grapes (CC BY-SA 3.0), each looked at
