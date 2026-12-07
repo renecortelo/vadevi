@@ -45,13 +45,22 @@ const furmint = {
   ...grape,
   acidity: null,
   alcohol: "high" as const,
-  aromas: [],
+  aromas: ["plum"],
   body: "high" as const,
   evidence: [
     {
       field: "summary",
       quote: "Furmint is a white grape.",
       value: "summary",
+    },
+    // An aroma read from one place's wine: said of it, as the card says.
+    {
+      field: "aromas",
+      place: "Tokaj",
+      placeId: "hu-tokaj",
+      quote: "Tokaji Furmint smells of plum",
+      sourceUrl: "https://doi.org/10.0000/furmint",
+      value: "plum",
     },
     {
       field: "body",
@@ -266,6 +275,8 @@ describe("Vicenç with the wine library", () => {
     });
     const profile = seen.find((statement) => statement.id === "library-furmint-profile");
     expect(profile?.text).toContain("body high (said of the wine of Tokaj)");
+    const aromas = seen.find((statement) => statement.id === "library-furmint-aromas");
+    expect(aromas?.text).toContain("(said of the wine of Tokaj)");
     expect(profile?.text).toContain("alcohol high");
     const paper = response?.data.citations.find(
       (source) => source.canonicalUrl === "https://doi.org/10.0000/furmint",

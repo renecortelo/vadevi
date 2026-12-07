@@ -8,6 +8,12 @@ has the reasons.
 
 ### The library
 
+- **Vicenç says where a grape's aromas come from when they are one place's**:
+  aromas read from one place's wine — Elbling's from the Moselle in
+  Luxembourg, Mandilaria's from the Aegean islands — were given as the
+  grape's own, though the card said whose they were. Vicenç now says so too,
+  as it already did for the gauges.
+
 - **A grape's card says what no source gives yet**: a card dropped a part
   its sources gave nothing for — a grape with no structure, aromas or
   pairings on record showed none of those sections, which reads as «does
@@ -1138,6 +1144,10 @@ has the reasons.
   bulk data, names the right one.
 
 ### For operators
+
+- **Migration 0057** drops `kb_wineries`, which nothing has loaded or read
+  since the previous release. Applied by `scripts/deploy.ts` before the
+  Worker, as usual.
 
 - **One list of wineries**: the producer field has searched the static
   list `apps/web/public/library/wineries.json` (Wikidata and OpenStreetMap,

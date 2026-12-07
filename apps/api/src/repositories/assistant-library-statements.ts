@@ -225,7 +225,9 @@ export async function loadLibraryStatements(
     if (card.aromas.length > 0) {
       await say(
         "aromas",
-        `typical aromas: ${card.aromas.join(", ")}`,
+        // Aromas read from one place's wine say so, as the card does: Elbling's
+        // are the Moselle's in Luxembourg, not every Elbling's.
+        placed("aromas", `typical aromas: ${card.aromas.join(", ")}`),
         "researched",
         await citing(["aromas"]),
       );
