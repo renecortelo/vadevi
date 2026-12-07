@@ -20,7 +20,6 @@ import {
   listLibraryTopics,
   searchLibraryGrapes,
   searchLibraryRegions,
-  searchLibraryWineries,
 } from "../src/repositories/library";
 import { getPersonalStats } from "../src/repositories/stats";
 import {
@@ -97,11 +96,6 @@ const accepted: Record<string, string> = {
   "pairings | SCAN grape": "lists every grape with what it goes with",
   // The answer is the whole table: 41 topics.
   "topics | SCAN kb_topics": "lists every topic",
-  // A name matched anywhere inside it, which no ordinary index serves, over
-  // 1,897 wineries. The app's producer field does not call it: it searches a
-  // static file in the browser (`/library/wineries.json`).
-  "wineries search | SCAN kb_wineries": "substring search, off the app's paths",
-  "wineries search | USE TEMP B-TREE FOR ORDER BY": "orders its few matches, prefix first",
 };
 
 /**
@@ -315,7 +309,7 @@ describe("the plans of the routes a reader uses most", () => {
   it("read no library table whole when a reader browses the library", async () => {
     // A small library with something behind every page: two grapes with
     // aromas, pairings, synonyms, a summary and a region; a registered name
-    // linked to them; a topic; wineries.
+    // linked to them; a topic.
     const grape = (id: string, name: string, aromas: string[], pairings: string[]) => ({
       acidity: "low" as const,
       alcohol: null,
@@ -396,15 +390,6 @@ describe("the plans of the routes a reader uses most", () => {
             wikidataId: "Q654005",
           },
         ],
-        wineries: [
-          {
-            countryCode: "ES",
-            id: "Q2",
-            latitude: null,
-            longitude: null,
-            name: "Bodegas Lafuente",
-          },
-        ],
       },
     )) {
       await env.DB.prepare(statement).run();
@@ -432,7 +417,6 @@ describe("the plans of the routes a reader uses most", () => {
     await read("atlas coverage", () => libraryAtlasCoverage(database, "es"));
     await read("topics", () => listLibraryTopics(database, "en"));
     await read("topic", () => getLibraryTopic(database, "malolactic-fermentation", "en"));
-    await read("wineries search", () => searchLibraryWineries(database, "lafu", null));
     expect([...new Set(ran.map((entry) => entry.route))]).toEqual(asked);
 
     const found = await costlyPlans(ran);

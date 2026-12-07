@@ -5,9 +5,10 @@ import type { Plugin } from "vite";
 
 /**
  * The library's size, counted from its own files when the app is built, so
- * the figures the sign-in screen shows are never written by hand: the names
- * in the atlas, their countries, the grapes, the aroma terms and the
- * interface's languages.
+ * the figures the sign-in screen shows — and the README, checked against them
+ * by `pnpm docs:check` (D-02) — are never written by hand: the names in the
+ * atlas, their countries, the grapes, the aroma terms, the interface's
+ * languages and the wineries the producer field suggests.
  */
 export type LibraryFigures = {
   aromas: number;
@@ -15,6 +16,7 @@ export type LibraryFigures = {
   grapes: number;
   languages: number;
   names: number;
+  wineries: number;
 };
 
 export function libraryFigures(root: string): LibraryFigures {
@@ -27,6 +29,8 @@ export function libraryFigures(root: string): LibraryFigures {
     grapes: read<unknown[]>("data/kb/grapes.json").length,
     languages: readdirSync(resolve(root, "packages/i18n/src/locales")).length,
     names: names.length,
+    wineries: read<{ wineries: unknown[] }>("apps/web/public/library/wineries.json").wineries
+      .length,
   };
 }
 

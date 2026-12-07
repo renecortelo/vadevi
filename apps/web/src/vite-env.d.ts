@@ -9,6 +9,7 @@ declare module "virtual:library-figures" {
     grapes: number;
     languages: number;
     names: number;
+    wineries: number;
   };
   export default figures;
 }

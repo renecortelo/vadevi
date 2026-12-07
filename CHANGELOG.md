@@ -1139,6 +1139,15 @@ has the reasons.
 
 ### For operators
 
+- **One list of wineries**: the producer field has searched the static
+  list `apps/web/public/library/wineries.json` (Wikidata and OpenStreetMap,
+  13,302, usable offline) for some time; the API still loaded Wikidata's
+  1,897 into D1 and answered `GET /api/v1/library/wineries`, which nothing
+  called. The endpoint is gone and `kb:load` no longer fills `kb_wineries`;
+  the table is dropped in the next release (a table stops being used in one
+  release and is dropped in the next). The README's library figures are
+  now checked against the data by `pnpm docs:check`.
+
 - **`pnpm kb:score --gaps [count]`** lists what the grape cards lack, the
   best-known grapes first (by Wikipedia editions), marking the gaps whose
   sources disagree: the order to look for sources in. The check now fails if
