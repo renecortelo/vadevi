@@ -664,7 +664,7 @@
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Parellada"
   },
   {
-    "acidity": "high",
+    "acidity": null,
     "alcohol": "high",
     "aromas": [
       "red fruit"
@@ -765,14 +765,6 @@
         "quote": "Produce vinos de color intenso y graduación alcohólica alta.",
         "value": "high",
         "sourceUrl": "https://es.wikipedia.org/wiki/Sumoll"
-      },
-      {
-        "field": "acidity",
-        "quote": "",
-        "value": "high",
-        "factOnly": true,
-        "publisher": "Institut d'Estudis Catalans (IEC), Dossiers Agraris",
-        "sourceUrl": "https://revistes.iec.cat/index.php/DA/article/download/78875/135139"
       }
     ],
     "id": "sumoll",
@@ -2407,8 +2399,8 @@
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Glera_(grape)"
   },
   {
-    "acidity": "low",
-    "alcohol": "high",
+    "acidity": null,
+    "alcohol": null,
     "aromas": [
       "blackberry",
       "plum"
@@ -2470,22 +2462,6 @@
         "quote": "Con esta uva se hace un vino dulce notable, el Monica di Cagliari. ... El Monica di Sardegna es un vino seco.",
         "value": "dry-sweet",
         "sourceUrl": "https://es.wikipedia.org/wiki/M%C3%B3nica_(uva)"
-      },
-      {
-        "field": "acidity",
-        "quote": "",
-        "value": "low",
-        "factOnly": true,
-        "publisher": "House of Townend",
-        "sourceUrl": "https://www.houseoftownend.com/wines/grape/monica"
-      },
-      {
-        "field": "alcohol",
-        "quote": "",
-        "value": "high",
-        "factOnly": true,
-        "publisher": "House of Townend",
-        "sourceUrl": "https://www.houseoftownend.com/wines/grape/monica"
       },
       {
         "field": "tannin",
@@ -3054,26 +3030,6 @@
         "sourceUrl": "https://de.wikipedia.org/wiki/Trajadura"
       },
       {
-        "field": "pairings",
-        "quote": "",
-        "value": "fish",
-        "factOnly": true,
-        "publisher": "Diccionario del Vino",
-        "sourceUrl": "https://diccionariodelvino.com/index.php/treixadura",
-        "place": "Ribeiro",
-        "placeId": "es-ribeiro"
-      },
-      {
-        "field": "pairings",
-        "quote": "",
-        "value": "shellfish",
-        "factOnly": true,
-        "publisher": "Diccionario del Vino",
-        "sourceUrl": "https://diccionariodelvino.com/index.php/treixadura",
-        "place": "Ribeiro",
-        "placeId": "es-ribeiro"
-      },
-      {
         "basis": "disputed",
         "factOnly": true,
         "field": "acidity",
@@ -3116,10 +3072,7 @@
       "nl": "Treixadura"
     },
     "origin": "ES",
-    "pairings": [
-      "fish",
-      "shellfish"
-    ],
+    "pairings": [],
     "prominence": 8,
     "regions": [
       {
@@ -5714,7 +5667,7 @@
       "herbs",
       "spice"
     ],
-    "body": "high",
+    "body": null,
     "color": "red",
     "evidence": [
       {
@@ -5822,69 +5775,6 @@
         "sourceUrl": "https://de.wikipedia.org/wiki/Touriga_Franca"
       },
       {
-        "field": "body",
-        "quote": "",
-        "value": "high",
-        "factOnly": true,
-        "publisher": "House of Townend",
-        "sourceUrl": "https://www.houseoftownend.com/wines/grape/touriga-franca"
-      },
-      {
-        "basis": "producers",
-        "factOnly": true,
-        "field": "pairings",
-        "quote": "",
-        "sourceUrl": "https://cdn.shopify.com/s/files/1/0606/1250/9919/files/Quinta_Da_Leda_Tinto_Douro.pdf",
-        "value": "game",
-        "wines": [
-          {
-            "producer": "Casa Ferreirinha",
-            "sourceUrl": "https://cdn.shopify.com/s/files/1/0606/1250/9919/files/Quinta_Da_Leda_Tinto_Douro.pdf",
-            "wine": "Quinta da Leda Touriga Franca 2019"
-          },
-          {
-            "producer": "Quinta da Pacheca",
-            "sourceUrl": "https://cdn.shopify.com/s/files/1/0539/1269/9064/files/FT_PACHECA_TOURIGA_FRANCESA_2019-1.pdf",
-            "wine": "Pacheca Grande Reserva Touriga Francesa 2019"
-          },
-          {
-            "producer": "Quinta de Ventozelo",
-            "sourceUrl": "https://winehouseportugal.com/en/douro-wines-portugal/10275-quinta-ventozelo-touriga-franca-2019-red.html",
-            "wine": "Vinha da Serra Touriga Franca 2019"
-          }
-        ]
-      },
-      {
-        "basis": "disputed",
-        "factOnly": true,
-        "field": "acidity",
-        "quote": "",
-        "sourceUrl": "https://www.houseoftownend.com/wines/grape/touriga-franca",
-        "value": "high",
-        "wines": [
-          {
-            "producer": "House of Townend",
-            "sourceUrl": "https://www.houseoftownend.com/wines/grape/touriga-franca",
-            "wine": "Touriga Francesa"
-          }
-        ]
-      },
-      {
-        "basis": "disputed",
-        "factOnly": true,
-        "field": "acidity",
-        "quote": "",
-        "sourceUrl": "https://vineandwine.vin/en/wine/wine-varieties/touriga-franca/",
-        "value": "medium",
-        "wines": [
-          {
-            "producer": "Vine&Wine",
-            "sourceUrl": "https://vineandwine.vin/en/wine/wine-varieties/touriga-franca/",
-            "wine": "Touriga Francesa"
-          }
-        ]
-      },
-      {
         "basis": "disputed",
         "factOnly": true,
         "field": "tannin",
@@ -5927,9 +5817,7 @@
       "pt": "Touriga Francesa"
     },
     "origin": "PT",
-    "pairings": [
-      "game"
-    ],
+    "pairings": [],
     "prominence": 7,
     "regions": [
       {
@@ -6497,34 +6385,6 @@
         "sourceUrl": "https://www.quintadaalameda.com/vinho-e-saber/casta-encruzado"
       },
       {
-        "basis": "producers-sugar",
-        "factOnly": true,
-        "field": "sweetness",
-        "quote": "",
-        "sourceUrl": "https://cdn.shopify.com/s/files/1/0527/9439/2772/files/FT_CAMINHOS_CRUZADOS_RESERVA_ENCRUZADO_2022.pdf",
-        "value": "dry",
-        "wines": [
-          {
-            "producer": "Caminhos Cruzados",
-            "sourceUrl": "https://cdn.shopify.com/s/files/1/0527/9439/2772/files/FT_CAMINHOS_CRUZADOS_RESERVA_ENCRUZADO_2022.pdf",
-            "sugar": 2,
-            "wine": "Caminhos Cruzados Reserva Encruzado 2022"
-          },
-          {
-            "producer": "Sogrape (Quinta dos Carvalhais)",
-            "sourceUrl": "https://evaton.com/wp-content/uploads/2018/05/quinta-dos-carvalhais-encruzado-white-2016-Tech-Sheet.pdf",
-            "sugar": 2,
-            "wine": "Quinta dos Carvalhais Encruzado 2016"
-          },
-          {
-            "producer": "Quinta da Bordaleira",
-            "sourceUrl": "https://sites.google.com/view/quintadabordaleira/qb-1993-branco-2020",
-            "sugar": 0.7,
-            "wine": "QB 1993 Branco 2020"
-          }
-        ]
-      },
-      {
         "basis": "producers-abv",
         "factOnly": true,
         "field": "alcohol",
@@ -6625,10 +6485,7 @@
         "url": "https://en.wikipedia.org/wiki/Encruzado"
       }
     },
-    "sweetness": {
-      "from": "dry",
-      "to": "dry"
-    },
+    "sweetness": null,
     "synonyms": [
       {
         "name": "Salgueirinho",
@@ -16171,7 +16028,7 @@
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Refosco_dal_Peduncolo_Rosso"
   },
   {
-    "acidity": "high",
+    "acidity": null,
     "alcohol": "medium",
     "aromas": [
       "cherry",
@@ -16300,14 +16157,6 @@
             "wine": "Rondo Reserve"
           }
         ]
-      },
-      {
-        "field": "acidity",
-        "quote": "",
-        "value": "high",
-        "factOnly": true,
-        "publisher": "vinograd.info",
-        "sourceUrl": "https://vinograd.info/sorta/vinnye/rondo.html"
       },
       {
         "field": "origin",
@@ -42740,14 +42589,6 @@
         "quote": "Žilavka erbringt mittelschwere, gelb-grünliche, alkoholstarke (12 bis 14 %), säurebetonte (5 bis 6 g/l Gesamtsäure) Weißweine",
         "value": "high",
         "sourceUrl": "https://de.wikipedia.org/wiki/%C5%BDilavka"
-      },
-      {
-        "field": "sweetness",
-        "quote": "",
-        "value": "dry",
-        "factOnly": true,
-        "publisher": "House of Townend",
-        "sourceUrl": "https://www.houseoftownend.com/wines/grape/zilavka"
       }
     ],
     "id": "zilavka",
@@ -42834,10 +42675,7 @@
         "url": "https://en.wikipedia.org/wiki/%C5%BDilavka"
       }
     },
-    "sweetness": {
-      "from": "dry",
-      "to": "dry"
-    },
+    "sweetness": null,
     "synonyms": [
       {
         "name": "Mostarska",
@@ -51997,11 +51835,6 @@
             "producer": "Bolero & Co.",
             "sourceUrl": "https://www.winesgeorgia.com/label/sabado-mtsvane-dry-white-2018/",
             "wine": "Sabado Mtsvane"
-          },
-          {
-            "producer": "Vazisubani Estate",
-            "sourceUrl": "https://vazisubaniestate.ge/product/kakhuri-mtsvane-qvevri/",
-            "wine": "Kakhuri Mtsvane Qvevri"
           }
         ]
       },
@@ -52061,31 +51894,6 @@
         ]
       },
       {
-        "basis": "producers",
-        "factOnly": true,
-        "field": "pairings",
-        "quote": "",
-        "sourceUrl": "https://giuaani.ge/product/mtsvane-qvevri/",
-        "value": "seafood",
-        "wines": [
-          {
-            "producer": "Giuaani",
-            "sourceUrl": "https://giuaani.ge/product/mtsvane-qvevri/",
-            "wine": "Mtsvane Qvevri"
-          },
-          {
-            "producer": "Rtvelisi",
-            "sourceUrl": "https://rtvelisi.com/mtsvane-qvevri-amber-dry",
-            "wine": "Mtsvane Qvevri"
-          },
-          {
-            "producer": "Vazisubani Estate",
-            "sourceUrl": "https://vazisubaniestate.ge/product/kakhuri-mtsvane-qvevri/",
-            "wine": "Kakhuri Mtsvane Qvevri"
-          }
-        ]
-      },
-      {
         "field": "body",
         "quote": "",
         "value": "medium",
@@ -52110,8 +51918,7 @@
       "poultry",
       "fish",
       "pork",
-      "cheese",
-      "seafood"
+      "cheese"
     ],
     "prominence": 9,
     "regions": [
@@ -59035,14 +58842,6 @@
         "place": "islas del Egeo y Creta"
       },
       {
-        "field": "tannin",
-        "quote": "",
-        "value": "high",
-        "factOnly": true,
-        "publisher": "vinograd.info",
-        "sourceUrl": "https://vinograd.info/sorta/vinnye/tsumbrena-mavri.html"
-      },
-      {
         "field": "origin",
         "quote": "Country of origin of prime varieties, Mandilaria: Greece",
         "sourceUrl": "https://doi.org/10.25909/32870405.v1",
@@ -59179,7 +58978,7 @@
         "source": "article"
       }
     ],
-    "tannin": "high",
+    "tannin": null,
     "wikidataId": "Q384968",
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Mandilaria"
   },

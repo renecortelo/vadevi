@@ -8,6 +8,19 @@ has the reasons.
 
 ### The library
 
+- **Sources checked again against their terms and robots.txt**: every page
+  the grape cards cite was checked again. Five sources leave: Diccionario
+  del Vino (its robots.txt now refuses ClaudeBot), vinograd.info (it now
+  answers with an anti-bot challenge), House of Townend (its terms ask for
+  consent for any other use and forbid links past its home page, and the
+  card links to the page it read), the Institut d'Estudis Catalans' journal
+  (CC BY-NC-ND) and Sogrape's sheets (no public or commercial use). One more
+  winery, Vazisubani, was still counted in Mtsvane's pairings despite its
+  terms. Eleven facts go with them: Monica's acidity and alcohol, Touriga
+  Francesa's body and pairings, Sumoll's and Rondo's acidity, Mandilaria's
+  tannin, Encruzado and Žilavka dry, Treixadura's pairings, and seafood for
+  Mtsvane. Wines of Portugal joins the sources page.
+
 - **Four more facts for lesser-known grapes**: Parellada is dry (Vine&Wine),
   Ruché's tannins are low (Italy Abroad), Baga's alcohol is medium (Vine to
   Wine Circle), and Tinta Amarela pairs with fish, stews, white and red meat,

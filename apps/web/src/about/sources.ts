@@ -81,6 +81,13 @@ export const sources: Source[] = [
   },
   {
     group: "texts",
+    name: "Wines of Portugal (ViniPortugal), «Grape varieties»",
+    terms: "factOnly",
+    url: "https://winesofportugal.com/en/portuguese-wines/grape-varieties/",
+    what: "traits",
+  },
+  {
+    group: "texts",
     name: "Wines of Germany (Deutsches Weininstitut en el Reino Unido), German grape varieties",
     terms: "factOnly",
     url: "https://winesofgermany.co.uk/grape/dornfelder/",
@@ -95,7 +102,7 @@ export const sources: Source[] = [
   },
   {
     group: "texts",
-    name: "Las guías de uvas de los comerciantes: The Wine Society, Weinfreunde, Vinissimus, Mövenpick Wein, Vinatis, BurdiVino, Martel, House of Townend, Martinez Wines, Baur au Lac Vins, Indigene Wines, Enotria&Coe, Italy Abroad y Tannico (la página de la tienda sobre la uva misma, no la ficha de un vino; cada una enlazada en la ficha de la uva)",
+    name: "Las guías de uvas de los comerciantes: The Wine Society, Weinfreunde, Vinissimus, Mövenpick Wein, Vinatis, BurdiVino, Martel, Martinez Wines, Baur au Lac Vins, Indigene Wines, Enotria&Coe, Italy Abroad y Tannico (la página de la tienda sobre la uva misma, no la ficha de un vino; cada una enlazada en la ficha de la uva)",
     terms: "factOnly",
     url: "https://www.weinfreunde.de/c/rebsorte/cinsault/",
     what: "traits",
@@ -119,13 +126,6 @@ export const sources: Source[] = [
     name: "Club de Catas Torrejón, fichas de uvas: solo el dato (maridajes, cuerpo), con su enlace",
     terms: "factOnly",
     url: "https://catastorrejon.eu/uvas-inicio/uvas/",
-    what: "traits",
-  },
-  {
-    group: "texts",
-    name: "vinograd.info, ampelografía en ruso (permite citar con enlace): solo el dato, con su enlace",
-    terms: "factOnly",
-    url: "https://vinograd.info/sorta/vinnye/rondo.html",
     what: "traits",
   },
   {
@@ -259,13 +259,6 @@ export const sources: Source[] = [
     name: "AIS Lombardia (Associazione Italiana Sommelier), revista ViniPlus: artículos sobre una uva (cada uno enlazado en la ficha de la uva)",
     terms: "factOnly",
     url: "https://www.aislombardia.it/media2/libreria/allegati/ViniPlus24_specialeVitigni_Croatina.pdf",
-    what: "traits",
-  },
-  {
-    group: "texts",
-    name: "Institut d'Estudis Catalans, Dossiers Agraris: «Descripció del tast de vins elaborats amb la varietat sumoll»",
-    terms: "factOnly",
-    url: "https://revistes.iec.cat/index.php/DA/article/view/78875",
     what: "traits",
   },
   {
