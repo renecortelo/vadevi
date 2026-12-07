@@ -48,6 +48,21 @@ const furmint = {
   aromas: ["plum"],
   body: "high" as const,
   evidence: [
+    // Two sources that disagree on its acidity: no value, and it says so.
+    {
+      basis: "disputed" as const,
+      field: "acidity",
+      quote: "",
+      sourceUrl: "https://en.wikipedia.org/wiki/Furmint",
+      value: "high",
+    },
+    {
+      basis: "disputed" as const,
+      field: "acidity",
+      quote: "",
+      sourceUrl: "https://example.org/furmint-medium",
+      value: "medium",
+    },
     {
       field: "summary",
       quote: "Furmint is a white grape.",
@@ -277,6 +292,13 @@ describe("Vicenç with the wine library", () => {
     expect(profile?.text).toContain("body high (said of the wine of Tokaj)");
     const aromas = seen.find((statement) => statement.id === "library-furmint-aromas");
     expect(aromas?.text).toContain("(said of the wine of Tokaj)");
+    // Where its sources disagree, it says so — as the card does — citing each.
+    const disputed = seen.find((statement) => statement.id === "library-furmint-disputed-acidity");
+    expect(disputed?.text).toContain("its sources disagree on its acidity: high, medium");
+    expect(disputed?.sourceIds).toHaveLength(2);
+    expect(response?.data.citations.map((source) => source.canonicalUrl)).toEqual(
+      expect.arrayContaining(["https://example.org/furmint-medium"]),
+    );
     expect(profile?.text).toContain("alcohol high");
     const paper = response?.data.citations.find(
       (source) => source.canonicalUrl === "https://doi.org/10.0000/furmint",

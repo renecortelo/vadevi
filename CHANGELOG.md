@@ -8,6 +8,12 @@ has the reasons.
 
 ### The library
 
+- **Vicenç says where the sources disagree**: a grape's acidity or tannin
+  its sources contradict on was left out of his answer, while the card said
+  «the sources disagree». He now says so too, with what each source says and
+  each cited. And he answers about the grape asked: «Listán negro» brought
+  Palomino along (also called Listán), and «Nerello Mascalese», Frappato.
+
 - **Vicenç says where a grape's aromas come from when they are one place's**:
   aromas read from one place's wine — Elbling's from the Moselle in
   Luxembourg, Mandilaria's from the Aegean islands — were given as the
@@ -787,6 +793,10 @@ has the reasons.
   card fact given and cited to its own source.
 
 ### Maintenance
+
+- **Vicenç's question bank runs in `pnpm check`**, so on every push and in
+  CI: some 450 questions in about seven seconds, every measure at 100 %
+  (`docs/assistant-evaluation.md`).
 
 - **Nothing is named after the phase it was built in any more**: the offline
   module for events and deep tastings was `offline/phase3.ts` and is

@@ -80,6 +80,12 @@ async function namedIn(
   message: string,
   entityType: "grape" | "region" | "style",
   limit: number,
+  /**
+   * Leave out what was found only by a name that is part of a longer name
+   * also found: «Listán negro» names Listán Negro, not Palomino (also called
+   * Listán) as well; «Nerello Mascalese», not Frappato (also called Nerello).
+   */
+  longestOnly = false,
 ): Promise<string[]> {
   const phrases = phrasesOf(message);
   if (phrases.length === 0) return [];
@@ -92,28 +98,39 @@ async function namedIn(
     chunks.map((chunk) =>
       database
         .prepare(
-          `SELECT entity_id AS id, max(length(normalized_name)) AS matched,
-            max(CASE WHEN kind = 'primary' THEN length(normalized_name) ELSE 0 END) AS own
+          `SELECT DISTINCT entity_id AS id, normalized_name AS name, kind
           FROM kb_names INDEXED BY idx_kb_names_lookup
-          WHERE normalized_name IN (${chunk.map(() => "?").join(", ")}) AND entity_type = ?
-          GROUP BY entity_id`,
+          WHERE normalized_name IN (${chunk.map(() => "?").join(", ")}) AND entity_type = ?`,
         )
         .bind(...chunk, entityType),
     ),
   );
-  // The longest name matched first; on a tie, the one whose own name it is —
-  // «Sauvignon vert» is Sauvignon vert's name, and only a synonym of Muscadelle.
-  const best = new Map<string, { matched: number; own: number }>();
+  // Every name each entity was found by. The longest first; on a tie, the one
+  // whose own name it is — «Sauvignon vert» is Sauvignon vert's name, and only
+  // a synonym of Muscadelle.
+  const best = new Map<string, { matched: number; names: string[]; own: number }>();
   for (const result of results) {
-    for (const row of result.results as { id: string; matched: number; own: number }[]) {
-      const known = best.get(row.id);
+    for (const row of result.results as { id: string; kind: string; name: string }[]) {
+      const known = best.get(row.id) ?? { matched: 0, names: [], own: 0 };
       best.set(row.id, {
-        matched: Math.max(known?.matched ?? 0, row.matched),
-        own: Math.max(known?.own ?? 0, row.own),
+        matched: Math.max(known.matched, row.name.length),
+        names: [...known.names, row.name],
+        own: row.kind === "primary" ? Math.max(known.own, row.name.length) : known.own,
       });
     }
   }
+  // Left out with `longestOnly`: an entity every one of whose names is part of
+  // a longer name another entity was found by.
+  const inside = (name: string, id: string) =>
+    [...best].some(
+      ([other, entry]) =>
+        other !== id &&
+        entry.names.some(
+          (longer) => longer.length > name.length && ` ${longer} `.includes(` ${name} `),
+        ),
+    );
   return [...best.entries()]
+    .filter(([id, entry]) => !longestOnly || !entry.names.every((name) => inside(name, id)))
     .sort(
       (left, right) =>
         right[1].matched - left[1].matched ||
@@ -127,10 +144,11 @@ async function namedIn(
 /**
  * The grapes named anywhere in a sentence — "¿a qué huele un Ull de Llebre?"
  * finds Tempranillo — matched on whole words, the longest name first, so
- * "Pinot Noir" wins over a lone "Pinot".
+ * "Pinot Noir" wins over a lone "Pinot", and a grape found only by a name
+ * inside a longer one found too is left out.
  */
 export async function grapesMentionedIn(database: D1Database, message: string): Promise<string[]> {
-  return namedIn(database, message, "grape", 3);
+  return namedIn(database, message, "grape", 3, true);
 }
 
 /** One grape's card in the reader's language, English where theirs is missing. */

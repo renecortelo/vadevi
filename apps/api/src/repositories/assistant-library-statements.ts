@@ -222,6 +222,27 @@ export async function loadLibraryStatements(
         await citing(["color", "origin", "acidity", "tannin", "body", "alcohol", "sweetness"]),
       );
     }
+    // A field its sources contradict on: no value is given for it, and it is
+    // not left out either — the card says the sources disagree, and so does
+    // Vicenç, with what each says and each cited.
+    for (const field of ["acidity", "tannin", "body", "alcohol", "sweetness"] as const) {
+      const disputed = card.evidence.filter(
+        (entry) => entry.field === field && entry.basis === "disputed",
+      );
+      if (disputed.length === 0) continue;
+      const values = [...new Set(disputed.map((entry) => entry.value))];
+      await say(
+        `disputed-${field}`,
+        `its sources disagree on its ${field === "sweetness" ? "dryness or sweetness" : field}: ${values.join(", ")}, depending on the source`,
+        "researched",
+        // Each source as the others are cited: a figure read from wines, to them.
+        await Promise.all(
+          [...new Set(disputed.flatMap((entry) => citedWines(entry) ?? [entry.sourceUrl]))].map(
+            sourceFor,
+          ),
+        ),
+      );
+    }
     if (card.aromas.length > 0) {
       await say(
         "aromas",

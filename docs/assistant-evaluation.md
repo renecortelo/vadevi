@@ -2,10 +2,17 @@
 
 `pnpm eval:vicenc` asks Vicenç about the whole wine library and scores what
 it would hand the language model — the statements — so the score measures
-the app, not a model's phrasing. It runs apart from `pnpm check` (it loads
-every grape and asks some 450 questions in about five seconds), from
-`apps/api/eval/vicenc.eval.ts` with its own config
-(`apps/api/vitest.eval.config.ts`).
+the app, not a model's phrasing. It runs in `pnpm check` since 7 December
+2026, so on every push and in CI (it loads every grape and asks some 450
+questions in about seven seconds), from `apps/api/eval/vicenc.eval.ts` with
+its own config (`apps/api/vitest.eval.config.ts`).
+
+Since that day it also holds Vicenç to two rules the card already kept: a
+fact its sources contradict on is said as such — «its sources disagree on its
+acidity: low, medium» — with every one of those sources cited; and a grape
+found only by a name that is part of a longer name also found is left out
+(«Listán negro» is Listán Negro, not Palomino as well). A fact counts once,
+with the source the library keeps for it: the first, as `kb:load` stores it.
 
 ## What it asks and what it scores
 
@@ -19,6 +26,12 @@ every grape and asks some 450 questions in about five seconds), from
 | Every grape whose source gives pairings («¿Con qué marida el …?»)                                             | its source's dishes given and cited; the pairing rules' suggestion given as a suggestion, uncited                                                                                                                                                                                                                                                                                                                                 | all                                          |
 
 ## Results
+
+7 December 2026, all at 100 %: 213 grapes found; 815 card facts given;
+every researched statement cited; every citation credited to its own
+source; every fact's own source among the citations. Before the day's fixes,
+812 of 815 facts (three aromas read from one place's wine, given as the
+grape's) and 3,252 of 3,303 sources (the contested fields, not said).
 
 24 October 2026 (the soil now at 2,543 names, the MAPA credited as itself):
 

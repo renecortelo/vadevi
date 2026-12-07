@@ -67,7 +67,12 @@ const pinotNoir = {
   prominence: 50,
   regions: [],
   summaries: {},
-  synonyms: [{ name: "Spätburgunder", source: "wikidata" as const }],
+  // «Llebre»: a name inside Tempranillo's «Ull de Llebre», for the test that a
+  // grape named only by part of another's name is left out.
+  synonyms: [
+    { name: "Spätburgunder", source: "wikidata" as const },
+    { name: "Llebre", source: "wikidata" as const },
+  ],
   wikidataId: "Q223701",
 };
 
@@ -186,6 +191,14 @@ describe("the wine library", () => {
       "tempranillo",
     ]);
     expect(await grapesMentionedIn(env.DB, "un spatburgunder alemán")).toEqual(["pinot-noir"]);
+    // A name inside a longer one also found names the longer one's grape alone:
+    // «Ull de Llebre» is Tempranillo, though «Llebre» alone is Pinot noir.
+    expect(await grapesMentionedIn(env.DB, "un Llebre")).toEqual(["pinot-noir"]);
+    // Both named in full: both found (an equal length orders them by id).
+    expect(await grapesMentionedIn(env.DB, "Ull de Llebre o Spätburgunder")).toEqual([
+      "pinot-noir",
+      "tempranillo",
+    ]);
     expect(await grapesMentionedIn(env.DB, "vinos de la casa")).toEqual([]);
   });
 

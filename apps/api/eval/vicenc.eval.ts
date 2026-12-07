@@ -27,6 +27,7 @@ import regionsSample from "./regions-sample.json";
  * grape library and asks some 450 questions).
  */
 const grapes = grapesFile as unknown as GrapeEntry[];
+const vocabulary = termsFile as unknown as Vocabulary;
 // A page that is not openly licensed is credited to who the card names — on
 // any grape's card: a reply about Goruli Mtsvane may cite Mtsvane Kakhuri's.
 const named = new Map(
@@ -178,8 +179,21 @@ describe("Vicenç's question bank", () => {
       }
       // Every source a card fact comes from is among the citations.
       const citedUrls = new Set(data.citations.map((source) => source.canonicalUrl));
+      // One source per fact, the first, as the library keeps it (`library-sql.ts`,
+      // «the first wins»): a second source for the same fact never reaches the
+      // card, so Vicenç cannot cite it. Listán Negro's «cheese» is the blog's.
+      const kept = new Set<string>();
       for (const entry of grape.evidence) {
         if (entry.field === "synonyms" || entry.field === "regions") continue;
+        const fact = `${entry.field}:${
+          entry.field === "aromas" || entry.field === "pairings"
+            ? (vocabulary[entry.field === "aromas" ? "aroma" : "pairing"].variants[
+                entry.value.toLowerCase()
+              ] ?? entry.value.toLowerCase())
+            : entry.value
+        }`;
+        if (kept.has(fact)) continue;
+        kept.add(fact);
         // A fact taken from wines is cited to the first three that bear it;
         // one read from the sheets' figures (alcohol, residual sugar), to the
         // first three that reach its level.
