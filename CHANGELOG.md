@@ -8,6 +8,11 @@ has the reasons.
 
 ### The library
 
+- **Mavrud's acidity and Canaiolo's tannin**: Mavrud is a high-acid grape
+  (Mavrud Day), and Canaiolo's tannins are soft (Italy Abroad and
+  Quattrocalici agree). Syrah's acidity, among the best-known gaps, stays
+  empty: its sources say anything from low to high.
+
 - **Wineries' legal pages read, not just scanned**: the legal pages of all
   554 wineries the cards cite were found from their home pages and read for
   bans on robots, mining or commercial use. Weingut Lamberth and Leopard's
@@ -381,6 +386,11 @@ has the reasons.
 - **A grape's card names its colour and its origin on two lines.**
 
 ### Logging a wine
+
+- **A spoken note keeps everything said of the nose**: when the nose came up
+  twice in a note ("smells of red fruit… it has a mineral, spicy nose"), only
+  the first reached the form. Every time it was said now does, up to where
+  the mouth or another subject begins, and "al gusto" starts the mouth.
 
 - **The glass is chosen by its drawing**: a deep tasting's glass was a
   drop-down list; it is now a row of drawings, with four more glasses to

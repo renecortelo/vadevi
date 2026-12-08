@@ -319,6 +319,38 @@ describe("a spoken note's proposal", () => {
     expect(proposal.fields.palateText?.value).toBe("Taninos suaves. un final algo largo");
   });
 
+  it("keeps every sentence of the nose, not only the one the aromas came from", () => {
+    // Like a real note sent for review (14 November 2026), in words written
+    // for the test: a run-on transcript, the nose said twice, and the model's
+    // aromas taken from the first time only.
+    const text =
+      "Estoy catando el vino Peña Clara, da olor a frutas negras, es del año 2022 " +
+      "y tiene 13% de alcohol Tiene un olor herbal Ahumado, especiado Y bueno, al gusto " +
+      "con cuerpo ligero y taninos suaves";
+    const proposal = acceptProposal(
+      {
+        fields: [
+          { certain: true, name: "wineName", quote: "el vino Peña Clara", value: "Peña Clara" },
+          {
+            certain: true,
+            name: "aromas",
+            quote: "da olor a frutas negras",
+            value: ["frutas negras"],
+          },
+          { certain: true, name: "tanninLevel", quote: "taninos suaves", value: 2 },
+        ],
+        wineCount: 1,
+      },
+      text,
+      today,
+    );
+    // Up to where another subject ("es del año") or the mouth ("al gusto")
+    // begins, and without the filler before it ("Y bueno").
+    expect(proposal.fields.noseText?.value).toBe(
+      "olor a frutas negras. olor herbal Ahumado, especiado",
+    );
+  });
+
   it("counts the tasting's day from the words that say it, in every language", () => {
     // Saturday 17 October 2026.
     const saturday = "2026-10-17";

@@ -35319,7 +35319,7 @@
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Palomino_(grape)"
   },
   {
-    "acidity": null,
+    "acidity": "high",
     "alcohol": "high",
     "aromas": [
       "grape"
@@ -35407,6 +35407,14 @@
         "field": "pairings",
         "quote": "",
         "value": "game",
+        "factOnly": true,
+        "publisher": "International Mavrud Day (Bulgarian Association of Wine Professionals)",
+        "sourceUrl": "https://mavrudday.com/en/kombinaciya-s-hrana"
+      },
+      {
+        "field": "acidity",
+        "quote": "",
+        "value": "high",
         "factOnly": true,
         "publisher": "International Mavrud Day (Bulgarian Association of Wine Professionals)",
         "sourceUrl": "https://mavrudday.com/en/kombinaciya-s-hrana"
@@ -41655,6 +41663,14 @@
             "wine": "Canaiolo 100"
           }
         ]
+      },
+      {
+        "field": "tannin",
+        "quote": "",
+        "value": "low",
+        "factOnly": true,
+        "publisher": "Italy Abroad",
+        "sourceUrl": "https://www.italyabroad.com/grapes/canaiolo-nero"
       }
     ],
     "id": "canaiolo",
@@ -41810,7 +41826,7 @@
         "source": "article"
       }
     ],
-    "tannin": null,
+    "tannin": "low",
     "wikidataId": "Q991096",
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Canaiolo"
   },

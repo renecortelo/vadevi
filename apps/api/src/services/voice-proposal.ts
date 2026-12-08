@@ -757,7 +757,18 @@ export function acceptProposal(raw: unknown, transcript: string, today: string):
   // them out in both real notes of 18 October 2026.
   const aromas = proposal.fields.aromas;
   if (proposal.fields.noseText === undefined && aromas !== undefined) {
-    proposal.fields.noseText = { quote: aromas.quote, status: aromas.status, value: aromas.quote };
+    // Every sentence of the nose, not only the one the aromas came from.
+    const said = secondAt === null ? noseInTheirWords(transcript) : [];
+    const heardAromas = comparable(aromas.quote);
+    const covers = (text: string) =>
+      heardAromas.includes(comparable(text)) || comparable(text).includes(heardAromas);
+    const nose = said.some(covers) ? said : [aromas.quote, ...said.filter((text) => !covers(text))];
+    const text = nose.join(". ");
+    proposal.fields.noseText = {
+      quote: text.slice(0, 300),
+      status: aromas.status,
+      value: text.slice(0, 2_000),
+    };
   }
   const mouth = (
     ["sweetness", "acidity", "tanninLevel", "body", "finishLength", "palateTexture"] as const
@@ -835,7 +846,7 @@ const swirled =
   /\b(al remover|al moverlo|al mover la copa|tras remover|despues de remover|removiendo|al agitar|after swirling|when swirled|once swirled|swirling|en remenar|despres de remenar|en agitant|apres agitation|dopo averlo ruotato|ruotando|nach dem schwenken|geschwenkt|na het walsen|na walsen|ao agitar|depois de agitar)\b/;
 /** The mouth begins: the swirled nose ends there. */
 const toTheMouth =
-  /\b(en boca|en la boca|de boca|al probarlo|(?:luego |ahora )?vamos a probarlo|lo pruebo|in the mouth|on the palate|tasting it|en bouche|in bocca|im mund|am gaumen|in de mond|na boca|al paladar)\b/;
+  /\b(en boca|en la boca|de boca|al gusto|en el paladar|al probarlo|(?:luego |ahora )?vamos a probarlo|lo pruebo|in the mouth|on the palate|tasting it|en bouche|in bocca|im mund|am gaumen|in de mond|na boca|al paladar)\b/;
 /** A taster tasting, before the wine's name: "estoy probando X, de la bodega Y". */
 const tastingVerb =
   /\b(?:estoy probando|probando|estoy tomando|tomando|estoy catando|catando|estoy bebiendo|bebiendo|i m tasting|tasting|i m drinking|drinking|je goute|je deguste|sto assaggiando|sto bevendo|ich probiere|ich trinke|ik proef|ik drink|estou a provar|estou provando|estic tastant|tastant)\s+(?:un |una |el |la |le |il |lo |o |a |the |an |een |ein |eine )?/;
@@ -987,6 +998,54 @@ function spanOf(text: string, folded: string): { end: number; start: number } | 
 }
 
 const findSaid = (text: string, folded: string) => spanOf(text, folded)?.start ?? -1;
+
+/** Smelling, said as such: what follows is what the nose found. */
+const smellWord =
+  /^(huele|huelen|huelo|olor|olores|aroma|aromas|nariz|olora|olors|aromes|nas|smell|smells|nose|odeur|odeurs|sent|profumo|profumi|profuma|odore|odori|naso|riecht|duft|dufte|geruch|nase|ruikt|geur|neus|cheira|cheiro|aromas)$/;
+/**
+ * Where what the nose found ends in a run-on note: another subject begins
+ * ("es del año", "tiene 14 % de alcohol"), as `comparable` writes it.
+ */
+const noseStops =
+  /^(es|son|tiene|tienen|tengo|esta|estan|ano|anada|cosecha|cuesta|vale|precio|grados|alcohol|botella|bodega|is|has|costs|price|year|vintage|degrees|est|coute|annee|millesime|costa|anno|annata|ist|hat|kostet|jahr|jahrgang|heeft|kost|jaar|tem|custa)$/;
+/** The mouth begins right here, at the start of these words. */
+const mouthStarts = new RegExp(`^(?:${toTheMouth.source})`);
+/** Words that only fill, left off the end of what the nose found. */
+const fillers = /^(y|e|i|o|and|et|und|en|bueno|pues|vale|well|so|alors|allora|also|dan)$/;
+
+/**
+ * Every place the taster spoke of the nose, in their words, up to where the
+ * mouth or another subject begins: "olor a frutos rojos" and, further on, "olor
+ * mineral, picoso, especiado" — the model gave only the first of them in a
+ * real note (14 November 2026), and the rest never reached the form.
+ */
+function noseInTheirWords(oneWine: string): string[] {
+  const found: string[] = [];
+  for (const sentence of oneWine.split(/(?<=[.;!?])\s+/)) {
+    const words = comparable(sentence).split(" ");
+    for (let at = 0; at < words.length; at += 1) {
+      if (!smellWord.test(words[at]!)) continue;
+      let end = at + 1;
+      while (
+        end < words.length &&
+        end - at < 15 &&
+        !noseStops.test(words[end]!) &&
+        !/\d/.test(words[end]!) &&
+        !smellWord.test(words[end]!) &&
+        !mouthStarts.test(words.slice(end, end + 4).join(" "))
+      ) {
+        end += 1;
+      }
+      while (end > at + 1 && fillers.test(words[end - 1]!)) end -= 1;
+      // A smell word with nothing after it ("tiene un buen aroma") found nothing.
+      if (end - at < 2) continue;
+      const span = spanOf(sentence, words.slice(at, end).join(" "));
+      if (span !== null) found.push(sentence.slice(span.start, span.end));
+      at = end - 1;
+    }
+  }
+  return found;
+}
 
 /**
  * The few words around the first that `keyword` finds, as said: a level read
