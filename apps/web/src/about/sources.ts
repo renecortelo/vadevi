@@ -565,6 +565,13 @@ export const sources: Source[] = [
   },
   {
     group: "figures",
+    terms: "factOnly",
+    name: "Deutsches Weininstitut, «Deutscher Wein Statistik 2025/2026»: la superficie de 2024 de las 13 regiones vinícolas alemanas, cifras de Destatis (solo el dato, con su enlace)",
+    url: "https://www.deutscheweine.de/fileadmin/DWI/News_Medien/Publikationen/Deutscher_Wein_Statistik/Statistik_2025.pdf",
+    what: "areas",
+  },
+  {
+    group: "figures",
     credit: "STATISTIK AUSTRIA",
     terms: "extract",
     name: "Statistik Austria",

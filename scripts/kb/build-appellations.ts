@@ -2042,6 +2042,12 @@ const webFigures: Record<
         tonnes?: boolean;
         by: string;
         quote: string;
+        /**
+         * An official figure this one takes the place of, when newer: the
+         * German Wine Institute's 2024 areas, Destatis's own (the Institute
+         * reprints them), over the 2022 ones Destatis published openly.
+         */
+        replaces?: "destatis";
         sourceUrl: string;
         volume: string;
         year: string | null;
@@ -2055,7 +2061,16 @@ let fromBodies = 0;
 for (const entry of entries) {
   for (const field of ["planted", "production"] as const) {
     const figure = webFigures[entry.id]?.[field];
-    if (figure === undefined || entry.figures?.[field]) continue;
+    if (figure === undefined) continue;
+    const official = entry.figures?.[field];
+    const newer =
+      official !== null &&
+      official !== undefined &&
+      figure.replaces !== undefined &&
+      official.publisher === figure.replaces &&
+      Number(figure.year) > Number(official.year);
+    if (official && !newer) continue;
+    if (newer) destatis -= 1;
     const page = resolve(".kb-cache/web", `${figure.volume}.txt`);
     const flat = (text: string) => text.replace(/\s+/g, " ").toLowerCase();
     const written = (amount: number) => [

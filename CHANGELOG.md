@@ -8,6 +8,12 @@ has the reasons.
 
 ### The library
 
+- **Germany's wine regions with their 2024 vineyard area**: the 13 regions
+  showed Destatis's 2022 areas. Destatis now gives them by region only behind
+  a login, so the 2024 ones come from the German Wine Institute's «Deutscher
+  Wein Statistik 2025/2026», which reprints Destatis's figures (Rheinhessen
+  27,671 ha, Mosel 8,445 ha…), each with its link.
+
 - **Mavrud's acidity and Canaiolo's tannin**: Mavrud is a high-acid grape
   (Mavrud Day), and Canaiolo's tannins are soft (Italy Abroad and
   Quattrocalici agree). Syrah's acidity, among the best-known gaps, stays

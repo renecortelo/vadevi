@@ -681,7 +681,13 @@ kb:fetch-it-regional-figures`): CC BY 4.0, credited «Fonte: ARTEA – Regione
   (press release no. 105, 30 March 2026) for production, and «Rebflächen 2022»
   (`de-anbaugebiete-figures.json`): its publications allow reproduction and
   distribution, in part too, with the source named; each of the 13
-  Anbaugebiete shows its planted area with the year and a link.
+  Anbaugebiete shows its planted area with the year and a link. Destatis now
+  gives the area by Anbaugebiet only in GENESIS-Online, behind a login; its
+  free 2025 report goes no further than the states. So the 2024 areas come
+  from the **German Wine Institute's** «Deutscher Wein Statistik 2025/2026»
+  (table 3, Destatis's figures; the site limits only copies), as the fact
+  alone with a link (`web-region-figures.json`, `replaces: "destatis"`); a
+  build without those pages (`KB_WEB=0`) keeps the open 2022 ones.
 
 - **Argentina's Instituto Nacional de Vitivinicultura (INV)**, «Informe anual
   de superficie 2025» (`ar-ig-figures.json`): published on argentina.gob.ar
