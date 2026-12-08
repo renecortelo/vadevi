@@ -27,9 +27,15 @@ export function MemoryCards({
     <div className="wine-card-grid">
       {wines.map((wine) => (
         <article className="wine-card" key={wine.id}>
+          {/* The picture opens the wine too, for a finger or a pointer. For a
+              keyboard or a screen reader it would be a third stop to the same
+              place — the name below and «Evidence» already go there — and it
+              was announced as «Evidence» while it showed the wine's name
+              (P32, R-02; WCAG 2.5.3), so it is left out of both. */}
           <Link
-            aria-label={t("evidence.openAction")}
+            aria-hidden="true"
             className="wine-card__image"
+            tabIndex={-1}
             to={`/wines/${wine.id}/evidence`}
           >
             {wine.mediaId === null ? (

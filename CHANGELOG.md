@@ -393,6 +393,11 @@ has the reasons.
 
 ### Logging a wine
 
+- **A wine's card is read once, by its name**: its picture was a link a
+  screen reader announced as «Evidence» while it showed the wine's name, and
+  a third stop for the keyboard to the page the name and the «Evidence»
+  button already open. It still opens the wine for a finger or a pointer.
+
 - **Nothing you move to hides behind the bars at the bottom**: on a phone, a
   field reached with Tab could end under the navigation (a select on the
   wishlist kept 14 px in sight), and in a deep tasting under its bar of
