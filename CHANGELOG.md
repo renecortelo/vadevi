@@ -393,6 +393,11 @@ has the reasons.
 
 ### Logging a wine
 
+- **Nothing you move to hides behind the bars at the bottom**: on a phone, a
+  field reached with Tab could end under the navigation (a select on the
+  wishlist kept 14 px in sight), and in a deep tasting under its bar of
+  actions. The page now leaves room for both and scrolls just enough.
+
 - **A spoken note keeps everything said of the nose**: when the nose came up
   twice in a note ("smells of red fruit… it has a mineral, spicy nose"), only
   the first reached the form. Every time it was said now does, up to where

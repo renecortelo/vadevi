@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router";
 import { useTranslation } from "react-i18next";
 
+import { useKeepFocusVisible } from "../lib/keep-focus-visible";
 import { useViewTransition } from "../motion/useViewTransition";
 import { BackLink } from "../navigation/BackLink";
 import { SectionTabs } from "../navigation/SectionTabs";
@@ -33,6 +34,8 @@ export function AppShell() {
   const { t } = useTranslation();
   const transition = useViewTransition();
   const navigate = useNavigate();
+  // A field moved to never ends behind the bars at the bottom (R-01).
+  useKeepFocusVisible();
   // A new page opens at its top. It used to keep the last page's scroll, so a
   // wine opened from far down a list opened halfway down, its way back out of
   // sight. Going back keeps the browser's own place; a change of filter on the

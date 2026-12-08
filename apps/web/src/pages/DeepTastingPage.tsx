@@ -16,6 +16,7 @@ import { VoiceNote } from "../components/VoiceNote";
 import { type DeepTastingDraft, offlineDatabase, type SyncConflict } from "../offline/database";
 import { deepTastingChangedEvent } from "../offline/events";
 import { useOfflineSync } from "../offline/OfflineSyncContext";
+import { useStickySize } from "../lib/sticky-size";
 import {
   deepDraftId,
   deepNoteToRequest,
@@ -95,6 +96,9 @@ export function DeepTastingPage() {
   // into view whenever the step changes, but not on the first render, which is
   // already at the top and should not lurch.
   const stepTopRef = useRef<HTMLElement>(null);
+  // The bar of actions stays on screen; a field moved to stops above it (R-01).
+  const actionsRef = useRef<HTMLElement>(null);
+  useStickySize(actionsRef, "--sticky-actions-size");
   const firstStepRender = useRef(true);
   useEffect(() => {
     if (firstStepRender.current) {
@@ -495,7 +499,7 @@ export function DeepTastingPage() {
 
       {section[step]}
 
-      <footer className="tasting-actions">
+      <footer className="tasting-actions" ref={actionsRef}>
         <p className="local-save-state" role="status">
           {saved ? t(`sync.${status}`) : t("tasting.autosave")}
         </p>

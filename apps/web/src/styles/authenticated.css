@@ -182,6 +182,29 @@
   z-index: 10;
 }
 
+/*
+  What stays on screen at the bottom: on a phone the bar above, and in a deep
+  tasting its bar of actions (measured by the page, `useStickySize`). A field
+  the reader moves to, by Tab or by tapping, stops above both instead of
+  behind them (WCAG 2.2, 2.4.11; P32, R-01: a select on the wishlist was left
+  with 14 px showing). From 760 px the bar is a column at the side.
+*/
+:root {
+  --bottom-nav-size: 0px;
+}
+
+@media (max-width: 759px) {
+  :root {
+    --bottom-nav-size: 4.25rem;
+  }
+}
+
+html {
+  scroll-padding-block-end: calc(
+    var(--bottom-nav-size) + var(--sticky-actions-size, 0px) + var(--space-3)
+  );
+}
+
 .nav-icon {
   block-size: 2.15rem;
   flex: 0 0 auto;
