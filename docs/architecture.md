@@ -45,3 +45,13 @@ After Phase 6, the open wine library and voice tastings:
 - the library belongs to no Space and holds nothing about any reader; the reader's own wines link to it by id (a grape, a registered name), so deleting a Space never touches it
 - the wheels of aromas, colours and pairings are views over the library's vocabulary and the pairing rules (`docs/pairing-rules.md`), each rule quoting an open source
 - a voice tasting sends audio to the configured speech provider only on the reader's action and keeps none of it; the transcript fills the form for the reader to confirm, and a note is kept for review only when the reader sends it, for thirty days (`docs/privacy-review-voice-tasting.md`)
+
+The technical quality round of November and December 2026 (P29) settled a few boundaries more:
+
+- every API path the web app asks for is built by one tagged template, `apiPath` in `apps/web/src/services/api.ts`, which encodes each value and refuses an empty, `.` or `..` segment; a lint rule forbids writing `/api/v1` anywhere else, so no screen can build a path by hand
+- each API request writes one log line (`apps/api/src/middleware/request-metrics.ts`) that names its account only by a pseudonym (a hash of the uid) and a refusal by its code; a server error is logged as an error and a forbidden request (403) as a warning, so the platform's alerts catch them (`docs/self-hosting.md`)
+- a list's filters are written once, in `packages/domain/src/wine-filters.ts`, and applied the same way by the server and by the offline copy on the phone
+- of several open tabs, one at a time refreshes the offline copy (`apps/web/src/offline/one-tab.ts`, through the browser's lock manager), and each tab refreshes once when it starts
+- the service worker precaches the interface in the language in use only, and keeps another language's catalogue when the reader switches to it (`apps/web/src/offline/cache-policy.ts`, `keep-catalogue.ts`)
+- styles are split three ways: `styles/global.css` for every screen, `styles/authenticated.css` loaded with the signed-in app, and one stylesheet beside each page (ADR-0002, amended)
+- a read that fails shows what failed and a way to try again, never an empty screen; and Vicenç's question bank (`docs/assistant-evaluation.md`) runs in `pnpm check`

@@ -435,7 +435,9 @@ Australian Bureau of Statistics' for Australian names still without one —
 each credited as «Licences» says. Last, where none of them gives a figure,
 the appellation's own body may (a consorzio, a regulatory council, an
 interprofession), on a page that is not openly licensed, under the
-operator's rule of the fact alone: `data/kb/web-region-figures.json`
+operator's rule of the fact alone (and one such figure replaces an official
+one only when it is newer and says whose it is: the German Wine Institute's
+2024 areas, which are Destatis's, `replaces: "destatis"`): `data/kb/web-region-figures.json`
 (private; the public mirror leaves it out) holds the sentence, checked word
 for word against our copy of the page and holding the figure, and the card
 shows the figure and who gives it, linked, never the sentence (Roero and
@@ -514,7 +516,9 @@ Every few months, or when a register announces a name:
 
 The figures follow their publishers' calendars: Spain's Ministry publishes
 each campaign's PDO report the following year, France's customs and the INV
-their harvest and area reports in spring, Destatis its production in March;
+their harvest and area reports in spring, Destatis its production in March
+and the German Wine Institute its «Deutscher Wein Statistik», with the
+regions' areas of the year before, in December;
 the University of Adelaide revises its database every few years
 (`pnpm kb:read-adelaide` after downloading its files again). A new report
 is transcribed into its file, the atlas rebuilt, and `pnpm kb:score` read
