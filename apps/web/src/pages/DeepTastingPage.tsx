@@ -107,6 +107,12 @@ export function DeepTastingPage() {
     }
     const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     stepTopRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    // The whole form below changed: the focus goes to the new step's title, so
+    // a screen reader says where the reader now is instead of staying on the
+    // button that brought them (P32, R-03). The scroll is the line above's.
+    stepTopRef.current?.parentElement
+      ?.querySelector<HTMLElement>(".tasting-section__title")
+      ?.focus({ preventScroll: true });
   }, [step]);
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);

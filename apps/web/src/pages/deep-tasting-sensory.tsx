@@ -4,7 +4,12 @@ import { useTranslation } from "react-i18next";
 import { Dictate } from "../components/Dictate";
 import { colorFamiliesFor, hasTannin } from "./deep-tasting-fields";
 import { AromaWheel, HueWheel } from "./deep-tasting-wheels";
-import { DescriptorPicker, ScaleField, type SensoryStepProps } from "./deep-tasting-controls";
+import {
+  DescriptorPicker,
+  ScaleField,
+  type SensoryStepProps,
+  StepTitle,
+} from "./deep-tasting-controls";
 
 /**
  * The deep tasting's three steps of the senses (Q-02: split out of
@@ -22,7 +27,7 @@ export function AppearanceStep({
   const { t } = useTranslation();
   return (
     <fieldset className="form-section tasting-section">
-      <legend>{t("tasting.step.appearance")}</legend>
+      <StepTitle>{t("tasting.step.appearance")}</StepTitle>
       <p className="section-help">{t("tasting.help.appearance")}</p>
       {/* Two runs, as every step has: what the eye reads in the glass, then
             the cues worth keeping. */}
@@ -141,7 +146,7 @@ export function NoseStep({
   const { t } = useTranslation();
   return (
     <fieldset className="form-section tasting-section">
-      <legend>{t("tasting.step.nose")}</legend>
+      <StepTitle>{t("tasting.step.nose")}</StepTitle>
       <p className="section-help">{t("tasting.help.nose")}</p>
       {/* A nose changes between the pour and the swirl, so it is read twice —
             first as poured, then after swirling — and the cues come last. The
@@ -254,7 +259,7 @@ export function PalateStep({
   const { t } = useTranslation();
   return (
     <fieldset className="form-section tasting-section">
-      <legend>{t("tasting.step.palate")}</legend>
+      <StepTitle>{t("tasting.step.palate")}</StepTitle>
       <p className="section-help">{t("tasting.help.palate")}</p>
       {/* The bead is a sparkling wine's own dimension — how lively, how fine —
             so it is asked only there and never clutters a still wine. */}

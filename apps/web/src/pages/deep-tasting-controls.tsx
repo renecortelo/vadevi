@@ -12,6 +12,7 @@ import {
   type SupportedLocale,
   type TastingPhase,
 } from "@vadevi/i18n/runtime";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 
@@ -49,6 +50,21 @@ export type ContextStepProps = DeepTastingStepProps & {
   ) => void;
   updateContextFields: (fields: Partial<TastingContext>) => void;
 };
+
+/**
+ * A step's title: its fieldset's legend, and the page's second-level heading
+ * (the step's runs are h3 below it). It is where the focus goes when the step
+ * changes, so a screen reader says which step this is (P32, R-03 and R-06).
+ */
+export function StepTitle({ children }: { children: ReactNode }) {
+  return (
+    <legend>
+      <h2 className="tasting-section__title" tabIndex={-1}>
+        {children}
+      </h2>
+    </legend>
+  );
+}
 
 export function ScaleField({
   label,

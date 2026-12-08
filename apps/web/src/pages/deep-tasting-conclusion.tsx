@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Dictate } from "../components/Dictate";
 import { fromLocalDateTimeInput, toLocalDateTimeInput } from "../lib/local-date-time";
-import { type DeepTastingStepProps, ScaleField } from "./deep-tasting-controls";
+import { type DeepTastingStepProps, ScaleField, StepTitle } from "./deep-tasting-controls";
 
 /**
  * The deep tasting's conclusion: quality, readiness, the score and the
@@ -13,7 +13,7 @@ export function ConclusionStep({ draft, update }: DeepTastingStepProps) {
   const { t } = useTranslation();
   return (
     <fieldset className="form-section tasting-section">
-      <legend>{t("tasting.step.conclusion")}</legend>
+      <StepTitle>{t("tasting.step.conclusion")}</StepTitle>
       <p className="section-help">{t("tasting.help.conclusion")}</p>
       {/* The verdict, then what it was worth against what was expected, then
             the reader's own words. */}

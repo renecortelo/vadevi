@@ -5,7 +5,12 @@ import { VenuePicker } from "../components/VenuePicker";
 import { countryOptionsFor } from "../components/country-options";
 import { GlassPicker } from "../components/GlassPicker";
 import { useSession } from "../session/SessionContext";
-import { type ContextStepProps, ScaleField, type TastingContext } from "./deep-tasting-controls";
+import {
+  type ContextStepProps,
+  ScaleField,
+  StepTitle,
+  type TastingContext,
+} from "./deep-tasting-controls";
 
 /**
  * The deep tasting's context: when, where, with what, and how it was served
@@ -17,7 +22,7 @@ export function ContextStep({ draft, updateContext, updateContextFields }: Conte
   const spaceId = bootstrap.data.user.activeSpaceId;
   return (
     <fieldset className="form-section tasting-section">
-      <legend>{t("tasting.step.context")}</legend>
+      <StepTitle>{t("tasting.step.context")}</StepTitle>
       <p className="section-help">{t("tasting.help.context")}</p>
       {/* Four short runs rather than one ladder of thirty fields: the bottle
             and how it was served, the place, the room, and what was on the

@@ -375,6 +375,19 @@ html {
   padding: 0;
 }
 
+/* A deep tasting's step title is a heading inside its legend (R-03, R-06):
+   it looks as the legend did, and the focus that lands on it when the step
+   changes draws no ring unless a keyboard brought it. */
+.form-section > legend > .tasting-section__title {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+
+.tasting-section__title:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* A whole section that folds away. The summary stands in for the legend, so it
    carries the same display type, and a chevron says there is more below. */
 .form-section--collapsible > summary {

@@ -393,6 +393,11 @@ has the reasons.
 
 ### Logging a wine
 
+- **A deep tasting says which step you are on**: moving to the next step
+  replaced the whole form while the focus stayed on the button, so a screen
+  reader heard nothing. The new step's title now takes the focus, and it is a
+  heading between the page's title and the step's groups.
+
 - **A wine's card is read once, by its name**: its picture was a link a
   screen reader announced as «Evidence» while it showed the wine's name, and
   a third stop for the keyboard to the page the name and the «Evidence»
