@@ -664,7 +664,7 @@
     "wikipediaUrl": "https://en.wikipedia.org/wiki/Parellada"
   },
   {
-    "acidity": null,
+    "acidity": "high",
     "alcohol": "high",
     "aromas": [
       "red fruit"
@@ -765,6 +765,14 @@
         "quote": "Produce vinos de color intenso y graduación alcohólica alta.",
         "value": "high",
         "sourceUrl": "https://es.wikipedia.org/wiki/Sumoll"
+      },
+      {
+        "field": "acidity",
+        "quote": "",
+        "value": "high",
+        "factOnly": true,
+        "publisher": "Club de Catas Torrejón",
+        "sourceUrl": "http://catastorrejon.eu/sumoll/"
       }
     ],
     "id": "sumoll",
@@ -5667,7 +5675,7 @@
       "herbs",
       "spice"
     ],
-    "body": null,
+    "body": "high",
     "color": "red",
     "evidence": [
       {
@@ -5775,6 +5783,39 @@
         "sourceUrl": "https://de.wikipedia.org/wiki/Touriga_Franca"
       },
       {
+        "basis": "producers",
+        "factOnly": true,
+        "field": "pairings",
+        "quote": "",
+        "sourceUrl": "https://cdn.shopify.com/s/files/1/0539/1269/9064/files/FT_PACHECA_TOURIGA_FRANCESA_2019-1.pdf",
+        "value": "game",
+        "wines": [
+          {
+            "producer": "Quinta da Pacheca",
+            "sourceUrl": "https://cdn.shopify.com/s/files/1/0539/1269/9064/files/FT_PACHECA_TOURIGA_FRANCESA_2019-1.pdf",
+            "wine": "Pacheca Grande Reserva Touriga Francesa 2019"
+          },
+          {
+            "producer": "Quinta de Ventozelo",
+            "sourceUrl": "https://winehouseportugal.com/en/douro-wines-portugal/10275-quinta-ventozelo-touriga-franca-2019-red.html",
+            "wine": "Vinha da Serra Touriga Franca 2019"
+          },
+          {
+            "producer": "Herdade São Miguel",
+            "sourceUrl": "https://vinhosdoalentejo.pt/en/wines/detalhe/herdade-sao-miguel-touriga-franca",
+            "wine": "Herdade São Miguel Touriga Franca"
+          }
+        ]
+      },
+      {
+        "field": "body",
+        "quote": "",
+        "value": "high",
+        "factOnly": true,
+        "publisher": "Baur au Lac Vins",
+        "sourceUrl": "https://www.bauraulacvins.ch/en/touriga-franca-_content---1--833--11139710.html"
+      },
+      {
         "basis": "disputed",
         "factOnly": true,
         "field": "tannin",
@@ -5817,7 +5858,9 @@
       "pt": "Touriga Francesa"
     },
     "origin": "PT",
-    "pairings": [],
+    "pairings": [
+      "game"
+    ],
     "prominence": 7,
     "regions": [
       {
@@ -6413,6 +6456,14 @@
         ]
       },
       {
+        "field": "sweetness",
+        "quote": "",
+        "value": "dry",
+        "factOnly": true,
+        "publisher": "Quinta da Alameda",
+        "sourceUrl": "https://www.quintadaalameda.com/vinho-e-saber/encruzado-caracterizacao-completa-da-casta"
+      },
+      {
         "field": "origin",
         "quote": "Country of origin of prime varieties, Encruzado: Portugal",
         "sourceUrl": "https://doi.org/10.25909/32870405.v1",
@@ -6485,7 +6536,10 @@
         "url": "https://en.wikipedia.org/wiki/Encruzado"
       }
     },
-    "sweetness": null,
+    "sweetness": {
+      "from": "dry",
+      "to": "dry"
+    },
     "synonyms": [
       {
         "name": "Salgueirinho",

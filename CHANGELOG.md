@@ -8,6 +8,14 @@ has the reasons.
 
 ### The library
 
+- **Four of the eleven facts back, from other sources**: Touriga Francesa
+  with game (a third winery, Herdade São Miguel, in the Alentejo
+  commission's catalogue) and its full body (Baur au Lac Vins), Encruzado dry
+  (Quinta da Alameda's page on the grape: under 1.5 g/l) and Sumoll's high
+  acidity (Club de Catas Torrejón). Monica, Rondo, Mandilaria, Treixadura,
+  Žilavka and Mtsvane's seafood stay empty: what was found were tasting
+  notes, importers' sheets or blends.
+
 - **Sources checked again against their terms and robots.txt**: every page
   the grape cards cite was checked again. Five sources leave: Diccionario
   del Vino (its robots.txt now refuses ClaudeBot), vinograd.info (it now
