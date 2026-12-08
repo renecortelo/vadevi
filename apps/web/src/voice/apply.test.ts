@@ -278,6 +278,25 @@ describe("the tasting words a spoken note names", () => {
     );
     expect(heard.nose).toEqual(expect.arrayContaining(["sweet.honey", "fruit.citrus.citrus"]));
   });
+
+  it("hears an aroma said as its adjective, and not heat as spice", () => {
+    const nose = (value: string) =>
+      heardDescriptors(
+        {
+          fields: { noseText: { quote: value, status: "explicit", value } },
+          region: null,
+          severalWines: false,
+        },
+        "es",
+        null,
+      ).nose;
+    // Like a real note (14 November 2026), in words written for the test.
+    expect(nose("olor herbal, ahumado, especiado")).toContain("spice.spice");
+    expect(nose("a bit spicy on the nose")).toContain("spice.spice");
+    expect(nose("würzig und dunkel")).toContain("spice.spice");
+    // «Picante» says heat, not spice.
+    expect(nose("un poco picante")).not.toContain("spice.spice");
+  });
 });
 
 describe("what a spoken note adds to a deep tasting since 19 October 2026", () => {

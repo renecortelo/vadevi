@@ -390,7 +390,9 @@ has the reasons.
 - **A spoken note keeps everything said of the nose**: when the nose came up
   twice in a note ("smells of red fruit… it has a mineral, spicy nose"), only
   the first reached the form. Every time it was said now does, up to where
-  the mouth or another subject begins, and "al gusto" starts the mouth.
+  the mouth or another subject begins, and "al gusto" starts the mouth. A
+  spice said as an adjective («especiado», «spicy», «würzig») now ticks
+  «Spice»; «picante» does not, as it speaks of heat.
 
 - **The glass is chosen by its drawing**: a deep tasting's glass was a
   drop-down list; it is now a row of drawings, with four more glasses to

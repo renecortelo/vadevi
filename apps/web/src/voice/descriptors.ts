@@ -23,6 +23,17 @@ const plain = (text: string) =>
 const sameWord = (a: string, b: string) =>
   a === b || a === `${b}s` || b === `${a}s` || a === `${b}es` || b === `${a}es`;
 
+/**
+ * Aromas a taster names by an adjective rather than the wheel's noun, in the
+ * app's languages as `plain` writes them: «olor mineral, especiado» in a real
+ * note (14 November 2026) found the mineral but not the spice. Only words that
+ * mean the aroma itself: not «picante» or «picoso», which say heat.
+ */
+const spokenAs: Readonly<Record<string, RegExp>> = {
+  spice:
+    / (especiad[oa]s?|especiat|especiats|especiades|spicy|epices?|epicees?|speziat[oaie]|wurzig\w*|kruidig\w*|condimentad[oa]s?) /,
+};
+
 function says(text: string, label: string): boolean {
   const words = plain(text).split(" ");
   const wanted = plain(label).split(" ");
@@ -68,12 +79,18 @@ export function heardDescriptors(
       )
       .map((descriptor) => descriptor.code);
   // The nose's aromas from the library's vocabulary too — the aroma wheel's
-  // («miel», «cítricos»), named in any of the app's languages.
+  // («miel», «cítricos»), named in any of the app's languages, or said as the
+  // adjective tasters use for them («especiado» for «especias»).
   const fromWheel = (text: string) =>
     aromaDescriptors
       .filter((aroma) => {
         const names = Object.values(aromaNames[aroma.term] ?? {});
-        return names.some((name) => says(text, name) || aromas.some((said) => says(said, name)));
+        const adjective = spokenAs[aroma.term];
+        return (
+          names.some((name) => says(text, name) || aromas.some((said) => says(said, name))) ||
+          (adjective !== undefined &&
+            [text, ...aromas].some((said) => adjective.test(` ${plain(said)} `)))
+        );
       })
       .map((aroma) => aroma.code);
   const nosed = [...new Set([...found("nose", nose), ...fromWheel(nose)])];
