@@ -8,6 +8,12 @@ has the reasons.
 
 ### The library
 
+- **Wineries' legal pages read, not just scanned**: the legal pages of all
+  554 wineries the cards cite were found from their home pages and read for
+  bans on robots, mining or commercial use. Weingut Lamberth and Leopard's
+  Leap forbid using their content for commercial purposes and leave.
+  Pinotage kept its high alcohol with a third winery, Kanonkop.
+
 - **Four of the eleven facts back, from other sources**: Touriga Francesa
   with game (a third winery, Herdade São Miguel, in the Alentejo
   commission's catalogue) and its full body (Baur au Lac Vins), Encruzado dry

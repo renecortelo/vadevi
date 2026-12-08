@@ -17180,12 +17180,6 @@
             "wine": "Rainstorm Pinot Noir"
           },
           {
-            "abv": 13.5,
-            "producer": "Leopard's Leap",
-            "sourceUrl": "https://www.leopardsleap.co.za/products/2019-culinaria-pinot-noir",
-            "wine": "-->"
-          },
-          {
             "abv": 13,
             "producer": "Mission Estate Winery",
             "sourceUrl": "https://www.missionestate.co.nz/products/estate-pinot-noir",
@@ -18936,12 +18930,6 @@
             "producer": "Weingut Frank Kühn",
             "sourceUrl": "https://kuehn-wein.de/produkt/riesling/",
             "wine": "Riesling"
-          },
-          {
-            "abv": 12,
-            "producer": "Weingut Lamberth",
-            "sourceUrl": "https://weingut-lamberth.de/products/2022-authental-riesling-trocken-1-5-l",
-            "wine": "2022 Authental Riesling Trocken 1 5 L"
           },
           {
             "abv": 12,
@@ -22227,11 +22215,6 @@
             "producer": "Goedverwacht",
             "sourceUrl": "https://goedverwacht.co.za/product/great-expectations-chenin-blanc/",
             "wine": "Great Expectations Chenin Blanc"
-          },
-          {
-            "producer": "Leopard's Leap",
-            "sourceUrl": "https://www.leopardsleap.co.za/products/2021-chenin-blanc",
-            "wine": "2021 Chenin Blanc"
           },
           {
             "producer": "Diemersfontein",
@@ -32583,34 +32566,6 @@
         ]
       },
       {
-        "basis": "producers-abv",
-        "factOnly": true,
-        "field": "alcohol",
-        "quote": "",
-        "sourceUrl": "https://boplaas.co.za/product/pinotage/",
-        "value": "high",
-        "wines": [
-          {
-            "abv": 14,
-            "producer": "Boplaas",
-            "sourceUrl": "https://boplaas.co.za/product/pinotage/",
-            "wine": "Pinotage"
-          },
-          {
-            "abv": 14.47,
-            "producer": "Botha",
-            "sourceUrl": "https://bothakelder.co.za/product/pinotage-2019/",
-            "wine": "Pinotage 2019"
-          },
-          {
-            "abv": 14.49,
-            "producer": "Leopard's Leap",
-            "sourceUrl": "https://www.leopardsleap.co.za/products/2022-special-edition-pinotage",
-            "wine": "2022 Special Edition Pinotage"
-          }
-        ]
-      },
-      {
         "basis": "producers",
         "factOnly": true,
         "field": "body",
@@ -32639,11 +32594,6 @@
             "wine": "De Waal Pinotage 2022"
           },
           {
-            "producer": "Leopard's Leap",
-            "sourceUrl": "https://www.leopardsleap.co.za/products/2025-pinotage",
-            "wine": "2025 Pinotage"
-          },
-          {
             "producer": "Alvi's Drift",
             "sourceUrl": "https://alvisdrift.co.za/products/icon-black-eagle-verreaux-pinotage",
             "wine": "Icon Black Eagle Verreaux Pinotage"
@@ -32652,6 +32602,34 @@
             "producer": "Windmeul",
             "sourceUrl": "https://windmeul.com/shop-wine/the-red-cellar-range/2024-pinotage/",
             "wine": "2024 Pinotage"
+          }
+        ]
+      },
+      {
+        "basis": "producers-abv",
+        "factOnly": true,
+        "field": "alcohol",
+        "quote": "",
+        "sourceUrl": "https://boplaas.co.za/product/pinotage/",
+        "value": "high",
+        "wines": [
+          {
+            "abv": 14,
+            "producer": "Boplaas",
+            "sourceUrl": "https://boplaas.co.za/product/pinotage/",
+            "wine": "Pinotage"
+          },
+          {
+            "abv": 14.47,
+            "producer": "Botha",
+            "sourceUrl": "https://bothakelder.co.za/product/pinotage-2019/",
+            "wine": "Pinotage 2019"
+          },
+          {
+            "abv": 14.63,
+            "producer": "Kanonkop",
+            "sourceUrl": "https://kanonkop.co.za/wp-content/uploads/2023/06/Pinotage-2021.pdf",
+            "wine": "Kanonkop Pinotage 2021"
           }
         ]
       },
@@ -45096,12 +45074,6 @@
             "wine": "Dornfelder Trocken"
           },
           {
-            "abv": 13.5,
-            "producer": "Weingut Lamberth",
-            "sourceUrl": "https://weingut-lamberth.de/products/2020-dornfelder-rotwein-trocken-1-5-l",
-            "wine": "2020 Dornfelder Rotwein Trocken 1 5 L"
-          },
-          {
             "abv": 12.5,
             "producer": "Weingut Eugen Spindler - Lindenhof",
             "sourceUrl": "https://www.spindler-lindenhof.de/wein-dornfelder-trocken-32-1.html",
@@ -48072,12 +48044,6 @@
             "producer": "Wein- & Sektgut Frank Höhn",
             "sourceUrl": "https://www.frank-hoehn.com/product-page/scheurebe",
             "wine": "Scheurebe"
-          },
-          {
-            "abv": 10,
-            "producer": "Weingut Lamberth",
-            "sourceUrl": "https://weingut-lamberth.de/products/2025-scheurebe-mild",
-            "wine": "2025 Scheurebe Mild"
           },
           {
             "abv": 12,
