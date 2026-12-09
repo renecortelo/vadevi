@@ -1579,14 +1579,12 @@
     },
     "title": "Données et confidentialité",
     "usageBody": "Uniquement des compteurs agrégés. Aucun nom de vin, note, message ou détail de compte n'est enregistré ici.",
-    "usageLimit": "Plafond quotidien",
+    "usageOf": "{{used}} sur {{limit}}",
+    "usageOff": "Non activées dans ce déploiement : {{list}}.",
     "usageMetric": "Capacité",
     "usageResets": "Les compteurs sont remis à zéro le {{date}}.",
-    "usageScope": "Portée",
-    "usageStatus": "État",
     "usageTitle": "Usage et budgets",
-    "usageUnavailable": "Le rapport d'usage n'est pas disponible pour le moment.",
-    "usageUsed": "Utilisé aujourd'hui"
+    "usageUnavailable": "Le rapport d'usage n'est pas disponible pour le moment."
   },
   "pwa": {
     "installTitle": "Installer Va de Vi",

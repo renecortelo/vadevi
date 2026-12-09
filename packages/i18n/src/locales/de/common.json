@@ -1579,14 +1579,12 @@
     },
     "title": "Daten und Datenschutz",
     "usageBody": "Nur aggregierte Zählwerte. Hier wird kein Weinname, keine Notiz, keine Nachricht und kein Kontodetail gespeichert.",
-    "usageLimit": "Tageslimit",
+    "usageOf": "{{used}} von {{limit}}",
+    "usageOff": "In dieser Installation nicht eingeschaltet: {{list}}.",
     "usageMetric": "Funktion",
     "usageResets": "Die Zähler werden am {{date}} zurückgesetzt.",
-    "usageScope": "Bereich",
-    "usageStatus": "Status",
     "usageTitle": "Nutzung und Budgets",
-    "usageUnavailable": "Der Nutzungsbericht ist derzeit nicht verfügbar.",
-    "usageUsed": "Heute genutzt"
+    "usageUnavailable": "Der Nutzungsbericht ist derzeit nicht verfügbar."
   },
   "pwa": {
     "installTitle": "Va de Vi installieren",

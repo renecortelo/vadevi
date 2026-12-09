@@ -1579,14 +1579,12 @@
     },
     "title": "Datos y privacidad",
     "usageBody": "Solo recuentos agregados. Aquí no se guarda ningún nombre de vino, nota, mensaje ni detalle de cuenta.",
-    "usageLimit": "Límite diario",
+    "usageOf": "{{used}} de {{limit}}",
+    "usageOff": "Sin activar en este despliegue: {{list}}.",
     "usageMetric": "Capacidad",
     "usageResets": "Los contadores se reinician el {{date}}.",
-    "usageScope": "Ámbito",
-    "usageStatus": "Estado",
     "usageTitle": "Uso y presupuestos",
-    "usageUnavailable": "El informe de uso no está disponible ahora mismo.",
-    "usageUsed": "Usado hoy"
+    "usageUnavailable": "El informe de uso no está disponible ahora mismo."
   },
   "pwa": {
     "installTitle": "Instala Va de Vi",

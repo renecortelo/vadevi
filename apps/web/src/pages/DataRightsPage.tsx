@@ -21,13 +21,13 @@ import {
   scheduleSpaceDeletion,
 } from "../services/data-rights";
 import { useSession } from "../session/SessionContext";
+import { usageRows } from "./usage-rows";
 
 const csvDatasets = ["wines", "tastings", "bottles", "purchases", "prices"] as const;
 type CsvDataset = (typeof csvDatasets)[number];
 
 type MediaChoice = { byteSize: number; id: string; kind: string };
 type SpaceOption = { id: string; name: string; role: string; type: string };
-type UsageCounter = UsageReportResponse["data"]["counters"][number];
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -285,36 +285,69 @@ export function DataRightsPage() {
                 research: usage.providers.researchProvider,
               })}
             </p>
-            <div
-              aria-label={t("dataRights.usageTitle")}
-              className="table-scroll table-scroll--compact"
-              role="region"
-              tabIndex={0}
-            >
-              <table>
+            {/* One row a capability this deployment has on, with what you and
+                everyone used of its daily cap, and its state only when it is
+                not simply within budget; the ones that are off in one line
+                below. It was a five-column table, two rows a capability, that
+                a phone cut at the cap and the state (P32, R-04). */}
+            {usageRows(usage.counters).some((row) => row.enabled) ? (
+              <table className="usage-table">
                 <thead>
                   <tr>
-                    <th>{t("dataRights.usageMetric")}</th>
-                    <th>{t("dataRights.usageScope")}</th>
-                    <th>{t("dataRights.usageUsed")}</th>
-                    <th>{t("dataRights.usageLimit")}</th>
-                    <th>{t("dataRights.usageStatus")}</th>
+                    <th scope="col">{t("dataRights.usageMetric")}</th>
+                    <th scope="col">{t("dataRights.scope.user")}</th>
+                    <th scope="col">{t("dataRights.scope.global")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {usage.counters.map((counter: UsageCounter) => (
-                    <tr key={`${counter.metric}:${counter.scope}`}>
-                      <td>{t(`dataRights.metric.${counter.metric}`)}</td>
-                      <td>{t(`dataRights.scope.${counter.scope}`)}</td>
-                      <td>{counter.used}</td>
-                      <td>{counter.limit}</td>
-                      <td>{t(`dataRights.budgetStatus.${counter.status}`)}</td>
-                    </tr>
-                  ))}
+                  {usageRows(usage.counters)
+                    .filter((row) => row.enabled)
+                    .map((row) => (
+                      <tr key={row.metric}>
+                        <th scope="row">{t(`dataRights.metric.${row.metric}`)}</th>
+                        {[row.user, row.global].map((counter, index) => (
+                          <td key={index}>
+                            {counter === undefined
+                              ? "—"
+                              : t("dataRights.usageOf", {
+                                  limit: counter.limit,
+                                  used: counter.used,
+                                })}
+                            {counter !== undefined && counter.status !== "ok" ? (
+                              <span className="usage-table__status">
+                                {t(`dataRights.budgetStatus.${counter.status}`)}
+                              </span>
+                            ) : null}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
                 </tbody>
               </table>
-            </div>
-            <p className="cache-note">{t("dataRights.usageResets", { date: usage.resetsAt })}</p>
+            ) : null}
+            {usageRows(usage.counters).some((row) => !row.enabled) ? (
+              <p className="cache-note">
+                {t("dataRights.usageOff", {
+                  list: new Intl.ListFormat(i18n.resolvedLanguage, {
+                    style: "long",
+                    type: "conjunction",
+                  }).format(
+                    usageRows(usage.counters)
+                      .filter((row) => !row.enabled)
+                      .map((row) => t(`dataRights.metric.${row.metric}`)),
+                  ),
+                })}
+              </p>
+            ) : null}
+            <p className="cache-note">
+              {/* In the reader's language and clock, not as the API writes it. */}
+              {t("dataRights.usageResets", {
+                date: new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                }).format(new Date(usage.resetsAt)),
+              })}
+            </p>
           </>
         )}
       </section>

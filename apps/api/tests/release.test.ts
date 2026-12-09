@@ -644,6 +644,8 @@ describe("Usage and budgets (AC-065)", () => {
       expect(counter.limit).toBeGreaterThan(0);
       expect(counter.used).toBeGreaterThanOrEqual(0);
     }
+    // With every provider off, as here, every capability says so (P32, R-04).
+    expect(report.data.counters.every((counter) => !counter.enabled)).toBe(true);
   });
 
   it("denies the usage report to an outsider", async () => {

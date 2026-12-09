@@ -393,6 +393,13 @@ has the reasons.
 
 ### Logging a wine
 
+- **Usage and budgets fit a phone, and say what is off**: the table cut the
+  daily cap and the state on a phone, and listed capabilities this deployment
+  does not have as budgets. Now one row a capability that is on — yours and
+  everyone's, each as «used of cap», the state only when it matters — and
+  the ones that are off in one line. The reset time is shown in your language
+  and clock instead of as the server writes it.
+
 - **A deep tasting says which step you are on**: moving to the next step
   replaced the whole form while the focus stayed on the button, so a screen
   reader heard nothing. The new step's title now takes the focus, and it is a

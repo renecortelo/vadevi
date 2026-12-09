@@ -1,5 +1,8 @@
 import type { UsageReportResponse } from "@vadevi/contracts";
 
+import { createLabelOcrPort } from "../adapters/label-ocr";
+import { externalResearchEnabled, webSearchEnabled } from "../adapters/research-factory";
+import { voiceInputEnabled } from "../adapters/voice-extraction";
 import type { WorkerBindings } from "../types";
 
 /** Mirrors `UsageMetricSchema`; declared locally so budget lookups stay exhaustive. */
@@ -216,6 +219,28 @@ export async function reserveProviderBudget(
 }
 
 /**
+ * Whether this deployment can spend a metric at all, decided by the same
+ * switches the routes that spend it use. Price lookup has no provider wired.
+ */
+export function metricEnabled(metric: UsageMetric, environment: WorkerBindings): boolean {
+  switch (metric) {
+    case "ai_language_calls":
+      return environment.AI_PROVIDER === "cloudflare";
+    case "barcode_lookups":
+    case "research_lookups":
+      return externalResearchEnabled(environment);
+    case "ocr_reads":
+      return createLabelOcrPort(environment) !== null;
+    case "price_lookups":
+      return false;
+    case "voice_transcriptions":
+      return voiceInputEnabled(environment);
+    case "websearch_calls":
+      return webSearchEnabled(environment);
+  }
+}
+
+/**
  * The private usage report. It exposes aggregate counters and budget status
  * only: no account secret, wine name, note text, chat text, or provider payload.
  */
@@ -230,12 +255,14 @@ export async function buildUsageReport(
 
   for (const metric of metrics) {
     const budget: Budget = dailyBudgets[metric];
+    const enabled = metricEnabled(metric, environment);
     const [userUsed, globalUsed] = await Promise.all([
       readUsed(database, date, metric, { id: options.userId, scope: "user" }),
       readUsed(database, date, metric, { id: "global", scope: "global" }),
     ]);
     counters.push(
       {
+        enabled,
         limit: budget.user,
         metric,
         scope: "user",
@@ -243,6 +270,7 @@ export async function buildUsageReport(
         used: userUsed,
       },
       {
+        enabled,
         limit: budget.global,
         metric,
         scope: "global",

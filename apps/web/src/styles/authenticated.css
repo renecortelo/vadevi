@@ -873,12 +873,6 @@ html.modal-open body {
   min-inline-size: 50rem;
 }
 
-/* A five-column table has no business being fifty rem wide; on a laptop that
-   put its last column behind a scroll nobody could see. */
-.table-scroll--compact table {
-  min-inline-size: 32rem;
-}
-
 .table-scroll th,
 .table-scroll td {
   border-block-end: 1px solid var(--color-border);

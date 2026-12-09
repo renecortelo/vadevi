@@ -1579,14 +1579,12 @@
     },
     "title": "Gegevens en privacy",
     "usageBody": "Alleen samengevoegde tellingen. Hier wordt geen wijnnaam, notitie, bericht of accountgegeven bewaard.",
-    "usageLimit": "Daglimiet",
+    "usageOf": "{{used}} van {{limit}}",
+    "usageOff": "Niet ingeschakeld in deze installatie: {{list}}.",
     "usageMetric": "Functie",
     "usageResets": "De tellers worden op {{date}} teruggezet.",
-    "usageScope": "Bereik",
-    "usageStatus": "Status",
     "usageTitle": "Gebruik en budgetten",
-    "usageUnavailable": "Het gebruiksrapport is nu niet beschikbaar.",
-    "usageUsed": "Vandaag gebruikt"
+    "usageUnavailable": "Het gebruiksrapport is nu niet beschikbaar."
   },
   "pwa": {
     "installTitle": "Va de Vi installeren",

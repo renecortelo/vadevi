@@ -1579,14 +1579,12 @@
     },
     "title": "Dados e privacidade",
     "usageBody": "Apenas contagens agregadas. Aqui não é guardado nenhum nome de vinho, nota, mensagem ou detalhe da conta.",
-    "usageLimit": "Limite diário",
+    "usageOf": "{{used}} de {{limit}}",
+    "usageOff": "Não ativadas nesta instalação: {{list}}.",
     "usageMetric": "Capacidade",
     "usageResets": "Os contadores reiniciam a {{date}}.",
-    "usageScope": "Âmbito",
-    "usageStatus": "Estado",
     "usageTitle": "Utilização e orçamentos",
-    "usageUnavailable": "O relatório de utilização não está disponível neste momento.",
-    "usageUsed": "Usado hoje"
+    "usageUnavailable": "O relatório de utilização não está disponível neste momento."
   },
   "pwa": {
     "installTitle": "Instalar o Va de Vi",

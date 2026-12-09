@@ -283,6 +283,12 @@ export const UsageReportResponseSchema = z
         counters: z.array(
           z
             .object({
+              /**
+               * Whether this deployment has the capability turned on at all. A
+               * capability that is off is listed once, as off, rather than as a
+               * budget nobody can spend (P32, R-04).
+               */
+              enabled: z.boolean(),
               limit: z.number().int().positive(),
               metric: UsageMetricSchema,
               /** `ok` below 70%, `warning` at 70%, `critical` at 90%, `capped` at 100%. */

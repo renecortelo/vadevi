@@ -1663,6 +1663,9 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
                     "limit": {
                       "type": "integer",
                       "minimum": 0,
@@ -1703,6 +1706,7 @@
                     }
                   },
                   "required": [
+                    "enabled",
                     "limit",
                     "metric",
                     "status",

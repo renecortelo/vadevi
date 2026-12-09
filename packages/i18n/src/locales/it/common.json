@@ -1579,14 +1579,12 @@
     },
     "title": "Dati e privacy",
     "usageBody": "Solo conteggi aggregati. Qui non si registra alcun nome di vino, nota, messaggio o dettaglio dell'account.",
-    "usageLimit": "Tetto giornaliero",
+    "usageOf": "{{used}} su {{limit}}",
+    "usageOff": "Non attive in questo deployment: {{list}}.",
     "usageMetric": "Funzione",
     "usageResets": "I contatori si azzerano il {{date}}.",
-    "usageScope": "Ambito",
-    "usageStatus": "Stato",
     "usageTitle": "Uso e budget",
-    "usageUnavailable": "Il rapporto d'uso non è disponibile al momento.",
-    "usageUsed": "Usato oggi"
+    "usageUnavailable": "Il rapporto d'uso non è disponibile al momento."
   },
   "pwa": {
     "installTitle": "Installa Va de Vi",

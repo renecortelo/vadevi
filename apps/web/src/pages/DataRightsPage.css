@@ -17,3 +17,52 @@
   font-size: var(--text-sm);
   font-weight: 600;
 }
+
+/* Usage and budgets (R-04): three columns that fit a 320 px phone without a
+   scroll — the capability, yours, everyone's — each figure as «used of cap»,
+   and a state under it only when it is not simply within budget. */
+.usage-table {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-collapse: separate;
+  border-radius: var(--radius-lg);
+  border-spacing: 0;
+  inline-size: 100%;
+  margin-block: var(--space-3);
+}
+
+.usage-table th,
+.usage-table td {
+  border-block-end: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  vertical-align: top;
+}
+
+.usage-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.usage-table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.usage-table tbody th {
+  font-weight: 600;
+}
+
+.usage-table td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.usage-table__status {
+  color: var(--color-danger);
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: normal;
+}

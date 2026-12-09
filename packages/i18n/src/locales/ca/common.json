@@ -1579,14 +1579,12 @@
     },
     "title": "Dades i privadesa",
     "usageBody": "Només recomptes agregats. Aquí no es desa cap nom de vi, nota, missatge ni detall del compte.",
-    "usageLimit": "Límit diari",
+    "usageOf": "{{used}} de {{limit}}",
+    "usageOff": "No activades en aquest desplegament: {{list}}.",
     "usageMetric": "Capacitat",
     "usageResets": "Els comptadors es reinicien el {{date}}.",
-    "usageScope": "Àmbit",
-    "usageStatus": "Estat",
     "usageTitle": "Ús i pressupostos",
-    "usageUnavailable": "L'informe d'ús no està disponible ara mateix.",
-    "usageUsed": "Usat avui"
+    "usageUnavailable": "L'informe d'ús no està disponible ara mateix."
   },
   "pwa": {
     "installTitle": "Instal·la Va de Vi",

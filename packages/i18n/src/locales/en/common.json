@@ -1579,14 +1579,12 @@
     },
     "title": "Data and privacy",
     "usageBody": "Aggregate counts only. No wine name, note, message, or account detail is recorded here.",
-    "usageLimit": "Daily cap",
+    "usageOf": "{{used}} of {{limit}}",
+    "usageOff": "Not turned on in this deployment: {{list}}.",
     "usageMetric": "Capability",
     "usageResets": "Counters reset at {{date}}.",
-    "usageScope": "Scope",
-    "usageStatus": "State",
     "usageTitle": "Usage and budgets",
-    "usageUnavailable": "The usage report is not available right now.",
-    "usageUsed": "Used today"
+    "usageUnavailable": "The usage report is not available right now."
   },
   "pwa": {
     "installTitle": "Install Va de Vi",

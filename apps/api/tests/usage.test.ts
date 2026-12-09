@@ -1,7 +1,13 @@
 import { applyD1Migrations, env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { dailyBudgets, reserveBudget, type UsageMetric } from "../src/services/usage";
+import {
+  dailyBudgets,
+  metricEnabled,
+  reserveBudget,
+  type UsageMetric,
+} from "../src/services/usage";
+import type { WorkerBindings } from "../src/types";
 
 /**
  * The budgets in code and the CHECK constraint in the schema must name the same
@@ -79,5 +85,24 @@ describe("usage budgets", () => {
       .bind(userId, metric)
       .first<{ used: number }>();
     expect(row?.used).toBe(cap);
+  });
+
+  it("says a capability is on only when the switch its routes use is on (P32, R-04)", () => {
+    const off = {} as WorkerBindings;
+    const metrics = Object.keys(dailyBudgets) as UsageMetric[];
+    expect(metrics.filter((metric) => metricEnabled(metric, off))).toEqual([]);
+    const assistant = { AI_PROVIDER: "cloudflare" } as WorkerBindings;
+    expect(metricEnabled("ai_language_calls", assistant)).toBe(true);
+    // Reading labels needs a vision model too, not just the provider.
+    expect(metricEnabled("ocr_reads", assistant)).toBe(false);
+    const research = {
+      EXTERNAL_API_USER_AGENT: "VaDeVi/1.0 (https://example.test/contact)",
+      RESEARCH_PROVIDER: "open_data",
+    } as WorkerBindings;
+    expect(metricEnabled("research_lookups", research)).toBe(true);
+    expect(metricEnabled("barcode_lookups", research)).toBe(true);
+    expect(metricEnabled("websearch_calls", research)).toBe(false);
+    // No provider is wired for prices.
+    expect(metricEnabled("price_lookups", { ...assistant, ...research })).toBe(false);
   });
 });
