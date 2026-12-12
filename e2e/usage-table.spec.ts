@@ -17,8 +17,15 @@ for (const width of [320, 390]) {
     await signIn(page);
     await page.goto("/");
     await completeOnboarding(page);
+    // The page loads with no request answered as an error: a deletion never
+    // scheduled is null, not a 404 the browser logs (P32, R-13).
+    const failed: string[] = [];
+    page.on("response", (response) => {
+      if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+    });
     await page.goto("/settings/data");
     await page.waitForLoadState("networkidle");
+    expect(failed).toEqual([]);
 
     const section = page.locator('section[aria-labelledby="usage-title"]');
     await expect(section).toBeVisible();

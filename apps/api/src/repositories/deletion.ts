@@ -686,6 +686,29 @@ async function runDeletionJob(
   return 1;
 }
 
+/**
+ * A Space's latest deletion job for its owner or an admin: `undefined` when
+ * the reader is not one (the route answers 404, as for any Space not theirs),
+ * `null` when no deletion was ever scheduled (P32, R-13).
+ */
+export async function getLatestSpaceDeletion(
+  database: D1Database,
+  principal: FirebasePrincipal,
+  spaceId: string,
+): Promise<DeletionJob | null | undefined> {
+  const allowed = await database
+    .prepare(
+      `SELECT 1 AS allowed FROM space_memberships membership
+      JOIN users actor ON actor.id = membership.user_id
+      WHERE actor.firebase_uid = ? AND actor.deleted_at IS NULL AND membership.space_id = ?
+        AND membership.status = 'active' AND membership.role IN ('owner', 'admin')`,
+    )
+    .bind(principal.firebaseUid, spaceId)
+    .first<{ allowed: number }>();
+  if (allowed === null) return undefined;
+  return getDeletionJob(database, principal, spaceId);
+}
+
 export async function getDeletionJob(
   database: D1Database,
   principal: FirebasePrincipal,

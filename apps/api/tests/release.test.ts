@@ -2,6 +2,7 @@ import {
   BootstrapResponseSchema,
   CreateWineResponseSchema,
   DeletionJobResponseSchema,
+  LatestDeletionJobResponseSchema,
   ErrorEnvelopeSchema,
   ExportDocumentSchema,
   MergeWinesResponseSchema,
@@ -512,6 +513,45 @@ describe("Deletion (AC-064)", () => {
       headers: headers(outsiderToken),
     });
     expect(nobody.status).toBe(404);
+
+    // The route the app now asks answers null for that, not 404 (P32, R-13),
+    // and the latest job for one who asked.
+    const latestNobody = await SELF.fetch("https://vadevi.test/api/v1/me/deletion/latest", {
+      headers: headers(outsiderToken),
+    });
+    expect(latestNobody.status).toBe(200);
+    expect(LatestDeletionJobResponseSchema.parse(await latestNobody.json()).data).toBeNull();
+    const latest = await SELF.fetch("https://vadevi.test/api/v1/me/deletion/latest", {
+      headers: headers(freshToken),
+    });
+    expect(LatestDeletionJobResponseSchema.parse(await latest.json()).data?.state).toBe(
+      "scheduled",
+    );
+  });
+
+  it("answers a Space's latest deletion as null for its owner, and 404 for anyone else (R-13)", async () => {
+    const spaceId = await sharedSpace();
+    const owner = await SELF.fetch(`https://vadevi.test/api/v1/spaces/${spaceId}/deletion/latest`, {
+      headers: headers(ownerToken),
+    });
+    expect(owner.status).toBe(200);
+    expect(LatestDeletionJobResponseSchema.parse(await owner.json()).data).toBeNull();
+    const outsider = await SELF.fetch(
+      `https://vadevi.test/api/v1/spaces/${spaceId}/deletion/latest`,
+      { headers: headers(outsiderToken) },
+    );
+    expect(outsider.status).toBe(404);
+  });
+
+  it("keeps what the API answers out of every cache (P32, R-09)", async () => {
+    const signedIn = await SELF.fetch("https://vadevi.test/api/v1/me/bootstrap", {
+      headers: headers(ownerToken),
+    });
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.headers.get("Cache-Control")).toBe("private, no-store");
+    const refused = await SELF.fetch("https://vadevi.test/api/v1/me/bootstrap");
+    expect(refused.status).toBe(401);
+    expect(refused.headers.get("Cache-Control")).toBe("private, no-store");
   });
 
   it("refuses to let the last owner leave a shared Space, or delete the account that owns it", async () => {

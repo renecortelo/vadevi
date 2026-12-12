@@ -1615,6 +1615,88 @@
         ],
         "additionalProperties": false
       },
+      "LatestDeletionJobResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "canceledAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "completedAt": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "gracePeriodSeconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "mediaObjectsRemoved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "purgeAfter": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "rowsRemoved": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "canceled",
+                  "completed"
+                ]
+              },
+              "targetId": {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "space",
+                  "account"
+                ]
+              }
+            },
+            "required": [
+              "canceledAt",
+              "completedAt",
+              "createdAt",
+              "gracePeriodSeconds",
+              "id",
+              "mediaObjectsRemoved",
+              "purgeAfter",
+              "rowsRemoved",
+              "state",
+              "targetId",
+              "targetType"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
       "LeaveSpaceRequest": {
         "type": "object",
         "properties": {
@@ -15884,6 +15966,99 @@
           },
           "404": {
             "description": "No deletion job is available to this actor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/deletion/latest": {
+      "get": {
+        "operationId": "getLatestAccountDeletion",
+        "tags": [
+          "Data rights"
+        ],
+        "summary": "Read the latest account deletion job, or null when none was scheduled",
+        "security": [
+          {
+            "FirebaseBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest deletion job for this account, or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestDeletionJobResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/spaces/{spaceId}/deletion/latest": {
+      "get": {
+        "operationId": "getLatestSpaceDeletion",
+        "tags": [
+          "Data rights"
+        ],
+        "summary": "Read the latest Space deletion job, or null when none was scheduled",
+        "security": [
+          {
+            "FirebaseBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+            },
+            "required": true,
+            "in": "path",
+            "name": "spaceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest deletion job for this Space, or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestDeletionJobResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The Space is not one this actor owns or administers.",
             "content": {
               "application/json": {
                 "schema": {

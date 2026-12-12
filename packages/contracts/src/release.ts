@@ -265,6 +265,16 @@ export const DeletionJobResponseSchema = z
   .strict()
   .openapi("DeletionJobResponse");
 
+/**
+ * The latest deletion job, or null when none was ever scheduled — an answer,
+ * not a 404, so a page that asks on every visit does not log an error each
+ * time (P32, R-13).
+ */
+export const LatestDeletionJobResponseSchema = z
+  .object({ data: DeletionJobSchema.nullable() })
+  .strict()
+  .openapi("LatestDeletionJobResponse");
+
 export const UsageMetricSchema = z.enum([
   "ai_language_calls",
   "research_lookups",

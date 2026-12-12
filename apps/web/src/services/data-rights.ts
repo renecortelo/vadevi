@@ -4,6 +4,7 @@ import {
   DeletionJobResponseSchema,
   ExportDocumentSchema,
   ExportMediaRequestSchema,
+  LatestDeletionJobResponseSchema,
   LeaveSpaceRequestSchema,
   MergeWinesRequestSchema,
   MergeWinesResponseSchema,
@@ -101,14 +102,22 @@ export async function leaveSpace(tokenSource: TokenSource, spaceId: string): Pro
   });
 }
 
-/** The latest account deletion job, or null when none was ever scheduled. */
+/**
+ * The latest account deletion job, or null when none was ever scheduled —
+ * asked of the route that answers null rather than 404, so the page logs no
+ * error on every visit (P32, R-13).
+ */
 export async function getAccountDeletion(
   tokenSource: TokenSource,
   signal?: AbortSignal,
 ): Promise<DeletionJobResponse | null> {
-  return unlessMissing(
-    apiJson(tokenSource, apiPath`/me/deletion`, DeletionJobResponseSchema, { signal }),
+  const latest = await apiJson(
+    tokenSource,
+    apiPath`/me/deletion/latest`,
+    LatestDeletionJobResponseSchema,
+    { signal },
   );
+  return latest.data === null ? null : { data: latest.data };
 }
 
 export async function cancelAccountDeletion(
@@ -125,11 +134,17 @@ export async function getSpaceDeletion(
   spaceId: string,
   signal?: AbortSignal,
 ): Promise<DeletionJobResponse | null> {
-  return unlessMissing(
-    apiJson(tokenSource, apiPath`/spaces/${spaceId}/deletion`, DeletionJobResponseSchema, {
-      signal,
-    }),
+  // Null for no deletion is an answer (R-13); a 404 still means a Space this
+  // reader does not own or administer, and reads as nothing to show.
+  const latest = await unlessMissing(
+    apiJson(
+      tokenSource,
+      apiPath`/spaces/${spaceId}/deletion/latest`,
+      LatestDeletionJobResponseSchema,
+      { signal },
+    ),
   );
+  return latest === null || latest.data === null ? null : { data: latest.data };
 }
 
 export async function scheduleAccountDeletion(

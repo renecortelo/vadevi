@@ -7,6 +7,7 @@ import {
   ExportDocumentSchema,
   ExportMediaRequestSchema,
   ExportQuerySchema,
+  LatestDeletionJobResponseSchema,
   LeaveSpaceRequestSchema,
   SpaceIdPathSchema,
   UsageReportResponseSchema,
@@ -19,6 +20,7 @@ import {
   deletionResponse,
   getAccountDeletion,
   getDeletionJob,
+  getLatestSpaceDeletion,
   leaveSpace,
   scheduleAccountDeletion,
   scheduleSpaceDeletion,
@@ -133,6 +135,53 @@ const deleteSpaceRoute = createRoute({
   },
 });
 
+/**
+ * The latest deletion jobs, answering null when there is none (P32, R-13).
+ * The two older routes below answer 404 instead, which the browser logs as an
+ * error on every visit to «Data and privacy»; they stay for the app versions
+ * already installed and go in a later release.
+ */
+const getLatestSpaceDeletionRoute = createRoute({
+  method: "get",
+  path: "/api/v1/spaces/{spaceId}/deletion/latest",
+  operationId: "getLatestSpaceDeletion",
+  tags: ["Data rights"],
+  summary: "Read the latest Space deletion job, or null when none was scheduled",
+  security: [{ FirebaseBearer: [] }],
+  request: { params: SpaceIdPathSchema },
+  responses: {
+    200: {
+      content: { "application/json": { schema: LatestDeletionJobResponseSchema } },
+      description: "The latest deletion job for this Space, or null.",
+    },
+    401: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description: "Authentication required.",
+    },
+    404: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description: "The Space is not one this actor owns or administers.",
+    },
+  },
+});
+const getLatestAccountDeletionRoute = createRoute({
+  method: "get",
+  path: "/api/v1/me/deletion/latest",
+  operationId: "getLatestAccountDeletion",
+  tags: ["Data rights"],
+  summary: "Read the latest account deletion job, or null when none was scheduled",
+  security: [{ FirebaseBearer: [] }],
+  responses: {
+    200: {
+      content: { "application/json": { schema: LatestDeletionJobResponseSchema } },
+      description: "The latest deletion job for this account, or null.",
+    },
+    401: {
+      content: { "application/json": { schema: ErrorEnvelopeSchema } },
+      description: "Authentication required.",
+    },
+  },
+});
 const getSpaceDeletionRoute = createRoute({
   method: "get",
   path: "/api/v1/spaces/{spaceId}/deletion",
@@ -444,6 +493,31 @@ export function registerReleaseRoutes(app: OpenAPIHono<ApiEnvironment>) {
     }
     if (result.kind !== "success") return context.json(notFound(context.get("requestId")), 404);
     return context.json(DeletionJobResponseSchema.parse(deletionResponse(result.job)), 202);
+  });
+
+  app.openapi(getLatestAccountDeletionRoute, async (context) => {
+    const job = await getAccountDeletion(context.env.DB!, context.get("principal"));
+    return context.json(
+      LatestDeletionJobResponseSchema.parse({
+        data: job === null ? null : deletionResponse(job).data,
+      }),
+      200,
+    );
+  });
+
+  app.openapi(getLatestSpaceDeletionRoute, async (context) => {
+    const job = await getLatestSpaceDeletion(
+      context.env.DB!,
+      context.get("principal"),
+      context.req.valid("param").spaceId,
+    );
+    if (job === undefined) return context.json(notFound(context.get("requestId")), 404);
+    return context.json(
+      LatestDeletionJobResponseSchema.parse({
+        data: job === null ? null : deletionResponse(job).data,
+      }),
+      200,
+    );
   });
 
   app.openapi(getAccountDeletionRoute, async (context) => {

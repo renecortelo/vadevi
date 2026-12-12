@@ -221,6 +221,12 @@ has the reasons.
 
 ### Security
 
+- **Nothing the API answers is kept in a cache**: every response from
+  `/api/` now says `Cache-Control: private, no-store` unless the route says
+  otherwise (map tiles may be cached publicly, a bottle photo privately for ten
+  minutes), so a shared machine, a browser cache or a proxy keeps no wine, note
+  or Space of yours.
+
 - **Signing out empties what the app remembered**: answers kept in memory
   (a taste profile, statistics) are now dropped when you sign out or another
   account signs in on the same device, so the next person never sees the
@@ -392,6 +398,11 @@ has the reasons.
 - **A grape's card names its colour and its origin on two lines.**
 
 ### Logging a wine
+
+- **«Data and privacy» opens without an error behind it**: asking whether a
+  deletion was scheduled answered 404 when none was, which the browser logged
+  as an error on every visit. It now answers that there is none. The older
+  answer stays for app versions already installed and goes in a later release.
 
 - **The navigation is named in your language, and the shell has no loose
   parts**: the bar was called «Primary» in every language; it now has a

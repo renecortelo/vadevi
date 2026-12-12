@@ -31,8 +31,16 @@ function ownsResponseHeaders(pathname: string): boolean {
 
 export const security: MiddlewareHandler<ApiEnvironment> = async (context, next) => {
   await next();
-  if (!ownsResponseHeaders(new URL(context.req.url).pathname)) return;
+  const pathname = new URL(context.req.url).pathname;
+  if (!ownsResponseHeaders(pathname)) return;
   for (const [name, value] of Object.entries(securityHeaders)) {
     context.header(name, value);
+  }
+  // What the API answers is a reader's own — wines, notes, Spaces — and no
+  // browser cache, shared machine or proxy should keep it (P32, R-09). A route
+  // that may be cached says so itself (map tiles: public; a bottle photo:
+  // private for ten minutes) and keeps its own header.
+  if (pathname.startsWith("/api/") && !context.res.headers.has("Cache-Control")) {
+    context.header("Cache-Control", "private, no-store");
   }
 };
