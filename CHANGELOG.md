@@ -393,6 +393,12 @@ has the reasons.
 
 ### Logging a wine
 
+- **The navigation is named in your language, and the shell has no loose
+  parts**: the bar was called «Primary» in every language; it now has a
+  name in yours. The wordmark and the Space's menu sat outside every
+  landmark of the page: the menu is now a named region, and the wordmark,
+  the same way home as «Home» in the bar, is left to a finger or a pointer.
+
 - **Usage and budgets fit a phone, and say what is off**: the table cut the
   daily cap and the state on a phone, and listed capabilities this deployment
   does not have as budgets. Now one row a capability that is on — yours and

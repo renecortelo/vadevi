@@ -141,7 +141,7 @@ test.describe("authenticated screens", () => {
     // the application over a network: it is on About, «Me» → «Settings and
     // more», reachable from every screen. This walks that path.
     await page
-      .getByRole("navigation", { name: "Primary" })
+      .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: /^me$/i })
       .click();
     await page.getByRole("link", { name: /settings and more/i }).click();
@@ -306,7 +306,8 @@ test.describe("interface language", () => {
     await expect(control).toBeVisible();
 
     await control.selectOption("es");
-    await expect(page.getByRole("navigation", { name: "Primary" })).toContainText(/mis vinos/i);
+    // The bar's own name is in the chosen language too (P32, R-07).
+    await expect(page.getByRole("navigation", { name: "Principal" })).toContainText(/mis vinos/i);
     await expect(page.getByRole("link", { name: /inicio/i })).toBeVisible();
 
     // Stored on the account, so it follows the member to another device rather

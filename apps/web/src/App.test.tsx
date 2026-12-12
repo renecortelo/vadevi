@@ -165,7 +165,7 @@ describe("authenticated app shell", () => {
   it("renders named primary navigation and the active Space", () => {
     const markup = renderRoute("/");
 
-    expect(markup).toContain('<nav aria-label="Primary"');
+    expect(markup).toContain('<nav aria-label="Main"');
     expect(markup).toContain('<label class="sr-only" for="active-space">Active Space</label>');
     // The default personal name is shown in the reader's language; a name
     // someone chose is shown as they wrote it.

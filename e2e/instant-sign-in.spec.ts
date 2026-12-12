@@ -31,5 +31,5 @@ test("a device with a session waits for it, and never shows the sign-in screen",
   await page.waitForTimeout(1_500);
   await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
   await completeOnboarding(page);
-  await expect(page.locator("nav[aria-label='Primary']")).toBeVisible();
+  await expect(page.locator("nav.primary-nav")).toBeVisible();
 });

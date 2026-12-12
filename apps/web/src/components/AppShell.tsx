@@ -69,9 +69,11 @@ export function AppShell() {
 
       {/* The wordmark is a sibling of the bars rather than a child, so it can
           head the navigation column on wide viewports and sit beside the status
-          on narrow ones without the markup changing. */}
-      <NavLink aria-label={t("appName")} className="wordmark" to="/">
-        {/* Decorative; the accessible name is the aria-label above. */}
+          on narrow ones without the markup changing. That left it outside every
+          landmark (P32, R-05), and it is the same way home as «Home» in the
+          navigation: so it is for a finger or a pointer only, and a keyboard
+          or a screen reader meets «Home» once. */}
+      <NavLink aria-hidden="true" className="wordmark" tabIndex={-1} to="/">
         <BrandLockup />
       </NavLink>
 
@@ -94,7 +96,9 @@ export function AppShell() {
 
       {/* Below it: the Space, the one menu worth its full width. Everything
           that used to sit here as a link now lives on the About screen. */}
-      <div className="controlbar">
+      {/* A region of its own, named as its menu is, so a screen reader finds
+          the Space among the page's landmarks (P32, R-05). */}
+      <section aria-label={t("space.switchLabel")} className="controlbar">
         <div className="space-switcher">
           <label className="sr-only" htmlFor="active-space">
             {t("space.switchLabel")}
@@ -124,9 +128,9 @@ export function AppShell() {
             </span>
           ) : null}
         </div>
-      </div>
+      </section>
 
-      <nav aria-label="Primary" className="primary-nav">
+      <nav aria-label={t("primaryNav")} className="primary-nav">
         {/* Five destinations; a section lights up on any of its pages. */}
         {sections.map((item) => {
           const active = sectionOf(pathname) === item;

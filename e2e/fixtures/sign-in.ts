@@ -106,7 +106,7 @@ export async function signIn(page: Page): Promise<string> {
  */
 export async function completeOnboarding(page: Page): Promise<void> {
   const nameField = page.locator("#display-name");
-  const shell = page.locator("nav[aria-label='Primary']");
+  const shell = page.locator("nav.primary-nav");
 
   // `isVisible()` resolves immediately rather than auto-waiting, so it must not
   // be the thing that decides whether onboarding is showing — right after a
