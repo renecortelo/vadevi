@@ -1009,7 +1009,6 @@
     "historyLoading": "Cargando catas…",
     "firstTasting": "Catar este vino",
     "anotherTasting": "Registrar otra cata",
-    "noCountry": "País sin indicar",
     "historyLoadError": "No se pudieron cargar las catas."
   },
   "assistant": {

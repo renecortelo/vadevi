@@ -399,6 +399,16 @@ has the reasons.
 
 ### Logging a wine
 
+- **One type scale, two page widths, one name for your Space**: 36 font
+  sizes that sat between the scale's steps now use them (and the smallest
+  labels, down to 9.6 px, are 11 px); pages of reading and settings share one
+  width and lists and records another, where they had six between them; and
+  the personal Space is called the same on its own page as in the switcher.
+- **A wine's page says nothing it does not know**: «No country given» is gone,
+  and a wine never tasted shows «Taste this wine» beside «Edit» instead of a
+  title over an empty list.
+- **The API says its version**: `/openapi.json` said 0.1.0 at 0.5.0.
+
 - **A tasting event made on this phone opens without asking the server for
   it**: right after creating one, its page asked the server for an event the
   phone had not sent yet, and the browser logged the server's «not found». It

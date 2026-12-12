@@ -8,6 +8,7 @@ import { updateSpace } from "../services/cellar";
 import { Link } from "react-router";
 
 import { useSession } from "../session/SessionContext";
+import { spaceDisplayName } from "../session/space-name";
 
 type Member = SpaceDetailResponse["data"]["members"][number];
 
@@ -119,8 +120,12 @@ export function SpaceSettingsPage() {
       <div className="settings-heading">
         <div>
           <p className="eyebrow">{t("spaces.settingsEyebrow")}</p>
-          <h1>{detail.data.space.name}</h1>
-          <p>{t(`spaces.type.${detail.data.space.type}`)}</p>
+          <h1>{spaceDisplayName(detail.data.space, t)}</h1>
+          {/* Its kind, unless the name already says it (R-12). */}
+          {spaceDisplayName(detail.data.space, t) ===
+          t(`spaces.type.${detail.data.space.type}`) ? null : (
+            <p>{t(`spaces.type.${detail.data.space.type}`)}</p>
+          )}
         </div>
         <Link className="action-link action-link--secondary" to="/spaces/new">
           {t("spaces.newAction")}
@@ -138,7 +143,7 @@ export function SpaceSettingsPage() {
             id="space-rename"
             maxLength={120}
             onChange={(event) => setTypedName(event.target.value)}
-            value={typedName ?? detail.data.space.name}
+            value={typedName ?? spaceDisplayName(detail.data.space, t)}
           />
           <button
             className="primary-button"
@@ -252,7 +257,7 @@ export function SpaceSettingsPage() {
         // used to say nothing about how to end one — which read as "you cannot".
         <section aria-labelledby="delete-space-pointer-title" className="settings-card">
           <h2 id="delete-space-pointer-title">{t("spaces.deleteTitle")}</h2>
-          <p>{t("spaces.deleteBody", { name: detail.data.space.name })}</p>
+          <p>{t("spaces.deleteBody", { name: spaceDisplayName(detail.data.space, t) })}</p>
           <Link className="action-link action-link--secondary" to="/settings/data">
             {t("spaces.deleteAction")}
           </Link>

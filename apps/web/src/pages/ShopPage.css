@@ -11,5 +11,5 @@
 }
 
 .price-card__heading strong {
-  font-size: 1.35rem;
+  font-size: var(--text-lg);
 }

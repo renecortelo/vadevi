@@ -1009,7 +1009,6 @@
     "historyLoading": "Loading tastings…",
     "firstTasting": "Taste this wine",
     "anotherTasting": "Record another tasting",
-    "noCountry": "No country given",
     "historyLoadError": "The tastings could not be loaded."
   },
   "assistant": {

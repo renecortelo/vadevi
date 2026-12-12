@@ -25,7 +25,7 @@
 
 .stats-controls label > span {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 
 .stats-controls select {
@@ -48,19 +48,19 @@
 
 .stats-tiles dt {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 
 .stats-tiles dd {
   color: var(--color-plum);
-  font-size: 1.6rem;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
   font-weight: 750;
   margin: 0;
 }
 
 .stats-tiles--small dd {
-  font-size: 1.25rem;
+  font-size: var(--text-md);
 }
 
 .stats-columns {
@@ -133,7 +133,7 @@
 
 .stats-split__value {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 

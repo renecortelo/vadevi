@@ -1009,7 +1009,6 @@
     "historyLoading": "Caricamento degustazioni…",
     "firstTasting": "Degusta questo vino",
     "anotherTasting": "Registra un'altra degustazione",
-    "noCountry": "Paese non indicato",
     "historyLoadError": "Non è stato possibile caricare le degustazioni."
   },
   "assistant": {

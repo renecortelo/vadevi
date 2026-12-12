@@ -5,7 +5,7 @@
 
 .tasting-read__venue {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   margin: 0;
 }
 
@@ -17,7 +17,7 @@
 }
 
 .tasting-read__score strong {
-  font-size: 1.4rem;
+  font-size: var(--text-lg);
 }
 
 .tasting-read__facts {
@@ -29,7 +29,7 @@
 
 .tasting-read__fact dt {
   color: var(--color-text-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
 }
 
 .tasting-read__fact dd {

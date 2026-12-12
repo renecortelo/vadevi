@@ -88,12 +88,19 @@
      headings rather than a landing page's: a screen title at 3.5rem on a
      laptop pushed the first field below the fold, and a 12.5px caption is
      under the smallest size a phone renders legibly. */
+  /* The scale's floor, for labels squeezed by their box: the bar's names on
+     the narrowest phones, a count in a badge, a map's attribution (P32, R-10). */
+  --text-2xs: 0.6875rem;
   --text-xs: 0.8125rem;
   --text-sm: 0.9rem;
   --text-base: 1rem;
   --text-md: 1.125rem;
   --text-lg: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
   --text-xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  /* Two widths a page may take (P32, R-11): a page of reading and settings,
+     and the main column, for lists, records and long forms. */
+  --page-reading: 52rem;
+  --page-wide: 74rem;
   --line-body: 1.6;
   --space-1: 0.25rem;
   --space-2: 0.5rem;

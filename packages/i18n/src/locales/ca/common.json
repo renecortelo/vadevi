@@ -1009,7 +1009,6 @@
     "historyLoading": "Carregant tasts…",
     "firstTasting": "Tastar aquest vi",
     "anotherTasting": "Registrar un altre tast",
-    "noCountry": "País sense indicar",
     "historyLoadError": "No s'han pogut carregar els tasts."
   },
   "assistant": {

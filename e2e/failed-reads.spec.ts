@@ -55,7 +55,25 @@ test("a wine's tastings and a tasting that did not load say so, and load again",
       },
       method: "POST",
     });
-    return (await response.json()).data.wine.id as string;
+    const wineId = (await response.json()).data.wine.id as string;
+    // One tasting, so the wine has a list of tastings to fail: a wine never
+    // tasted asks for none (P32, R-16).
+    const note = await fetch(`/api/v1/spaces/${me.data.user.activeSpaceId}/tasting-notes`, {
+      body: JSON.stringify({
+        descriptorCodes: [],
+        mode: "quick",
+        state: "submitted",
+        tastedAt: new Date().toISOString(),
+        wineId,
+      }),
+      headers: {
+        ...headers,
+        "Idempotency-Key": crypto.randomUUID().replaceAll("-", "").padEnd(43, "n"),
+      },
+      method: "POST",
+    });
+    if (!note.ok) throw new Error(`tasting: ${note.status}`);
+    return wineId;
   });
 
   // The wine's page: its tastings fail, and say so rather than «none».

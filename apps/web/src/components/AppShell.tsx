@@ -14,6 +14,7 @@ import { BackLink } from "../navigation/BackLink";
 import { SectionTabs } from "../navigation/SectionTabs";
 import { sectionOf, sections } from "../navigation/sections";
 import { useSession } from "../session/SessionContext";
+import { spaceDisplayName } from "../session/space-name";
 
 type SpaceOption = BootstrapResponse["data"]["spaces"][number];
 
@@ -27,7 +28,6 @@ type SpaceOption = BootstrapResponse["data"]["spaces"][number];
 const manageSpacesValue = "__manage__";
 
 /** The name the server gives every personal Space when it is created. */
-const defaultPersonalName = "Personal space";
 
 export function AppShell() {
   const { bootstrap, isUpdating, signOut, updateProfile } = useSession();
@@ -115,9 +115,7 @@ export function AppShell() {
                 {/* The personal Space is created with an English name before
                     the reader has chosen a language; until they rename it,
                     it is called what their language calls it. */}
-                {space.type === "personal" && space.name === defaultPersonalName
-                  ? t("spaces.type.personal")
-                  : space.name}
+                {spaceDisplayName(space, t)}
               </option>
             ))}
             <option value={manageSpacesValue}>{t("spaces.manageAction")}</option>

@@ -39,6 +39,7 @@ import { registerTastingSessionRoutes } from "./routes/tasting-sessions";
 import { registerVoiceRoutes } from "./routes/voice";
 import { registerWineMemoryRoutes } from "./routes/wine-memory";
 import type { ApiEnvironment } from "./types";
+import { apiVersion } from "./version";
 import { voiceInputEnabled } from "./adapters/voice-extraction";
 
 const healthRoute = createRoute({
@@ -219,7 +220,7 @@ function healthPayload(version: string | undefined) {
     data: {
       status: "ok" as const,
       service: "vadevi-api" as const,
-      version: version ?? "0.1.0",
+      version: version ?? apiVersion,
       timestamp: new Date().toISOString(),
     },
   };
@@ -410,7 +411,7 @@ export function createApi() {
         openapi: "3.1.0",
         info: {
           title: "Va de Vi API",
-          version: "0.1.0",
+          version: apiVersion,
         },
       }),
     ),

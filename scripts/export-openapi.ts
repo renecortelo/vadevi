@@ -2,13 +2,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
 import { createApi } from "../apps/api/src/app";
+import { apiVersion } from "../apps/api/src/version";
 
 const outputPath = resolve("packages/contracts/openapi/openapi.json");
 const document = createApi().getOpenAPIDocument({
   openapi: "3.1.0",
   info: {
     title: "Va de Vi API",
-    version: "0.1.0",
+    version: apiVersion,
     description: "Space-scoped API contracts for the private Va de Vi application.",
   },
 });

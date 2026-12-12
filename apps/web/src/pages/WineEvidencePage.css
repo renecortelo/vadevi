@@ -3,7 +3,12 @@
   authenticated.css. Split from global.css by script; order kept.
 */
 
+/* A row of actions: «Taste this wine» for a wine never tasted, then «Edit»,
+   apart like every other row of actions (R-16). */
 .evidence-heading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: var(--space-1) 0 0;
 }
 
@@ -112,7 +117,7 @@
 
 .fact-card__answer {
   color: var(--color-text);
-  font-size: 1.1rem;
+  font-size: var(--text-md);
   line-height: 1.3;
 }
 
@@ -161,7 +166,7 @@
 
 .fact-card__note-title {
   color: var(--color-text);
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 650;
   line-height: 1.4;
   min-inline-size: 0;
@@ -170,7 +175,7 @@
 
 .fact-card__note-text {
   color: var(--color-text);
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
   line-height: 1.6;
   margin: var(--space-2) 0 0;
   overflow-wrap: anywhere;
@@ -224,7 +229,7 @@
 
 .research-narrative__text {
   color: var(--color-text);
-  font-size: 1.05rem;
+  font-size: var(--text-base);
   line-height: 1.6;
   margin: 0;
 }
@@ -293,7 +298,7 @@
 
 .bottle-photo__help {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 /* A responsive grid of candidate photos that never spills past the panel: the

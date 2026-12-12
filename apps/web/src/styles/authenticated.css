@@ -164,7 +164,7 @@
   border-radius: var(--radius-pill);
   color: white;
   display: inline-flex;
-  font-size: 0.65rem;
+  font-size: var(--text-2xs);
   inline-size: 1.25rem;
   justify-content: center;
 }
@@ -305,7 +305,7 @@ html {
   color: var(--color-surface-raised);
   display: flex;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-lg);
   inline-size: 3.5rem;
   justify-content: center;
 }
@@ -334,7 +334,7 @@ html {
 
 .info-page {
   margin-inline: auto;
-  max-inline-size: 46rem;
+  max-inline-size: var(--page-reading);
   padding-block-start: clamp(var(--space-6), 8vw, 6rem);
 }
 
@@ -1322,7 +1322,7 @@ html.modal-open body {
 .about-page {
   display: grid;
   gap: var(--space-5);
-  max-inline-size: 44rem;
+  max-inline-size: var(--page-reading);
 }
 
 .about-list {
@@ -1446,7 +1446,7 @@ html.modal-open body {
 
 .venue-picker__notice {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .venue-picker__results {
@@ -1487,14 +1487,14 @@ html.modal-open body {
    long comma-separated string and would otherwise push the list sideways. */
 .venue-picker__results span {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
 
 /* OpenStreetMap's licence asks for attribution wherever its data is shown. */
 .venue-picker__attribution {
   color: var(--color-text-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 
@@ -1537,7 +1537,7 @@ html.modal-open body {
    where someone who is stuck actually looks. */
 .venue-picker__hint {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 
@@ -1547,7 +1547,7 @@ html.modal-open body {
 .evidence-heading__venue,
 .tasting-heading__venue {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -1564,7 +1564,7 @@ html.modal-open body {
 
 .memory-paging p {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   margin: 0;
 }
 
@@ -1597,7 +1597,7 @@ html.modal-open body {
 
 .tasting-history li span {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 
 /* Typing to find a wine, above the list it narrows. */
@@ -1654,7 +1654,7 @@ html.modal-open body {
 
 .tasting-history__list span {
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
 }
 
 /* The coordinates box sits below the name, its own field, so naming and locating
@@ -1667,7 +1667,7 @@ html.modal-open body {
 
 .venue-picker__located {
   color: var(--color-accent);
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   margin: 0;
 }
 
@@ -2274,7 +2274,7 @@ html.modal-open body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   color: var(--color-text);
-  font-size: 1.1rem;
+  font-size: var(--text-md);
   inline-size: 2.25rem;
   line-height: 1;
 }
@@ -2447,7 +2447,7 @@ button.stats-bars__label:hover {
 .settings-card .stats-split__key {
   display: flex;
   flex-wrap: wrap;
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   gap: var(--space-1) var(--space-3);
   list-style: none;
   margin: 0;

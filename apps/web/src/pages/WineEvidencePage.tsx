@@ -467,13 +467,17 @@ export function WineEvidencePage() {
               ? t("evidence.body")
               : t("evidence.wineBody", { producer: wine.producerName })}
           </p>
-          {wine === null ? null : (
+          {wine === null ||
+          (wine.vintageYear === null && !names.region(wine) && wine.countryCode === null) ? null : (
+            // What is known of where it is from; nothing said of what is not —
+            // «No country given» read as a fact about the wine (P32, R-16).
+            // Editing is how a missing one is added.
             <p className="evidence-heading__place">
               {[
                 wine.vintageYear === null ? null : String(wine.vintageYear),
                 names.region(wine),
                 wine.countryCode === null
-                  ? t("evidence.noCountry")
+                  ? null
                   : `${flagOf(wine.countryCode)} ${
                       new Intl.DisplayNames([i18n.language], { type: "region" }).of(
                         wine.countryCode,
@@ -551,6 +555,14 @@ export function WineEvidencePage() {
               in beside the vintage and the country. */}
           {wine === null ? null : (
             <p className="evidence-heading__actions">
+              {/* A wine never tasted has no tastings to head: the way to its
+                  first sits here, beside editing, rather than under a title
+                  with nothing below it (R-16). */}
+              {wine.noteCount === 0 ? (
+                <Link className="action-link action-link--secondary" to={`/wines/${wineId}/taste`}>
+                  {t("evidence.firstTasting")}
+                </Link>
+              ) : null}
               <button
                 className="action-link action-link--secondary"
                 onClick={() => setEditingWine(true)}
@@ -561,7 +573,7 @@ export function WineEvidencePage() {
             </p>
           )}
         </div>
-        {wineId.length === 0 ? null : (
+        {wineId.length === 0 || wine?.noteCount === 0 ? null : (
           <TastingHistory count={wine?.noteCount ?? 0} spaceId={spaceId} wineId={wineId} />
         )}
       </header>

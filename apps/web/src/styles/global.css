@@ -375,7 +375,7 @@ button[aria-busy="true"]:disabled {
 /* The narrowest phones: a little smaller, so "Registrar" fits whole. */
 @media (max-width: 360px) {
   .nav-link {
-    font-size: 0.66rem;
+    font-size: var(--text-2xs);
     letter-spacing: -0.01em;
   }
 }
@@ -385,7 +385,7 @@ button[aria-busy="true"]:disabled {
   block-size: 1.8rem;
   border-radius: var(--radius-pill);
   display: flex;
-  font-size: 1.15rem;
+  font-size: var(--text-md);
   inline-size: 2.8rem;
   justify-content: center;
 }
@@ -403,7 +403,7 @@ button[aria-busy="true"]:disabled {
   grid-area: main;
   inline-size: 100%;
   margin-inline: auto;
-  max-inline-size: 74rem;
+  max-inline-size: var(--page-wide);
   padding: clamp(var(--space-5), 4vw, var(--space-7)) var(--space-4) calc(var(--space-7) + 1rem);
 }
 
@@ -500,7 +500,7 @@ button[aria-busy="true"]:disabled {
   }
 
   .reel-card__title {
-    font-size: 1.05rem;
+    font-size: var(--text-base);
   }
 
   .reel-chat p {
@@ -633,7 +633,7 @@ button[aria-busy="true"]:disabled {
 .settings-page {
   display: grid;
   gap: var(--space-5);
-  max-inline-size: 52rem;
+  max-inline-size: var(--page-reading);
   padding-block: clamp(var(--space-4), 5vw, var(--space-7));
 }
 
@@ -913,7 +913,8 @@ p {
   display: grid;
   gap: var(--space-6);
   margin-inline: auto;
-  max-inline-size: 66rem;
+  /* The main column's width, as every list and record (R-11). */
+  max-inline-size: var(--page-wide);
 }
 
 /*
@@ -1086,7 +1087,8 @@ p {
   display: grid;
   gap: var(--space-6);
   margin-inline: auto;
-  max-inline-size: 70rem;
+  /* The main column's width, as every list and record (R-11). */
+  max-inline-size: var(--page-wide);
 }
 
 /* The wine's heading, built like its card in the Memory: the way back across
@@ -1300,7 +1302,8 @@ p {
   display: grid;
   gap: var(--space-6);
   margin-inline: auto;
-  max-inline-size: 62rem;
+  /* The main column's width, as every list and record (R-11). */
+  max-inline-size: var(--page-wide);
 }
 
 .privacy-note {
@@ -1402,7 +1405,8 @@ p {
   display: grid;
   gap: var(--space-6);
   margin-inline: auto;
-  max-inline-size: 70rem;
+  /* The main column's width, as every list and record (R-11). */
+  max-inline-size: var(--page-wide);
 }
 
 .session-card,
@@ -1692,7 +1696,7 @@ p {
 }
 
 .tile-map .leaflet-control-attribution {
-  font-size: 0.6rem;
+  font-size: var(--text-2xs);
   opacity: 0.75;
 }
 

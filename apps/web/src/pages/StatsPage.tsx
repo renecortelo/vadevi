@@ -11,6 +11,7 @@ import { useAuth } from "../auth/AuthContext";
 import { CountryIcon, GrapeVarietyIcon, RegionIcon, WineTypeIcon } from "../brand/NavIcons";
 import { trailFrom } from "../library/trail";
 import { useSession } from "../session/SessionContext";
+import { spaceDisplayName } from "../session/space-name";
 import { WineLink } from "../components/WineLink";
 import { CellarMap } from "../library/CellarMap";
 import { CountUp } from "../motion/CountUp";
@@ -18,7 +19,6 @@ import { useArrival } from "../motion/useArrival";
 import { getStats, type StatsPeriod } from "../services/stats";
 
 /** The name the server gives every personal Space when it is created. */
-const defaultPersonalName = "Personal space";
 
 const periods = ["all", "year", "twelveMonths"] as const;
 type Period = (typeof periods)[number];
@@ -240,10 +240,7 @@ export function StatsPage() {
   const wineLink = (wine: { spaceId: string; wineId: string; wineName: string }) => (
     <WineLink state={backHere} wine={wine} />
   );
-  const spaceName = (space: (typeof bootstrap.data.spaces)[number]) =>
-    space.type === "personal" && space.name === defaultPersonalName
-      ? t("spaces.type.personal")
-      : space.name;
+  const spaceName = (space: (typeof bootstrap.data.spaces)[number]) => spaceDisplayName(space, t);
   const answers = (counts: { no: number; unsure: number; yes: number }) =>
     (["yes", "unsure", "no"] as const).map((key) => ({
       count: counts[key],

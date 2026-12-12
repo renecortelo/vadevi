@@ -56,7 +56,7 @@
 
 .library-place {
   display: block;
-  font-size: var(--text-xs, 0.75rem);
+  font-size: var(--text-xs);
 }
 
 /* The rest of a fact's wines, after the first six: a link-sized line that
