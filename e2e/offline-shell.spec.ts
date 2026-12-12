@@ -1,5 +1,10 @@
 import { expect, test } from "./fixtures/server";
 
+// These tests take the network away on purpose (P32, R-14: any other console error fails the test).
+test.use({
+  allowedConsoleErrors: /Failed to load resource: net::ERR_(FAILED|INTERNET_DISCONNECTED)/,
+});
+
 /**
  * AC-050: the app is installable and loads its shell offline after one
  * successful online visit.

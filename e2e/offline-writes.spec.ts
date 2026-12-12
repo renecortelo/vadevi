@@ -4,6 +4,12 @@ import { deflateSync } from "node:zlib";
 
 import { completeOnboarding, signIn } from "./fixtures/sign-in";
 
+// These tests take the network away, and send a photograph the server refuses, on purpose (P32, R-14: any other console error fails the test).
+test.use({
+  allowedConsoleErrors:
+    /(?:Failed to load resource: the server responded with a status of 422)|(?:Failed to load resource: net::ERR_(FAILED|INTERNET_DISCONNECTED))/,
+});
+
 const crcTable = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n += 1) {

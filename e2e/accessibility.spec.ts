@@ -5,9 +5,9 @@ import { expect, test } from "./fixtures/server";
  * §18.3 accessibility QA. A serious or critical violation is a release blocker,
  * so this asserts on those two impact levels rather than on a score.
  *
- * These routes render without authentication. Authenticated screens are covered
- * by the component-level render tests until an emulator-backed sign-in fixture
- * exists; that gap is recorded in docs/release-review.md.
+ * These routes render without authentication. The signed-in screens — all of
+ * them, with a wine in the account, in both palettes, at every impact — are
+ * `e2e/axe-every-screen.spec.ts` (P32, R-08).
  */
 const publicRoutes = ["/", "/invitations/not-a-real-token"];
 

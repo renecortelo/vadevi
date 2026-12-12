@@ -100,90 +100,101 @@ async function wineWithPhotograph(page: Page, displayName: string): Promise<stri
   }, displayName);
 }
 
-test("a card's photograph comes small, once, and stays on the device", async ({
-  context,
-  page,
-}) => {
-  test.setTimeout(150_000);
-  await signIn(page);
-  await completeOnboarding(page);
-  const name = "Negre de la Miniatura";
-  const mediaId = await wineWithPhotograph(page, name);
-
-  const asked: { path: string; size: string | null }[] = [];
-  const sent: number[] = [];
-  page.on("response", (response) => {
-    const url = new URL(response.url());
-    if (url.pathname.endsWith(`/media/${mediaId}/content`)) {
-      asked.push({ path: url.search, size: response.headers()["x-media-size"] ?? null });
-    }
-    if (url.pathname.endsWith(`/media/${mediaId}/thumbnail`)) sent.push(response.status());
+test.describe("a card's photograph, offline and with the large one failing", () => {
+  // Its large photograph is made to fail and the network taken away on
+  // purpose (P32, R-14: any other console error fails the test).
+  test.use({
+    allowedConsoleErrors: /Failed to load resource: net::ERR_(FAILED|INTERNET_DISCONNECTED)/,
   });
 
-  // First look: no small copy yet. The photograph comes in its place, the
-  // device makes the small copy, shows it, and sends it back.
-  await page.goto("/memory");
-  const photo = page.locator("article.wine-card", { hasText: name }).locator("img");
-  await expect(photo).toBeVisible({ timeout: 20_000 });
-  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);
-  expect(asked).toEqual([{ path: "?size=thumbnail", size: "original" }]);
-  await expect.poll(() => sent).toEqual([204]);
+  test("a card's photograph comes small, once, and stays on the device", async ({
+    context,
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await signIn(page);
+    await completeOnboarding(page);
+    const name = "Negre de la Miniatura";
+    const mediaId = await wineWithPhotograph(page, name);
 
-  // Back on the list after a reload: drawn from the device, nobody asked.
-  await page.reload();
-  await expect(photo).toBeVisible({ timeout: 20_000 });
-  await page.waitForTimeout(1_000);
-  expect(asked).toHaveLength(1);
+    const asked: { path: string; size: string | null }[] = [];
+    const sent: number[] = [];
+    page.on("response", (response) => {
+      const url = new URL(response.url());
+      if (url.pathname.endsWith(`/media/${mediaId}/content`)) {
+        asked.push({ path: url.search, size: response.headers()["x-media-size"] ?? null });
+      }
+      if (url.pathname.endsWith(`/media/${mediaId}/thumbnail`)) sent.push(response.status());
+    });
 
-  // Another device — this one with its copy gone — gets the small copy.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open("vadevi-offline-v1");
-        open.onsuccess = () => {
-          const clear = open.result.transaction("media", "readwrite").objectStore("media").clear();
-          clear.onsuccess = () => {
-            open.result.close();
-            resolve();
+    // First look: no small copy yet. The photograph comes in its place, the
+    // device makes the small copy, shows it, and sends it back.
+    await page.goto("/memory");
+    const photo = page.locator("article.wine-card", { hasText: name }).locator("img");
+    await expect(photo).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);
+    expect(asked).toEqual([{ path: "?size=thumbnail", size: "original" }]);
+    await expect.poll(() => sent).toEqual([204]);
+
+    // Back on the list after a reload: drawn from the device, nobody asked.
+    await page.reload();
+    await expect(photo).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1_000);
+    expect(asked).toHaveLength(1);
+
+    // Another device — this one with its copy gone — gets the small copy.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open("vadevi-offline-v1");
+          open.onsuccess = () => {
+            const clear = open.result
+              .transaction("media", "readwrite")
+              .objectStore("media")
+              .clear();
+            clear.onsuccess = () => {
+              open.result.close();
+              resolve();
+            };
+            clear.onerror = () => reject(clear.error);
           };
-          clear.onerror = () => reject(clear.error);
-        };
-        open.onerror = () => reject(open.error);
-      }),
-  );
-  await page.reload();
-  await expect(photo).toBeVisible({ timeout: 20_000 });
-  await expect.poll(() => asked.length).toBe(2);
-  expect(asked[1]).toEqual({ path: "?size=thumbnail", size: "thumbnail" });
-  expect(sent).toEqual([204]);
+          open.onerror = () => reject(open.error);
+        }),
+    );
+    await page.reload();
+    await expect(photo).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => asked.length).toBe(2);
+    expect(asked[1]).toEqual({ path: "?size=thumbnail", size: "thumbnail" });
+    expect(sent).toEqual([204]);
 
-  // The wine's page once online, its large photograph failing, so the
-  // screen's code is loaded (no service worker here to keep it) and nothing
-  // large is kept.
-  const card = page.locator("article.wine-card", { hasText: name }).locator("a.wine-card__image");
-  const large = page.locator(".evidence-heading__photo");
-  await page.route(/\/media\/[^/]+\/content$/, (route) => route.abort());
-  await card.click();
-  await expect(large).toContainText(name, { timeout: 15_000 });
-  await page.goBack();
-  await page.unroute(/\/media\/[^/]+\/content$/);
+    // The wine's page once online, its large photograph failing, so the
+    // screen's code is loaded (no service worker here to keep it) and nothing
+    // large is kept.
+    const card = page.locator("article.wine-card", { hasText: name }).locator("a.wine-card__image");
+    const large = page.locator(".evidence-heading__photo");
+    await page.route(/\/media\/[^/]+\/content$/, (route) => route.abort());
+    await card.click();
+    await expect(large).toContainText(name, { timeout: 15_000 });
+    await page.goBack();
+    await page.unroute(/\/media\/[^/]+\/content$/);
 
-  // Offline, on the wine's page, whose large photograph was never fetched:
-  // the card's small copy stands in rather than the name alone.
-  await context.setOffline(true);
-  await card.click();
-  await expect
-    .poll(() => large.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth), {
-      timeout: 15_000,
-    })
-    .toBe(480);
+    // Offline, on the wine's page, whose large photograph was never fetched:
+    // the card's small copy stands in rather than the name alone.
+    await context.setOffline(true);
+    await card.click();
+    await expect
+      .poll(() => large.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth), {
+        timeout: 15_000,
+      })
+      .toBe(480);
 
-  // And back online, the page fetches the photograph itself.
-  await context.setOffline(false);
-  await expect.poll(() => asked.at(-1)).toEqual({ path: "", size: "original" });
-  await expect
-    .poll(() => large.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBe(800);
+    // And back online, the page fetches the photograph itself.
+    await context.setOffline(false);
+    await expect.poll(() => asked.at(-1)).toEqual({ path: "", size: "original" });
+    await expect
+      .poll(() => large.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(800);
+  });
 });
 
 test("a photograph below the screen is not asked for until it comes near", async ({ page }) => {

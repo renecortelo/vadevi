@@ -29,6 +29,12 @@ export interface ServerOrCopySources<T> {
   copy: () => Promise<T>;
   /** Keeps the server's answer as the device's copy. */
   keep?: (value: T) => Promise<unknown>;
+  /**
+   * The server does not have it yet: the write that creates it is still queued
+   * on this device. Asking would only earn a 404 the browser logs as an error
+   * (P32, R-14), so the copy answers, as it does offline.
+   */
+  pending?: () => Promise<boolean>;
 }
 
 export async function serverOrCopy<T>(
@@ -36,7 +42,9 @@ export async function serverOrCopy<T>(
   signal: AbortSignal,
   online = navigator.onLine,
 ): Promise<ServerOrCopy<T>> {
-  if (!online) return { failed: false, fromCopy: true, value: await sources.copy() };
+  if (!online || (await sources.pending?.().catch(() => false)) === true) {
+    return { failed: false, fromCopy: true, value: await sources.copy() };
+  }
   let value: T;
   try {
     value = await sources.ask(signal);

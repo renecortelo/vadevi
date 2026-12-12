@@ -3,6 +3,12 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures/server";
 import { completeOnboarding, signIn } from "./fixtures/sign-in";
 
+// These tests make reads fail, and open a tasting that does not exist, on purpose (P32, R-14: any other console error fails the test).
+test.use({
+  allowedConsoleErrors:
+    /(?:Failed to load resource: the server responded with a status of (503|404))|(?:Failed to load resource: net::ERR_INTERNET_DISCONNECTED)/,
+});
+
 /**
  * A read that fails is said, with a way to try again (Q-01). These five
  * caught the failure and showed what an empty answer looks like instead:

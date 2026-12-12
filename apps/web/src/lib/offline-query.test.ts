@@ -29,6 +29,15 @@ describe("the server's answer or the device's copy", () => {
     expect(screen.ask).not.toHaveBeenCalled();
   });
 
+  it("reads the copy without asking while the write that creates it is still queued (R-14)", async () => {
+    const screen = { ...sources(async () => "server"), pending: vi.fn(async () => true) };
+    const answer = await serverOrCopy(screen, new AbortController().signal, true);
+    expect(answer).toEqual({ failed: false, fromCopy: true, value: "copy" });
+    expect(screen.ask).not.toHaveBeenCalled();
+    const sent = { ...sources(async () => "server"), pending: vi.fn(async () => false) };
+    expect((await serverOrCopy(sent, new AbortController().signal, true)).value).toBe("server");
+  });
+
   it("falls back on the copy, and says the server failed, when it does not answer", async () => {
     const screen = sources(async () => {
       throw new Error("503");

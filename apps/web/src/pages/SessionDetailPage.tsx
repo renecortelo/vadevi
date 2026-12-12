@@ -79,6 +79,19 @@ export function SessionDetailPage() {
         return { comparison, detail };
       },
       copy: readCopy,
+      // An event made on this device and not sent yet is not on the server:
+      // its copy is the event (R-14).
+      pending: async () =>
+        (await offlineDatabase.mutations
+          .where("[userId+spaceId]")
+          .equals([userId, spaceId])
+          .filter(
+            (mutation) =>
+              mutation.resourceType === "tasting_session" &&
+              mutation.operation === "create" &&
+              mutation.resourceId === sessionId,
+          )
+          .count()) > 0,
       keep: ({ comparison, detail }) =>
         detail === null
           ? Promise.resolve()

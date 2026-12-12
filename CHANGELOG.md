@@ -399,6 +399,11 @@ has the reasons.
 
 ### Logging a wine
 
+- **A tasting event made on this phone opens without asking the server for
+  it**: right after creating one, its page asked the server for an event the
+  phone had not sent yet, and the browser logged the server's «not found». It
+  now shows the phone's copy until the event has gone.
+
 - **«Data and privacy» opens without an error behind it**: asking whether a
   deletion was scheduled answered 404 when none was, which the browser logged
   as an error on every visit. It now answers that there is none. The older
@@ -892,6 +897,12 @@ has the reasons.
   card fact given and cited to its own source.
 
 ### Maintenance
+
+- **The browser tests check every screen with axe and fail on a console
+  error**: all 27 signed-in screens, with a wine in the account, in both
+  palettes, at every impact (it was six empty screens, serious failures only);
+  and an error in the browser's console now fails the test that caused it,
+  except the ones a test makes on purpose and names.
 
 - **Vicenç's question bank runs in `pnpm check`**, so on every push and in
   CI: some 450 questions in about seven seconds, every measure at 100 %

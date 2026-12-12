@@ -2,6 +2,12 @@ import { expect, test } from "./fixtures/server";
 
 import { completeOnboarding, signIn } from "./fixtures/sign-in";
 
+// These tests cut the connection and make reads fail on purpose (P32, R-14: any other console error fails the test).
+test.use({
+  allowedConsoleErrors:
+    /(?:Failed to load resource: the server responded with a status of 503)|(?:Failed to load resource: net::ERR_INTERNET_DISCONNECTED)/,
+});
+
 /**
  * Losing the connection, and reads that fail (Q-01, U-04, U-06).
  *
