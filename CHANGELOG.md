@@ -8,6 +8,16 @@ has the reasons.
 
 ### The library
 
+- **Treixadura, Castelão, Listán Prieto and Pignolo are dry**: each now has
+  three or more wineries whose sheets give the residual sugar of a
+  single-variety wine at under 4 g/l. Treixadura: Leive, Dominio do Bibei,
+  Casal de Armán and Ramón do Casar, with Coto de Gomariz's sweet Gomariz 12
+  (80 g/l) listed as disagreeing. Castelão: Monte Branco, Companhia das
+  Lezírias and Quinta do Piloto. Listán Prieto, through Chile's País: Miguel
+  Torres, Kodkod and Bouchon. Pignolo: Radikon, Sant'Elena and Cozzarolo.
+  The sugar reader now also understands a unit in brackets, as in «0.6
+  (g/L)» or «(g/l): 4,1».
+
 - **Germany's wine regions with their 2024 vineyard area**: the 13 regions
   showed Destatis's 2022 areas. Destatis now gives them by region only behind
   a login, so the 2024 ones come from the German Wine Institute's «Deutscher

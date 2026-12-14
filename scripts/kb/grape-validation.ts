@@ -160,13 +160,16 @@ export function wsetAlcohol(abv: number): Level {
 
 /**
  * The residual sugar a technical sheet gives, in grams a litre: «2,5 g/l»,
- * or a cubic decimetre, the same volume: «1,4 gr / dm3».
+ * or a cubic decimetre, the same volume: «1,4 gr / dm3». The unit may stand
+ * in brackets, after the figure («0.6 (g/L)», the CVR Tejo's sheets) or
+ * before it («Azúcar residual (g/l): 4,1»).
  */
 export function sugarFigure(quote: string): number | null {
+  const figure = String.raw`(\d{1,3}(?:[.,]\d{1,2})?)`;
+  const unit = String.raw`(?:g|gr|gramm?i?|grams?)\s?(?:\/\s?(?:l|dm3|dm³)|\/lt|per lit)`;
   const found =
-    /(\d{1,3}(?:[.,]\d{1,2})?)\s?(?:g|gr|gramm?i?|grams?)\s?(?:\/\s?(?:l|dm3|dm³)|\/lt|per lit)/i.exec(
-      quote,
-    );
+    new RegExp(String.raw`${figure}\s?\(?${unit}`, "i").exec(quote) ??
+    new RegExp(String.raw`\(${unit}\)\s?:?\s?${figure}`, "i").exec(quote);
   return found === null ? null : Number(found[1]!.replace(",", "."));
 }
 

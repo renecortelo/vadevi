@@ -3038,6 +3038,46 @@
         "sourceUrl": "https://de.wikipedia.org/wiki/Trajadura"
       },
       {
+        "basis": "producers-sugar",
+        "factOnly": true,
+        "field": "sweetness",
+        "quote": "",
+        "sourceUrl": "https://leive.gal/leive-treixadura/",
+        "value": "dry",
+        "wines": [
+          {
+            "producer": "Leive",
+            "sourceUrl": "https://leive.gal/leive-treixadura/",
+            "sugar": 2,
+            "wine": "Leive Treixadura"
+          },
+          {
+            "producer": "Dominio do Bibei",
+            "sourceUrl": "https://wfs.bottlebooks.me/partners/57051b7db7edb7e055619150/products/60547db50229b01a0e8c91c9",
+            "sugar": 2.01,
+            "wine": "Lalume 2017"
+          },
+          {
+            "producer": "Casal de Armán",
+            "sourceUrl": "http://www.bodegascasaldearman.com/7-cupos/",
+            "sugar": 4.1,
+            "wine": "7 Cupos"
+          },
+          {
+            "producer": "Ramón do Casar",
+            "sourceUrl": "https://birdievinos.com/es/blancos/998-ramon-do-casar-treixadura.html",
+            "sugar": 1,
+            "wine": "Ramón do Casar Treixadura 2024"
+          },
+          {
+            "producer": "Coto de Gomariz",
+            "sourceUrl": "https://distribucionesribeirao.com/producto/gomariz-12/",
+            "sugar": 80,
+            "wine": "Gomariz 12"
+          }
+        ]
+      },
+      {
         "basis": "disputed",
         "factOnly": true,
         "field": "acidity",
@@ -3141,7 +3181,10 @@
         "url": "https://en.wikipedia.org/wiki/Treixadura"
       }
     },
-    "sweetness": null,
+    "sweetness": {
+      "from": "dry",
+      "to": "dry"
+    },
     "synonyms": [
       {
         "name": "Trajadura",
@@ -4906,6 +4949,34 @@
         "factOnly": true,
         "publisher": "Comissão Vitivinícola Regional da Península de Setúbal",
         "sourceUrl": "https://vinhosdapeninsuladesetubal.org/vinhos/castas/"
+      },
+      {
+        "basis": "producers-sugar",
+        "factOnly": true,
+        "field": "sweetness",
+        "quote": "",
+        "sourceUrl": "https://www.vinhosdoalentejo.pt/en/wines/detalhe/castelao-red/",
+        "value": "dry",
+        "wines": [
+          {
+            "producer": "Monte Branco",
+            "sourceUrl": "https://www.vinhosdoalentejo.pt/en/wines/detalhe/castelao-red/",
+            "sugar": 0.3,
+            "wine": "Castelão Red"
+          },
+          {
+            "producer": "Companhia das Lezírias",
+            "sourceUrl": "https://www.cvrtejo.pt/vinhos/tyto-alba-vinhas-protegidas-tinto-castelao-estagiado-em-barro-2016",
+            "sugar": 0.6,
+            "wine": "Tyto Alba Vinhas Protegidas Tinto - Castelão Estagiado em Barro 2016"
+          },
+          {
+            "producer": "Quinta do Piloto",
+            "sourceUrl": "https://www.vinhalvarinho.pt/quinta-do-piloto-garrafeira-tinto-setubal-tinto-75cl",
+            "sugar": 2,
+            "wine": "Quinta do Piloto Garrafeira Tinto 2015"
+          }
+        ]
       }
     ],
     "id": "castelao",
@@ -4985,7 +5056,10 @@
         "url": "https://en.wikipedia.org/wiki/Castel%C3%A3o_(grape)"
       }
     },
-    "sweetness": null,
+    "sweetness": {
+      "from": "dry",
+      "to": "dry"
+    },
     "synonyms": [
       {
         "name": "Bastardo Castico",
@@ -8912,6 +8986,34 @@
             "wine": "Criolla Chica 2017"
           }
         ]
+      },
+      {
+        "basis": "producers-sugar",
+        "factOnly": true,
+        "field": "sweetness",
+        "quote": "",
+        "sourceUrl": "https://www.torres.es/sites/default/files/2025-12/TS%20MILLAPOA%20PAIS%202022%20ING.pdf",
+        "value": "dry",
+        "wines": [
+          {
+            "producer": "Miguel Torres Chile",
+            "sourceUrl": "https://www.torres.es/sites/default/files/2025-12/TS%20MILLAPOA%20PAIS%202022%20ING.pdf",
+            "sugar": 1.07,
+            "wine": "Millapoa País 2022"
+          },
+          {
+            "producer": "Kodkod",
+            "sourceUrl": "http://www.kodkodwine.com/wp-content/uploads/2023/09/English-Specs-Kodkod-Pais-2022.pdf",
+            "sugar": 2.9,
+            "wine": "Kodkod País 2022"
+          },
+          {
+            "producer": "Bouchon Family Wines",
+            "sourceUrl": "https://buyerscellarswine.ca/tech_sheets/pais-viejo-2023/",
+            "sugar": 2.3,
+            "wine": "Pais Viejo 2023"
+          }
+        ]
       }
     ],
     "id": "listan-prieto",
@@ -9002,7 +9104,10 @@
         "url": "https://en.wikipedia.org/wiki/Listan_Prieto"
       }
     },
-    "sweetness": null,
+    "sweetness": {
+      "from": "dry",
+      "to": "dry"
+    },
     "synonyms": [
       {
         "name": "Criolla Chica",
@@ -15641,6 +15746,34 @@
         "factOnly": true,
         "publisher": "Quattrocalici",
         "sourceUrl": "https://www.quattrocalici.it/vitigni/pignolo/"
+      },
+      {
+        "basis": "producers-sugar",
+        "factOnly": true,
+        "field": "sweetness",
+        "quote": "",
+        "sourceUrl": "https://www.italianwineshop.it/Vini/radikon-pignoli-pignolo-venezia-giulia-igt-2011-di-radikon/?Vino=7133&PIVA=SI",
+        "value": "dry",
+        "wines": [
+          {
+            "producer": "Radikon",
+            "sourceUrl": "https://www.italianwineshop.it/Vini/radikon-pignoli-pignolo-venezia-giulia-igt-2011-di-radikon/?Vino=7133&PIVA=SI",
+            "sugar": 1.4,
+            "wine": "Pignoli Venezia Giulia IGT 2011"
+          },
+          {
+            "producer": "Sant'Elena",
+            "sourceUrl": "https://travino.it/sant-elena-2018-pignolo-friuli-isonzo-doc-5842009000.html",
+            "sugar": 0.2,
+            "wine": "Sant'Elena Pignolo Friuli Isonzo DOC"
+          },
+          {
+            "producer": "Cozzarolo",
+            "sourceUrl": "https://www.lovetoitaly.com/product/doc-friuli-colli-orientali-pignolo-145-vol-ml-750-az-agricola-cozzarolo/",
+            "sugar": 2.3,
+            "wine": "Friuli Colli Orientali Pignolo 2016"
+          }
+        ]
       }
     ],
     "id": "pignolo",
@@ -15709,7 +15842,10 @@
         "url": "https://en.wikipedia.org/wiki/Pignolo_(grape)"
       }
     },
-    "sweetness": null,
+    "sweetness": {
+      "from": "dry",
+      "to": "dry"
+    },
     "synonyms": [],
     "tannin": "high",
     "wikidataId": "Q2094692",
