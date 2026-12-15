@@ -16,7 +16,17 @@ has the reasons.
   Lezírias and Quinta do Piloto. Listán Prieto, through Chile's País: Miguel
   Torres, Kodkod and Bouchon. Pignolo: Radikon, Sant'Elena and Cozzarolo.
   The sugar reader now also understands a unit in brackets, as in «0.6
-  (g/L)» or «(g/l): 4,1».
+  (g/L)» or «(g/l): 4,1», and one written out («1,5 gramas de açúcar
+  residual por litro»).
+
+- **Alfrocheiro, Prieto Picudo, Sousão and Žilavka are dry too**:
+  Alfrocheiro by five wineries (Quinta das Queimas, Quinta da Fonte Souto,
+  Quinta das Camélias, Herdade de Ceuta, Ermo); Prieto Picudo by Bodega
+  Valmadrigal, Bodegas Crisálidas and 100 Cepas, with Crisálidas's
+  semi-sweet rosé (67 g/l) listed as disagreeing; Sousão by Quinta do
+  Vallado, Quinta da Pacheca and Ponte de Lima's Vinhão, with Quinta de
+  Carapeços's (9.1 g/l, off-dry) disagreeing; Žilavka by Hercegovina vino's
+  page on the grape («uglavnom suho»). With them the library scores 85.0.
 
 - **Germany's wine regions with their 2024 vineyard area**: the 13 regions
   showed Destatis's 2022 areas. Destatis now gives them by region only behind

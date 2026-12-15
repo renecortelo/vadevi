@@ -102,7 +102,7 @@ export const sources: Source[] = [
   },
   {
     group: "texts",
-    name: "Las guías de uvas de los comerciantes: The Wine Society, Weinfreunde, Vinissimus, Mövenpick Wein, Vinatis, BurdiVino, Martel, Martinez Wines, Baur au Lac Vins, Indigene Wines, Enotria&Coe, Italy Abroad y Tannico (la página de la tienda sobre la uva misma, no la ficha de un vino; cada una enlazada en la ficha de la uva)",
+    name: "Las guías de uvas de los comerciantes: The Wine Society, Weinfreunde, Vinissimus, Mövenpick Wein, Vinatis, BurdiVino, Martel, Martinez Wines, Baur au Lac Vins, Indigene Wines, Enotria&Coe, Italy Abroad, Tannico y Hercegovina vino (la página de la tienda sobre la uva misma, no la ficha de un vino; cada una enlazada en la ficha de la uva)",
     terms: "factOnly",
     url: "https://www.weinfreunde.de/c/rebsorte/cinsault/",
     what: "traits",
@@ -228,7 +228,7 @@ export const sources: Source[] = [
   },
   {
     group: "texts",
-    name: "Tiendas de vino, la ficha de una botella (WirWinzer, The Wine Society, Grape Britannia): solo el dato de ese vino, para el consenso de tres bodegas",
+    name: "Tiendas de vino, la ficha de una botella (WirWinzer, The Wine Society, Grape Britannia, Italian Wine Shop, Travino, Love to Italy, Vinhalvarinho, Birdie Vinos, Distribuciones Ribeirao, Elite Vinhos, House of Wines y el importador Buyers + Cellars): solo el dato de ese vino, para el consenso de tres bodegas",
     terms: "factOnly",
     url: "https://wirwinzer.de/rebsorten/ortega",
     what: "traits",

@@ -15,6 +15,12 @@ describe("sugarFigure", () => {
     expect(sugarFigure("Azúcar residual (g/l): 4,1")).toBe(4.1);
   });
 
+  it("reads a unit written out, with what is measured between", () => {
+    expect(sugarFigure("menos de 1,5 gramas de açúcar residual por litro")).toBe(1.5);
+    expect(sugarFigure("2 gramos por litro")).toBe(2);
+    expect(sugarFigure("12 gramas de álcool. 3 por litro")).toBeNull();
+  });
+
   it("finds nothing where no figure has a unit", () => {
     expect(sugarFigure("Açúcar Residual: 2,5")).toBeNull();
     expect(sugarFigure("SO2 Total (mg/l): 110")).toBeNull();
