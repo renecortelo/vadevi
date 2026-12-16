@@ -28,6 +28,9 @@ has the reasons.
   Carapeços's (9.1 g/l, off-dry) disagreeing; Žilavka by Hercegovina vino's
   page on the grape («uglavnom suho»). With them the library scores 85.0.
 
+- **Freisa's alcohol is medium**: five wineries' Freisas give 13 to 13.5 %
+  (La Miraja, Borgogno, Cascina Gilli, Scarpa, Cavallotto).
+
 - **Germany's wine regions with their 2024 vineyard area**: the 13 regions
   showed Destatis's 2022 areas. Destatis now gives them by region only behind
   a login, so the 2024 ones come from the German Wine Institute's «Deutscher

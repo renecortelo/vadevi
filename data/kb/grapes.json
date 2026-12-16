@@ -60262,7 +60262,7 @@
   },
   {
     "acidity": "high",
-    "alcohol": null,
+    "alcohol": "medium",
     "aromas": [
       "strawberry",
       "raspberry",
@@ -60523,6 +60523,46 @@
             "producer": "Cascina Quarino",
             "sourceUrl": "https://www.piufreisa.it/scheda.asp?t=7&az=Cascina%20Quarino",
             "wine": "Ecclesia Freisa d’Asti"
+          }
+        ]
+      },
+      {
+        "basis": "producers-abv",
+        "factOnly": true,
+        "field": "alcohol",
+        "quote": "",
+        "sourceUrl": "https://static1.squarespace.com/static/554fbb77e4b0425f6a89841f/t/5f616d2566163812530fd780/1600220454998/La+Miraja+Freisa+Tech+Sheet.pdf",
+        "value": "medium",
+        "wines": [
+          {
+            "abv": 13,
+            "producer": "La Miraja",
+            "sourceUrl": "https://static1.squarespace.com/static/554fbb77e4b0425f6a89841f/t/5f616d2566163812530fd780/1600220454998/La+Miraja+Freisa+Tech+Sheet.pdf",
+            "wine": "La Miraja Freisa d'Asti"
+          },
+          {
+            "abv": 13.5,
+            "producer": "Borgogno",
+            "sourceUrl": "https://www.vino.com/dettaglio/langhe-freisa-doc-borgogno-2025.html",
+            "wine": "Langhe Freisa DOC 2025"
+          },
+          {
+            "abv": 13,
+            "producer": "Cascina Gilli",
+            "sourceUrl": "https://www.decantalo.com/us/en/cascina-gilli-freisa-d-asti-il-forno.html",
+            "wine": "Freisa d'Asti Il Forno"
+          },
+          {
+            "abv": 13.5,
+            "producer": "Scarpa",
+            "sourceUrl": "https://wine.il-quadrifogliostore.it/en/red-wines/22448-scarpa-monferrato-freisa-secco-doc-2020.html",
+            "wine": "Monferrato Freisa Secco DOC 2020"
+          },
+          {
+            "abv": 13,
+            "producer": "Cavallotto",
+            "sourceUrl": "https://www.superiore.de/en/wine/piedmont/cavallotto/freisa-langhe-doc-2023-bio.html",
+            "wine": "Langhe Freisa DOC 2023"
           }
         ]
       }
