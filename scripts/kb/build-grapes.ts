@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { leadIsAboutWine } from "./appellation-names";
 import {
   alcoholFigure,
+  aliasNames,
   acidityFigure,
   euSweetness,
   type GrapeEntry,
@@ -856,7 +857,8 @@ for (const qid of index) {
   };
   for (const synonym of result.synonyms) add(synonym, "article");
   for (const label of Object.values(raw.labels)) add(label, "wikidata");
-  for (const list of Object.values(raw.aliases)) for (const alias of list) add(alias, "wikidata");
+  for (const list of Object.values(raw.aliases))
+    for (const alias of list) for (const name of aliasNames(alias)) add(name, "wikidata");
 
   entries.push({
     acidity: result.acidity,

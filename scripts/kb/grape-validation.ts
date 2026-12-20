@@ -159,6 +159,22 @@ export function wsetAlcohol(abv: number): Level {
 }
 
 /**
+ * The names in one Wikidata alias. An alias is meant to hold one name, but a
+ * few hold a whole list pasted from a page ("Teixadura Blanca,  Tragadura,
+ * Trajadura", or "''Martorella, Montonec'' e ''Perellada''" with the wiki's
+ * italics): split such a list on its commas and its last "and", and drop
+ * the markup. An alias with no comma is one name, "and" or not.
+ */
+export function aliasNames(alias: string): string[] {
+  if (!alias.includes(",")) return [alias];
+  return alias
+    .replaceAll("''", "")
+    .split(/,|\s(?:and|e|et|i|y|und)\s/)
+    .map((name) => name.replace(/\s+/g, " ").trim())
+    .filter((name) => name.length > 0);
+}
+
+/**
  * The residual sugar a technical sheet gives, in grams a litre: «2,5 g/l»,
  * or a cubic decimetre, the same volume: «1,4 gr / dm3». The unit may stand
  * in brackets, after the figure («0.6 (g/L)», the CVR Tejo's sheets) or

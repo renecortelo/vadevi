@@ -8,6 +8,10 @@ has the reasons.
 
 ### The library
 
+- **Treixadura's and Parellada's "also known as" no longer show a whole list
+  as one name**: two Wikidata aliases held a pasted list of synonyms; the
+  build now splits such an alias on its commas. Every name in them was
+  already listed on its own, so nothing is lost.
 - **Treixadura, Castelão, Listán Prieto and Pignolo are dry**: each now has
   three or more wineries whose sheets give the residual sugar of a
   single-variety wine at under 4 g/l. Treixadura: Leive, Dominio do Bibei,

@@ -68,8 +68,9 @@ overrides:
   basic-ftp: ">=6.2.1"
   # GHSA-587h-7wmj-h5pm and the launch-editor advisory it bundles (vite
   # 8.2.0–8.2.3): the dev server and vitest, never the Worker or the built
-  # bundle. A patch release within the major.
-  vite@8: ">=8.2.4 <9"
+  # bundle. A patch release within the major. GHSA-p4f5-76q4-ffq7 (critical,
+  # a network-exposed dev server runs code; 8.3.0–8.3.6), same reach: 8.3.7.
+  vite@8: ">=8.3.7 <9"
   # GHSA-5r4p-p66f-jhc7 (hono's serveStatic decodes a path twice): the API
   # never serves static files through Hono, and its own dependency is raised
   # past it; this lifts the copies under firebase-tools too. Within the major.
