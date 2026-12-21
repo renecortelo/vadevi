@@ -248,6 +248,11 @@ has the reasons.
 
 ### Security
 
+- **No known advisory left in the dependencies**: Vite moves to 8.4.4, past a
+  critical one on its development server (GHSA-p4f5-76q4-ffq7), and glob,
+  minimatch and semver, all under development tooling, move past six moderate
+  ones. Nothing in the Worker or the app's bundle used them.
+
 - **Nothing the API answers is kept in a cache**: every response from
   `/api/` now says `Cache-Control: private, no-store` unless the route says
   otherwise (map tiles may be cached publicly, a bottle photo privately for ten
