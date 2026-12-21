@@ -191,6 +191,26 @@ fixed in 7.x) are major bumps the emulator has not been tested against and
 wait for `firebase-tools` to move. The Auth Emulator workflow was retested
 after the change with the same result as above.
 
+**2026-12-21 review.** `pnpm audit` reports **no known vulnerabilities** at
+any severity. Since the previous review:
+
+| Advisory                                     | Package                    | Path                                                            | Resolution                                                                                     |
+| -------------------------------------------- | -------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `GHSA-p4f5-76q4-ffq7` (critical)             | `vite` 8.3.0–8.3.6         | `apps/web` (dev server, build), vitest                          | `apps/web` asks for `^8.3.7` and the override floor is `>=8.3.7 <9`; resolved `8.4.4` (20 Dec) |
+| `GHSA-g3hv-75wg-m249`, `GHSA-c859-jr93-m5j4` | `minimatch` 9.0.9, 10.2.6  | eslint > `@eslint/config-array`; firebase-tools > rimraf > glob | override `minimatch@9` and `@10` to `>=11.0.8 <12`; resolved `11.0.19`                         |
+| `GHSA-3g3m-2fjr-6pw4`, `GHSA-c6wh-w8c3-cv3g` | `glob` 10.5.0, 11.1.0      | vite-plugin-pwa > workbox-build; firebase-tools > rimraf        | override `glob@10` and `@11` to `>=14.0.6 <15`; resolved `14.0.9`                              |
+| `GHSA-rfgr-cjwv-66j6`                        | `semver` 6.3.1, 7.8.5      | eslint-plugin-react-hooks > `@babel/core`; firebase-tools       | override within each major: `6.3.2`, `7.8.6`                                                   |
+| `GHSA-528h-pc64-c93x`, `GHSA-8cw4-87c7-c6xx` | `stream-json`, `csv-parse` | firebase-tools                                                  | closed upstream: `firebase-tools` 15.34.0 depends on `3.7.0` and `7.0.3`                       |
+
+The glob and minimatch overrides cross majors, which the 20 September review
+had declined. Their API (`minimatch`, `glob`, `globSync`) and their CommonJS
+entry are unchanged since glob 9. Lint (minimatch under eslint) and the web
+build (glob under workbox-build) ran green in `pnpm check`; rimraf's glob
+deletion, under firebase-tools, was exercised by hand (it removed the matching
+file and kept the other); `workbox-build` loads with them. The Auth Emulator
+itself was not rerun. The service worker built with them is served (`/sw.js`,
+200).
+
 ### Repository hygiene (AC-062)
 
 A scan of all tracked and untracked non-ignored files finds no private key,
