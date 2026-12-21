@@ -480,11 +480,11 @@ describe("Deletion (AC-064)", () => {
 
     // The job can be read back — what the page shows after a reload — and
     // canceled during its grace period; a second cancel finds nothing open.
-    const read = await SELF.fetch("https://vadevi.test/api/v1/me/deletion", {
+    const read = await SELF.fetch("https://vadevi.test/api/v1/me/deletion/latest", {
       headers: headers(freshToken),
     });
     expect(read.status).toBe(200);
-    expect(DeletionJobResponseSchema.parse(await read.json()).data).toMatchObject({
+    expect(LatestDeletionJobResponseSchema.parse(await read.json()).data).toMatchObject({
       id: job.id,
       state: "scheduled",
     });
@@ -501,21 +501,24 @@ describe("Deletion (AC-064)", () => {
     });
     expect((await cancel()).status).toBe(404);
     // Read after cancel: the latest job, canceled. A new confirmation opens a new one.
-    const readAgain = await SELF.fetch("https://vadevi.test/api/v1/me/deletion", {
+    const readAgain = await SELF.fetch("https://vadevi.test/api/v1/me/deletion/latest", {
       headers: headers(freshToken),
     });
-    expect(DeletionJobResponseSchema.parse(await readAgain.json()).data.state).toBe("canceled");
+    expect(LatestDeletionJobResponseSchema.parse(await readAgain.json()).data?.state).toBe(
+      "canceled",
+    );
     const again = await request();
     expect(again.status).toBe(202);
     expect(DeletionJobResponseSchema.parse(await again.json()).data.id).not.toBe(job.id);
-    // Nobody who never asked has a job to read.
-    const nobody = await SELF.fetch("https://vadevi.test/api/v1/me/deletion", {
-      headers: headers(outsiderToken),
+    // The old read, which answered 404 when there was no job, is gone
+    // (P32, R-13): asking it finds no route, even for one who has a job.
+    const old = await SELF.fetch("https://vadevi.test/api/v1/me/deletion", {
+      headers: headers(freshToken),
     });
-    expect(nobody.status).toBe(404);
+    expect(old.status).toBe(404);
 
-    // The route the app now asks answers null for that, not 404 (P32, R-13),
-    // and the latest job for one who asked.
+    // Nobody who never asked has a job to read: null, not 404, and the
+    // latest job for one who asked.
     const latestNobody = await SELF.fetch("https://vadevi.test/api/v1/me/deletion/latest", {
       headers: headers(outsiderToken),
     });

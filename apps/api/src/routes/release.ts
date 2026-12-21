@@ -19,7 +19,6 @@ import {
   cancelSpaceDeletion,
   deletionResponse,
   getAccountDeletion,
-  getDeletionJob,
   getLatestSpaceDeletion,
   leaveSpace,
   scheduleAccountDeletion,
@@ -137,9 +136,9 @@ const deleteSpaceRoute = createRoute({
 
 /**
  * The latest deletion jobs, answering null when there is none (P32, R-13).
- * The two older routes below answer 404 instead, which the browser logs as an
- * error on every visit to «Data and privacy»; they stay for the app versions
- * already installed and go in a later release.
+ * They replace `GET /me/deletion` and `GET /spaces/{spaceId}/deletion`, which
+ * answered 404 instead (an error the browser logged on every visit to «Data
+ * and privacy»); those were removed on 21 December 2026.
  */
 const getLatestSpaceDeletionRoute = createRoute({
   method: "get",
@@ -182,30 +181,6 @@ const getLatestAccountDeletionRoute = createRoute({
     },
   },
 });
-const getSpaceDeletionRoute = createRoute({
-  method: "get",
-  path: "/api/v1/spaces/{spaceId}/deletion",
-  operationId: "getSpaceDeletion",
-  tags: ["Data rights"],
-  summary: "Read the latest Space deletion job",
-  security: [{ FirebaseBearer: [] }],
-  request: { params: SpaceIdPathSchema },
-  responses: {
-    200: {
-      content: { "application/json": { schema: DeletionJobResponseSchema } },
-      description: "The latest deletion job for this Space.",
-    },
-    401: {
-      content: { "application/json": { schema: ErrorEnvelopeSchema } },
-      description: "Authentication required.",
-    },
-    404: {
-      content: { "application/json": { schema: ErrorEnvelopeSchema } },
-      description: "No deletion job is available to this actor.",
-    },
-  },
-});
-
 const cancelSpaceDeletionRoute = createRoute({
   method: "post",
   path: "/api/v1/spaces/{spaceId}/deletion/cancel",
@@ -307,29 +282,6 @@ const deleteAccountRoute = createRoute({
       content: { "application/json": { schema: ErrorEnvelopeSchema } },
       description:
         "The account is the only owner of a shared Space; name another owner or delete it first.",
-    },
-  },
-});
-
-const getAccountDeletionRoute = createRoute({
-  method: "get",
-  path: "/api/v1/me/deletion",
-  operationId: "getAccountDeletion",
-  tags: ["Data rights"],
-  summary: "Read the latest account deletion job",
-  security: [{ FirebaseBearer: [] }],
-  responses: {
-    200: {
-      content: { "application/json": { schema: DeletionJobResponseSchema } },
-      description: "The latest deletion job for this account, in whatever state.",
-    },
-    401: {
-      content: { "application/json": { schema: ErrorEnvelopeSchema } },
-      description: "Authentication required.",
-    },
-    404: {
-      content: { "application/json": { schema: ErrorEnvelopeSchema } },
-      description: "No deletion was ever scheduled for this account.",
     },
   },
 });
@@ -520,13 +472,6 @@ export function registerReleaseRoutes(app: OpenAPIHono<ApiEnvironment>) {
     );
   });
 
-  app.openapi(getAccountDeletionRoute, async (context) => {
-    const job = await getAccountDeletion(context.env.DB!, context.get("principal"));
-    return job === null
-      ? context.json(notFound(context.get("requestId")), 404)
-      : context.json(DeletionJobResponseSchema.parse(deletionResponse(job)), 200);
-  });
-
   app.openapi(cancelAccountDeletionRoute, async (context) => {
     const result = await cancelAccountDeletion(context.env.DB!, {
       principal: context.get("principal"),
@@ -535,17 +480,6 @@ export function registerReleaseRoutes(app: OpenAPIHono<ApiEnvironment>) {
     return result.kind === "success"
       ? context.json(DeletionJobResponseSchema.parse(deletionResponse(result.job)), 200)
       : context.json(notFound(context.get("requestId")), 404);
-  });
-
-  app.openapi(getSpaceDeletionRoute, async (context) => {
-    const job = await getDeletionJob(
-      context.env.DB!,
-      context.get("principal"),
-      context.req.valid("param").spaceId,
-    );
-    return job === null
-      ? context.json(notFound(context.get("requestId")), 404)
-      : context.json(DeletionJobResponseSchema.parse(deletionResponse(job)), 200);
   });
 
   app.openapi(cancelSpaceDeletionRoute, async (context) => {

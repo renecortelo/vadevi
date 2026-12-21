@@ -709,7 +709,7 @@ export async function getLatestSpaceDeletion(
   return getDeletionJob(database, principal, spaceId);
 }
 
-export async function getDeletionJob(
+async function getDeletionJob(
   database: D1Database,
   principal: FirebasePrincipal,
   spaceId: string,

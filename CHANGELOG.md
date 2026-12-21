@@ -443,8 +443,11 @@ has the reasons.
 
 - **«Data and privacy» opens without an error behind it**: asking whether a
   deletion was scheduled answered 404 when none was, which the browser logged
-  as an error on every visit. It now answers that there is none. The older
-  answer stays for app versions already installed and goes in a later release.
+  as an error on every visit. It now answers that there is none, at
+  `GET /api/v1/me/deletion/latest` and `GET /api/v1/spaces/{spaceId}/deletion/latest`.
+  The older reads, `GET /api/v1/me/deletion` and
+  `GET /api/v1/spaces/{spaceId}/deletion`, stayed nine days for app versions
+  already installed and are now gone; scheduling and cancelling are unchanged.
 
 - **The navigation is named in your language, and the shell has no loose
   parts**: the bar was called «Primary» in every language; it now has a
