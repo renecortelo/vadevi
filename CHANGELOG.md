@@ -6,6 +6,17 @@ has the reasons.
 
 ## Unreleased
 
+### Vicenç says it is an AI
+
+- **Vicenç says it is an AI, not a person**: a line under its name, in all
+  eight languages, says so and that it answers from your Wine Memory and the
+  Wine library, showing where each fact comes from. The EU AI Act asks this of
+  every chatbot from 2 August 2026 (art. 50(1)).
+- **An answer worded by a model says so**: under it, «Written by an AI model
+  from the facts shown». A direct search, with no model, carries no such line.
+  The taste summary Vicenç tells and the comparison of a tasting against the
+  sources now say they were written by an AI model as well.
+
 ### The library
 
 - **Treixadura's and Parellada's "also known as" no longer show a whole list
@@ -251,7 +262,9 @@ has the reasons.
 - **No known advisory left in the dependencies**: Vite moves to 8.4.4, past a
   critical one on its development server (GHSA-p4f5-76q4-ffq7), and glob,
   minimatch and semver, all under development tooling, move past six moderate
-  ones. Nothing in the Worker or the app's bundle used them.
+  ones. Nothing in the Worker or the app's bundle used them. On 22 December,
+  parse5, under the test tooling only, moves to 8.1.1, past a high one
+  (GHSA-wp8c-jm64-5g84).
 
 - **Nothing the API answers is kept in a cache**: every response from
   `/api/` now says `Cache-Control: private, no-store` unless the route says

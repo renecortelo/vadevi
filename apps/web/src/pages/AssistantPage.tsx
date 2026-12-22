@@ -122,6 +122,10 @@ export function AssistantResult({
           ))}
         </div>
       )}
+      {/* A model worded this answer: label it as such. */}
+      {response.data.mode === "provider" ? (
+        <p className="section-help">{t("assistant.modelWritten")}</p>
+      ) : null}
 
       {/* The library cards the answer drew on, to read in full and check. */}
       {response.data.libraryGrapes.length === 0 &&
@@ -580,6 +584,8 @@ export function AssistantPage() {
         )}
       </header>
 
+      {/* EU AI Act art. 50(1): say plainly that this is an AI, not a person. */}
+      <p className="assistant-chat__note">{t("assistant.aiDisclosure")}</p>
       <p className="assistant-chat__note">{t("assistant.chatNote")}</p>
 
       <div className="assistant-thread" ref={threadRef}>

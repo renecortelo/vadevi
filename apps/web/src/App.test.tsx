@@ -264,6 +264,8 @@ describe("authenticated app shell", () => {
     expect(markup).toContain('id="assistant-message"');
     expect(markup).toContain("Searching the active Space only");
     expect(markup).toContain("stays only on this device");
+    // EU AI Act art. 50(1): the reader is told this is an AI, not a person.
+    expect(markup).toContain("Vicenç is an AI assistant, not a person.");
   });
 
   it("renders the Phase 5 cellar, wishlist, and sourced-price routes", () => {
@@ -362,6 +364,30 @@ describe("authenticated app shell", () => {
     expect(markup).toContain("Synthetic Coastal White");
     expect(markup).not.toContain("Structured search");
     expect(markup).not.toContain("AI provider disabled");
+    // No model worded this answer, so it carries no model label.
+    expect(markup).not.toContain("Written by an AI model");
+
+    // The same answer worded by a model says so.
+    const worded = renderWithSession(
+      <AssistantResult
+        response={{
+          data: {
+            ...response.data,
+            mode: "provider",
+            renderedClaims: [
+              {
+                evidenceClass: "observed",
+                sampleSize: 1,
+                sourceIds: [],
+                text: "You tasted one coastal white.",
+              },
+            ],
+          },
+        }}
+      />,
+    );
+    expect(worded).toContain("You tasted one coastal white.");
+    expect(worded).toContain("Written by an AI model from the facts shown.");
   });
 
   it("keeps a fact clean while tucking attribution and license behind a source toggle", () => {

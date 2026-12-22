@@ -903,7 +903,7 @@
       "action": "Vergelijking schrijven",
       "rewriteAction": "Vergelijking opnieuw schrijven",
       "writing": "Bezig met schrijven…",
-      "inferred": "Een lezing van wat al is vastgelegd, geen nieuwe bron",
+      "inferred": "Geschreven door een AI-model op basis van wat al is vastgelegd, geen nieuwe bron",
       "noMaterial": "Er ontbreekt een kant: onderzoek de wijn, leg de druiven of een proefnotitie vast en probeer het opnieuw.",
       "error": "De vergelijking kon niet worden geschreven. Probeer het opnieuw.",
       "basisGrapes": "Vergeleken met wat typisch is voor zijn druiven (wijnbibliotheek), omdat de producent niets over de smaak zegt.",
@@ -1057,6 +1057,8 @@
     "clearAction": "Wissen",
     "thinking": "Vicenç denkt na…",
     "chatNote": "Dit gesprek blijft alleen op dit apparaat en wist zichzelf na 15 minuten.",
+    "aiDisclosure": "Vicenç is een AI-assistent, geen persoon. Hij antwoordt op basis van je Wijngeheugen en de Wijnbibliotheek, en laat zien waar elk gegeven vandaan komt.",
+    "modelWritten": "Geschreven door een AI-model op basis van de getoonde gegevens.",
     "profileConfidence": "Betrouwbaarheid",
     "confidence": {
       "low": "Laag",
@@ -1909,7 +1911,7 @@
     "written": {
       "action": "Laat Vicenç het vertellen",
       "writing": "Vicenç schrijft…",
-      "note": "Verteld door Vicenç op basis van dezelfde gegevens; elk getal is gecontroleerd als het jouwe.",
+      "note": "Verteld door Vicenç, een AI-model, op basis van dezelfde gegevens; elk getal is gecontroleerd als het jouwe.",
       "insufficient": "Nog niet genoeg proeverijen om het te vertellen.",
       "unavailable": "Vicenç kan nu niet schrijven (geen AI in deze installatie, of het tegoed van vandaag is op). De samenvatting hierboven blijft exact.",
       "not_kept": "Wat hij schreef klopte niet met je gegevens, dus het wordt niet getoond. De samenvatting hierboven blijft exact.",

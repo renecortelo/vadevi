@@ -903,7 +903,7 @@
       "action": "Vergleich schreiben",
       "rewriteAction": "Vergleich neu schreiben",
       "writing": "Wird geschrieben…",
-      "inferred": "Eine Lesart des bereits Erfassten, keine neue Quelle",
+      "inferred": "Von einem KI-Modell aus dem bereits Erfassten formuliert, keine neue Quelle",
       "noMaterial": "Eine Seite fehlt: Recherchieren Sie den Wein, erfassen Sie seine Rebsorten oder eine Verkostung und versuchen Sie es erneut.",
       "error": "Der Vergleich konnte nicht geschrieben werden. Bitte erneut versuchen.",
       "basisGrapes": "Verglichen mit dem, was für seine Rebsorten typisch ist (Weinbibliothek), da der Erzeuger nichts zum Geschmack sagt.",
@@ -1057,6 +1057,8 @@
     "clearAction": "Leeren",
     "thinking": "Vicenç denkt nach…",
     "chatNote": "Dieses Gespräch bleibt nur auf diesem Gerät und wird nach 15 Minuten gelöscht.",
+    "aiDisclosure": "Vicenç ist ein KI-Assistent, kein Mensch. Er antwortet aus deinem Weingedächtnis und der Weinbibliothek und zeigt, woher jede Angabe stammt.",
+    "modelWritten": "Von einem KI-Modell aus den angezeigten Angaben formuliert.",
     "profileConfidence": "Verlässlichkeit",
     "confidence": {
       "low": "Niedrig",
@@ -1909,7 +1911,7 @@
     "written": {
       "action": "Von Vicenç erzählen lassen",
       "writing": "Vicenç schreibt…",
-      "note": "Von Vicenç aus genau diesen Daten erzählt; jede Zahl wurde als Ihre geprüft.",
+      "note": "Von Vicenç, einem KI-Modell, aus genau diesen Daten erzählt; jede Zahl wurde als deine geprüft.",
       "insufficient": "Noch nicht genug Verkostungen, um es zu erzählen.",
       "unavailable": "Vicenç kann gerade nicht schreiben (keine KI in dieser Installation, oder das heutige Kontingent ist aufgebraucht). Die Zusammenfassung oben bleibt genau.",
       "not_kept": "Was er schrieb, passte nicht zu Ihren Daten, daher wird es nicht gezeigt. Die Zusammenfassung oben bleibt genau.",

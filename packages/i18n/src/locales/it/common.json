@@ -903,7 +903,7 @@
       "action": "Scrivi il confronto",
       "rewriteAction": "Riscrivi il confronto",
       "writing": "Scrittura…",
-      "inferred": "Una lettura di ciò che è già registrato, non una nuova fonte",
+      "inferred": "Scritto da un modello di intelligenza artificiale a partire da ciò che è già registrato, non una nuova fonte",
       "noMaterial": "Manca una delle due parti: documenta il vino, registra i suoi vitigni o una degustazione e riprova.",
       "error": "Non è stato possibile scrivere il confronto. Riprova.",
       "basisGrapes": "Confrontato con ciò che è tipico dei suoi vitigni (biblioteca del vino), perché il produttore non dice nulla sul gusto.",
@@ -1057,6 +1057,8 @@
     "clearAction": "Svuota",
     "thinking": "Vicenç sta pensando…",
     "chatNote": "Questa conversazione resta solo su questo dispositivo e si cancella dopo 15 minuti.",
+    "aiDisclosure": "Vicenç è un assistente di intelligenza artificiale, non una persona. Risponde a partire dalla tua Memoria del vino e dalla Biblioteca del vino, e mostra da dove viene ogni dato.",
+    "modelWritten": "Scritto da un modello di intelligenza artificiale a partire dai dati mostrati.",
     "profileConfidence": "Affidabilità",
     "confidence": {
       "low": "Bassa",
@@ -1909,7 +1911,7 @@
     "written": {
       "action": "Fallo raccontare a Vicenç",
       "writing": "Vicenç sta scrivendo…",
-      "note": "Raccontato da Vicenç a partire da questi stessi dati; ogni cifra è stata verificata come tua.",
+      "note": "Raccontato da Vicenç, un modello di intelligenza artificiale, a partire da questi stessi dati; ogni cifra è stata verificata come tua.",
       "insufficient": "Non ci sono ancora abbastanza degustazioni per raccontarlo.",
       "unavailable": "Vicenç non può scrivere ora (niente IA in questo deployment, o la quota di oggi è esaurita). Il riepilogo sopra resta esatto.",
       "not_kept": "Ciò che ha scritto non corrispondeva ai tuoi dati, quindi non viene mostrato. Il riepilogo sopra resta esatto.",

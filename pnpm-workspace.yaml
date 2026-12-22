@@ -114,6 +114,9 @@ overrides:
   # React plugin) and firebase-tools. Each within its major.
   semver@6: ">=6.3.2 <7"
   semver@7: ">=7.8.6 <8"
+  # GHSA-wp8c-jm64-5g84 (parse5 7.0.0–8.1.0, high), under vitest > jsdom:
+  # test tooling only, never shipped. Within its major. Raised 22 Dec 2026.
+  parse5@8: ">=8.1.1 <9"
 
 catalog:
   typescript: "6.0.3"

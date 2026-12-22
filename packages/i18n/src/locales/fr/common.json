@@ -903,7 +903,7 @@
       "action": "Écrire la comparaison",
       "rewriteAction": "Réécrire la comparaison",
       "writing": "Rédaction…",
-      "inferred": "Une lecture de ce qui est déjà enregistré, pas une nouvelle source",
+      "inferred": "Rédigé par un modèle d’intelligence artificielle à partir de ce qui est déjà enregistré, pas une nouvelle source",
       "noMaterial": "Il manque une des deux parties : documentez le vin, indiquez ses cépages ou enregistrez une dégustation, puis réessayez.",
       "error": "La comparaison n'a pas pu être écrite. Réessayez.",
       "basisGrapes": "Comparée à ce qui est typique de ses cépages (bibliothèque du vin), le producteur n'ayant rien dit de son goût.",
@@ -1057,6 +1057,8 @@
     "clearAction": "Effacer",
     "thinking": "Vicenç réfléchit…",
     "chatNote": "Cette conversation reste uniquement sur cet appareil et s’efface au bout de 15 minutes.",
+    "aiDisclosure": "Vicenç est un assistant d’intelligence artificielle, pas une personne. Il répond à partir de votre Mémoire du vin et de la Bibliothèque du vin, et indique d’où vient chaque donnée.",
+    "modelWritten": "Rédigé par un modèle d’intelligence artificielle à partir des données affichées.",
     "profileConfidence": "Confiance",
     "confidence": {
       "low": "Faible",
@@ -1909,7 +1911,7 @@
     "written": {
       "action": "Laisser Vicenç le raconter",
       "writing": "Vicenç écrit…",
-      "note": "Raconté par Vicenç à partir de ces mêmes données ; chaque chiffre a été vérifié comme étant le vôtre.",
+      "note": "Raconté par Vicenç, un modèle d’intelligence artificielle, à partir de ces mêmes données ; chaque chiffre a été vérifié comme étant le vôtre.",
       "insufficient": "Pas encore assez de dégustations pour le raconter.",
       "unavailable": "Vicenç ne peut pas écrire maintenant (pas d'IA sur ce déploiement, ou l'allocation du jour est épuisée). Le résumé ci-dessus reste exact.",
       "not_kept": "Ce qu'il a écrit ne correspondait pas à vos données ; ce n'est donc pas affiché. Le résumé ci-dessus reste exact.",

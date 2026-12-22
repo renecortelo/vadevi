@@ -211,6 +211,13 @@ file and kept the other); `workbox-build` loads with them. The Auth Emulator
 itself was not rerun. The service worker built with them is served (`/sw.js`,
 200).
 
+**2026-12-22 review.** A new high advisory, `GHSA-wp8c-jm64-5g84` (`parse5`
+7.0.0–8.1.0), stopped a push at the pre-push audit. `parse5` 8.0.1 came in only
+under vitest > jsdom, test tooling that never ships. Override `parse5@8` to
+`>=8.1.1 <9`, within its major; resolved `8.1.1`. `pnpm audit` again reports
+no known vulnerabilities, and the tests that run on jsdom passed in
+`pnpm check`.
+
 ### Repository hygiene (AC-062)
 
 A scan of all tracked and untracked non-ignored files finds no private key,

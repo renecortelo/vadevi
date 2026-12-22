@@ -903,7 +903,7 @@
       "action": "Escribir la comparación",
       "rewriteAction": "Rehacer la comparación",
       "writing": "Escribiendo…",
-      "inferred": "Lectura de lo ya registrado, no una fuente nueva",
+      "inferred": "Redactado por un modelo de inteligencia artificial a partir de lo ya registrado, no una fuente nueva",
       "noMaterial": "Falta una de las dos partes: investiga el vino, registra sus uvas o registra una cata y vuelve a intentarlo.",
       "error": "No se pudo escribir la comparación. Inténtalo de nuevo.",
       "basisGrapes": "Comparada con lo típico de sus uvas (biblioteca del vino), porque el productor no ha dicho nada sobre cómo sabe.",
@@ -1057,6 +1057,8 @@
     "clearAction": "Limpiar",
     "thinking": "Vicenç está pensando…",
     "chatNote": "Esta conversación se guarda solo en este dispositivo y se borra a los 15 minutos.",
+    "aiDisclosure": "Vicenç es un asistente de inteligencia artificial, no una persona. Responde a partir de tu Memoria del vino y de la Biblioteca del vino, y muestra de dónde sale cada dato.",
+    "modelWritten": "Redactado por un modelo de inteligencia artificial a partir de los datos que se muestran.",
     "profileConfidence": "Confianza",
     "confidence": {
       "low": "Baja",
@@ -1909,7 +1911,7 @@
     "written": {
       "action": "Que Vicenç lo cuente",
       "writing": "Vicenç está escribiendo…",
-      "note": "Contado por Vicenç a partir de estos mismos datos; se comprobó que cada cifra es tuya.",
+      "note": "Contado por Vicenç, un modelo de inteligencia artificial, a partir de estos mismos datos; se comprobó que cada cifra es tuya.",
       "insufficient": "Aún no hay catas suficientes para contarlo.",
       "unavailable": "Vicenç no puede escribir ahora (sin IA en este despliegue o con la cuota de hoy agotada). El resumen de arriba sigue siendo exacto.",
       "not_kept": "Lo que escribió no cuadraba con tus datos, así que no se muestra. El resumen de arriba sigue siendo exacto.",

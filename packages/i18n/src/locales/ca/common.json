@@ -903,7 +903,7 @@
       "action": "Escriure la comparació",
       "rewriteAction": "Refer la comparació",
       "writing": "Escrivint…",
-      "inferred": "Una lectura del que ja hi ha registrat, no una font nova",
+      "inferred": "Redactat per un model d'intel·ligència artificial a partir del que ja hi ha registrat, no una font nova",
       "noMaterial": "Falta una de les dues parts: investiga el vi, registra'n els raïms o registra un tast i torna-ho a provar.",
       "error": "No s'ha pogut escriure la comparació. Torna-ho a provar.",
       "basisGrapes": "Comparada amb el que és típic dels seus raïms (biblioteca del vi), perquè el productor no n'ha dit res sobre com sap.",
@@ -1057,6 +1057,8 @@
     "clearAction": "Neteja",
     "thinking": "Vicenç està pensant…",
     "chatNote": "Aquesta conversa es desa només en aquest dispositiu i s’esborra al cap de 15 minuts.",
+    "aiDisclosure": "En Vicenç és un assistent d'intel·ligència artificial, no una persona. Respon a partir de la teva Memòria del vi i de la Biblioteca del vi, i mostra d'on surt cada dada.",
+    "modelWritten": "Redactat per un model d'intel·ligència artificial a partir de les dades que es mostren.",
     "profileConfidence": "Confiança",
     "confidence": {
       "low": "Baixa",
@@ -1909,7 +1911,7 @@
     "written": {
       "action": "Que en Vicenç ho expliqui",
       "writing": "En Vicenç està escrivint…",
-      "note": "Explicat per en Vicenç a partir d'aquestes mateixes dades; s'ha comprovat que cada xifra és teva.",
+      "note": "Explicat per en Vicenç, un model d'intel·ligència artificial, a partir d'aquestes mateixes dades; s'ha comprovat que cada xifra és teva.",
       "insufficient": "Encara no hi ha prou tasts per explicar-ho.",
       "unavailable": "En Vicenç no pot escriure ara (sense IA en aquest desplegament o amb la quota d'avui exhaurida). El resum de dalt continua sent exacte.",
       "not_kept": "El que va escriure no quadrava amb les teves dades, així que no es mostra. El resum de dalt continua sent exacte.",
