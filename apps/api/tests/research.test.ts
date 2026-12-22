@@ -1062,6 +1062,9 @@ describe("bounded wine research jobs", () => {
     expect(note?.value).toBe("El Espino es un tinto de Bodegas Áster.");
     // The page title used as the card heading is translated too.
     expect(note?.citations[0]?.source.title).toBe("El Espino — Áster");
+    // And the card says a model translated it.
+    expect(note?.researchMethod).toBe("web_search.v1+translated");
+    expect(note?.modelText).toBe("translated");
   });
 
   it("composes the research summary from the summary and highlights when AI is on", async () => {
@@ -1153,6 +1156,9 @@ describe("bounded wine research jobs", () => {
     expect(summary?.value).toBe("Bodegas Áster, fundada en 1870, elabora en la Ribera del Duero.");
     // Still cited to Wikipedia — the narrative only rephrases cited material.
     expect(summary?.citations[0]?.source.publisher).toBe("Wikipedia");
+    // But the method says a model wrote it, and the fact carries the label.
+    expect(summary?.researchMethod).toBe("wikipedia.summary.composed.v1");
+    expect(summary?.modelText).toBe("composed");
   });
 
   it("sets the tasting against the sources, for its author alone or named for the group", async () => {

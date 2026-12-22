@@ -3495,6 +3495,13 @@
                           "type": "string",
                           "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
                         },
+                        "modelText": {
+                          "type": "string",
+                          "enum": [
+                            "composed",
+                            "translated"
+                          ]
+                        },
                         "observedByUserId": {
                           "type": "string",
                           "nullable": true,
@@ -10936,6 +10943,13 @@
                 "type": "string",
                 "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
               },
+              "modelText": {
+                "type": "string",
+                "enum": [
+                  "composed",
+                  "translated"
+                ]
+              },
               "observedByUserId": {
                 "type": "string",
                 "nullable": true,
@@ -11354,6 +11368,13 @@
                     "id": {
                       "type": "string",
                       "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+                    },
+                    "modelText": {
+                      "type": "string",
+                      "enum": [
+                        "composed",
+                        "translated"
+                      ]
                     },
                     "observedByUserId": {
                       "type": "string",

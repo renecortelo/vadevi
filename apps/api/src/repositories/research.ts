@@ -22,7 +22,12 @@ import type { FirebasePrincipal } from "../types";
 import { resolveAppellationFacts } from "./eambrosia";
 import { grapeReferencesFor } from "./grape-reference";
 import { tastingSentences } from "./tasting-language";
-import { TRANSLATED_FACT_PREDICATES } from "./fact-translations";
+import {
+  baseMethod,
+  composedMethod,
+  TRANSLATED_FACT_PREDICATES,
+  translatedMethod,
+} from "./fact-translations";
 import { normalizeWineText } from "./wine-memory";
 import { jsonList } from "../services/sql-list";
 
@@ -463,8 +468,17 @@ async function composeNarrative(
   }
   if (paragraph === null) return proposals;
   if (summaryIndex !== -1) {
+    // Still cited to the encyclopedia it rephrases, but the method now says a
+    // model wrote the paragraph, so the page can say so.
     return proposals.map((proposal, index) =>
-      index === summaryIndex ? { ...proposal, locale, value: paragraph } : proposal,
+      index === summaryIndex
+        ? {
+            ...proposal,
+            locale,
+            researchMethod: composedMethod(proposal.researchMethod),
+            value: paragraph,
+          }
+        : proposal,
     );
   }
   // No encyclopedic opener: the paragraph stands on the gathered material, cited
@@ -539,7 +553,12 @@ async function translateProse(
       ...proposal,
       // Only a translated value is known to be in the reader's language; one
       // the translator did not return is left in whatever language it came in.
+      // A translated value is marked as such in its method, which is what the
+      // page reads to say a model translated it.
       ...(patch.value === undefined ? {} : { locale, value: patch.value }),
+      ...(patch.value === undefined || patch.value === proposal.value
+        ? {}
+        : { researchMethod: translatedMethod(proposal.researchMethod) }),
       ...(patch.title === undefined ? {} : { source: { ...proposal.source, title: patch.title } }),
     };
   });
@@ -795,8 +814,10 @@ async function persistCompletedJob(
   // screen forever, beside the new one. Accepted claims are never touched: the
   // reader kept those deliberately, and a method that returned nothing (a
   // provider that was down) retires nothing, so a bad run cannot wipe good data.
+  // Grouped by the base method: a card translated this time and one left as
+  // gathered last time came from the same kind of search and replace each other.
   const methodsThisRun = [
-    ...new Set(options.proposals.map((stored) => stored.proposal.researchMethod)),
+    ...new Set(options.proposals.map((stored) => baseMethod(stored.proposal.researchMethod))),
   ];
   for (const method of methodsThisRun) {
     const kept = jsonList([...persistedFactIds]);
@@ -805,10 +826,10 @@ async function persistCompletedJob(
         .prepare(
           `UPDATE facts SET status = 'retired', version = version + 1, updated_at = ?
           WHERE space_id = ? AND subject_type = 'wine' AND subject_id = ?
-            AND research_method = ? AND status = 'proposed' AND deleted_at IS NULL
+            AND research_method IN (?, ?) AND status = 'proposed' AND deleted_at IS NULL
             AND id NOT IN ${kept.sql}`,
         )
-        .bind(now, options.spaceId, options.wineId, method, kept.bind),
+        .bind(now, options.spaceId, options.wineId, method, translatedMethod(method), kept.bind),
     );
   }
   await database.batch(commands);

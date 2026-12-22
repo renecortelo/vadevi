@@ -233,6 +233,15 @@ export function AssistantResult({
             <p className="assistant-context__summary">
               {Array.isArray(summary.value) ? summary.value.join(", ") : String(summary.value)}
             </p>
+            {summary.modelText === undefined ? null : (
+              <p className="section-help">
+                {t(
+                  summary.modelText === "composed"
+                    ? "evidence.modelComposed"
+                    : "evidence.modelTranslated",
+                )}
+              </p>
+            )}
             <SmoothLink className="text-link" to={`/wines/${context.wineId}/evidence`}>
               {t("assistant.openEvidence")}
             </SmoothLink>

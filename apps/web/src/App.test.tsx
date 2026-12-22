@@ -443,6 +443,56 @@ describe("authenticated app shell", () => {
     expect(markup).toContain('id="fact-value-01J00000000000000000000006"');
   });
 
+  it("says when a model translated a web note, and not otherwise", () => {
+    const note: Fact = {
+      citations: [
+        {
+          locator: null,
+          source: {
+            canonicalUrl: "https://producer.example.test/wine",
+            createdAt: "2026-08-13T20:00:00.000Z",
+            createdByProvider: "web_search",
+            createdByUserId: null,
+            id: "01J00000000000000000000015",
+            publisher: "producer.example.test",
+            retrievedAt: "2026-08-13T20:00:00.000Z",
+            sourceType: "other_web",
+            title: "The wine",
+            updatedAt: "2026-08-13T20:00:00.000Z",
+          },
+          supportStrength: "direct",
+        },
+      ],
+      confidenceMilli: 400,
+      createdAt: "2026-08-13T20:00:00.000Z",
+      evidenceClass: "researched",
+      id: "01J00000000000000000000016",
+      modelText: "translated",
+      observedByUserId: null,
+      predicate: "curiosity.note",
+      researchMethod: "web_search.v1+translated",
+      status: "proposed",
+      subjectId: "01J00000000000000000000004",
+      subjectType: "wine",
+      updatedAt: "2026-08-13T20:00:00.000Z",
+      value: "A red from a synthetic producer.",
+      verifiedAt: null,
+      verifiedByUserId: null,
+      version: 1,
+    };
+    const translated = renderWithSession(
+      <FactCard fact={note} onReject={() => undefined} rejecting={false} />,
+    );
+    expect(translated).toContain("Translated by an AI model; the original is at the source.");
+
+    const asGathered: Fact = { ...note, researchMethod: "web_search.v1" };
+    delete asGathered.modelText;
+    const plain = renderWithSession(
+      <FactCard fact={asGathered} onReject={() => undefined} rejecting={false} />,
+    );
+    expect(plain).not.toContain("Translated by an AI model");
+  });
+
   it("renders a discovered highlight as a clean key/value pair", () => {
     const fact: Fact = {
       citations: [

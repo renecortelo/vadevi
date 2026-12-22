@@ -897,6 +897,8 @@
     "sourceDetails": "Quelle",
     "highlightsTitle": "Das haben wir gefunden",
     "summaryTitle": "Über diesen Wein",
+    "modelComposed": "Von einem KI-Modell aus den angegebenen Quellen verfasst.",
+    "modelTranslated": "Von einem KI-Modell übersetzt; das Original steht in der Quelle.",
     "comparison": {
       "title": "Ihre Verkostung neben den Quellen",
       "empty": "Noch kein Vergleich. Sobald der Wein recherchiert ist – oder seine Rebsorten in der Bibliothek stehen – und jemand ihn verkostet hat, kann hier ein Absatz beide Seiten gegenüberstellen.",

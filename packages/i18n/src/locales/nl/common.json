@@ -897,6 +897,8 @@
     "sourceDetails": "Bron",
     "highlightsTitle": "Wat we vonden",
     "summaryTitle": "Over deze wijn",
+    "modelComposed": "Geschreven door een AI-model op basis van de genoemde bronnen.",
+    "modelTranslated": "Vertaald door een AI-model; het origineel staat bij de bron.",
     "comparison": {
       "title": "Jouw proeverij naast de bronnen",
       "empty": "Nog geen vergelijking. Zodra de wijn is onderzocht — of de druiven in de bibliotheek staan — en iemand hem heeft geproefd, kan hier een alinea beide naast elkaar zetten.",

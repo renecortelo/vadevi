@@ -19,6 +19,48 @@ export const TRANSLATED_FACT_PREDICATES: ReadonlySet<Fact["predicate"]> = new Se
   "tasting.comparison",
 ]);
 
+/**
+ * How a research method records that a language model touched the wording.
+ * Translating at research time appends a suffix; writing a paragraph from the
+ * cited material names a composing method. The base method is what the job
+ * groups and retires by, so a translated card and an untranslated one from the
+ * same source are still the same kind of card.
+ */
+const translatedSuffix = "+translated";
+
+export function translatedMethod(method: string): string {
+  return method.endsWith(translatedSuffix) ? method : `${method}${translatedSuffix}`;
+}
+
+export function baseMethod(method: string): string {
+  return method.endsWith(translatedSuffix) ? method.slice(0, -translatedSuffix.length) : method;
+}
+
+/** "wikipedia.summary.v1" → "wikipedia.summary.composed.v1": still says where
+ *  the material came from, and now that a model wrote the paragraph. */
+export function composedMethod(method: string): string {
+  const base = baseMethod(method);
+  if (base.includes(".composed.")) return base;
+  const version = /\.v\d+$/.exec(base);
+  return version === null
+    ? `${base}.composed`
+    : `${base.slice(0, version.index)}.composed${version[0]}`;
+}
+
+/** What a stored method says about a model's hand in the text, if anything.
+ *  Methods from before this was recorded say nothing and are left unlabelled. */
+export function modelTextOf(method: string | null): Fact["modelText"] {
+  if (method === null) return undefined;
+  if (
+    method.startsWith("narrative.") ||
+    method.startsWith("tasting.comparison.") ||
+    baseMethod(method).includes(".composed.")
+  ) {
+    return "composed";
+  }
+  return method.endsWith(translatedSuffix) ? "translated" : undefined;
+}
+
 /** A fact as the list query reads it, with the language its text was written in
  *  — null for facts recorded before that was kept, whose language is unknown. */
 export type LocalizableFact = Readonly<{ fact: Fact; locale: string | null }>;
@@ -94,8 +136,13 @@ export async function localizeFacts(
     const patch = translated.get(fact.id);
     if (patch === undefined) return fact;
     const first = fact.citations[0];
+    // The translator hands back a text already in the target language as it
+    // was; only a changed text was translated. A paragraph a model composed
+    // stays "composed": that it was then translated adds nothing to the label.
+    const translatedNow = patch.value !== fact.value && fact.modelText === undefined;
     return {
       ...fact,
+      ...(translatedNow ? { modelText: "translated" as const } : {}),
       value: patch.value,
       // The page title that heads a web note is translated with it, and shown
       // only from here: the source row itself is shared and stays as retrieved.

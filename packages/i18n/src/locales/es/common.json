@@ -897,6 +897,8 @@
     "sourceDetails": "Fuente",
     "highlightsTitle": "Lo que encontramos",
     "summaryTitle": "Sobre este vino",
+    "modelComposed": "Redactado por un modelo de inteligencia artificial a partir de las fuentes citadas.",
+    "modelTranslated": "Traducido por un modelo de inteligencia artificial; el original está en la fuente.",
     "comparison": {
       "title": "Tu cata frente a las fuentes",
       "empty": "Aún no hay comparación. Cuando el vino esté investigado —o sus uvas estén en la biblioteca— y alguien lo haya catado, se puede escribir aquí un párrafo que ponga las dos versiones una al lado de la otra.",

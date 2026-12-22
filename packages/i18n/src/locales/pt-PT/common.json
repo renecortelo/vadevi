@@ -897,6 +897,8 @@
     "sourceDetails": "Fonte",
     "highlightsTitle": "O que encontrámos",
     "summaryTitle": "Sobre este vinho",
+    "modelComposed": "Redigido por um modelo de inteligência artificial a partir das fontes citadas.",
+    "modelTranslated": "Traduzido por um modelo de inteligência artificial; o original está na fonte.",
     "comparison": {
       "title": "A sua prova face às fontes",
       "empty": "Ainda não há comparação. Quando o vinho estiver pesquisado — ou as suas castas estiverem na biblioteca — e alguém o tiver provado, pode escrever-se aqui um parágrafo que ponha as duas versões lado a lado.",

@@ -61,7 +61,7 @@ async function ownedSpaceWithWine() {
 
 /** Research that finds one web curiosity and one pairing note, in English, and
  *  a translator that renders them in the reader's language. */
-async function researchIn(locale: "de" | "es", spaceId: string, wineId: string) {
+async function researchIn(locale: "de" | "en" | "es", spaceId: string, wineId: string) {
   const ports: ResearchPorts = {
     knowledge: null,
     product: null,
@@ -120,6 +120,11 @@ describe("fact translations", () => {
     // Both notes were translated at research time, title and body, and marked
     // as Spanish — a pairing note used to be stored as it came, in English.
     const asWritten = await listWineFacts(env.DB, { principal, spaceId, wineId });
+    expect(
+      asWritten!.data.facts
+        .filter((fact) => fact.predicate === "curiosity.note" || fact.predicate === "pairing.note")
+        .map((fact) => fact.modelText),
+    ).toEqual(["translated", "translated"]);
     expect(prose(asWritten!.data.facts)).toEqual({
       "curiosity.note": { title: "es: The wine", value: "es: A red from Bodegas Áster." },
       "pairing.note": {
@@ -186,6 +191,56 @@ describe("fact translations", () => {
     // And the record underneath is exactly what research wrote.
     const stillWritten = await listWineFacts(env.DB, { principal, spaceId, wineId });
     expect(prose(stillWritten!.data.facts)).toEqual(prose(asWritten!.data.facts));
+  });
+
+  it("says when a model translated the text, and only then", async () => {
+    const { spaceId, wineId } = await ownedSpaceWithWine();
+    // Asked in English: nothing is translated at research time, so nothing is
+    // marked, and the record carries no label.
+    await researchIn("en", spaceId, wineId);
+    const notes = (facts: Fact[]) =>
+      facts.filter(
+        (fact) => fact.predicate === "curiosity.note" || fact.predicate === "pairing.note",
+      );
+    const asWritten = await listWineFacts(env.DB, { principal, spaceId, wineId });
+    expect(notes(asWritten!.data.facts).map((fact) => fact.modelText)).toEqual([
+      undefined,
+      undefined,
+    ]);
+
+    // Read in German, the translation laid over it is labelled.
+    const inGerman = await listWineFacts(env.DB, {
+      localization: {
+        locale: "de",
+        reserveModelCall: async () => true,
+        translation: {
+          translate: async ({ texts }) => texts.map((text) => `de: ${text}`),
+        },
+      },
+      principal,
+      spaceId,
+      wineId,
+    });
+    expect(notes(inGerman!.data.facts).map((fact) => fact.modelText)).toEqual([
+      "translated",
+      "translated",
+    ]);
+
+    // A translator that hands the text back unchanged translated nothing.
+    const inFrench = await listWineFacts(env.DB, {
+      localization: {
+        locale: "fr",
+        reserveModelCall: async () => true,
+        translation: { translate: async ({ texts }) => texts },
+      },
+      principal,
+      spaceId,
+      wineId,
+    });
+    expect(notes(inFrench!.data.facts).map((fact) => fact.modelText)).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 
   it("answers in the written language when the budget refuses, without failing the read", async () => {

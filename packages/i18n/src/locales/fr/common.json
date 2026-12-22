@@ -897,6 +897,8 @@
     "sourceDetails": "Source",
     "highlightsTitle": "Ce que nous avons trouvé",
     "summaryTitle": "À propos de ce vin",
+    "modelComposed": "Rédigé par un modèle d'intelligence artificielle à partir des sources citées.",
+    "modelTranslated": "Traduit par un modèle d'intelligence artificielle ; l'original se trouve à la source.",
     "comparison": {
       "title": "Votre dégustation face aux sources",
       "empty": "Pas encore de comparaison. Une fois le vin documenté — ou ses cépages présents dans la bibliothèque — et dégusté, un paragraphe mettant les deux côte à côte pourra être rédigé ici.",

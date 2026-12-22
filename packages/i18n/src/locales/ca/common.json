@@ -897,6 +897,8 @@
     "sourceDetails": "Font",
     "highlightsTitle": "El que hem trobat",
     "summaryTitle": "Sobre aquest vi",
+    "modelComposed": "Redactat per un model d'intel·ligència artificial a partir de les fonts citades.",
+    "modelTranslated": "Traduït per un model d'intel·ligència artificial; l'original és a la font.",
     "comparison": {
       "title": "El teu tast davant les fonts",
       "empty": "Encara no hi ha comparació. Quan el vi estigui investigat —o els seus raïms siguin a la biblioteca— i algú l'hagi tastat, s'hi pot escriure un paràgraf que posi les dues versions una al costat de l'altra.",

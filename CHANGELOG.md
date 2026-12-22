@@ -16,6 +16,14 @@ has the reasons.
   from the facts shown». A direct search, with no model, carries no such line.
   The taste summary Vicenç tells and the comparison of a tasting against the
   sources now say they were written by an AI model as well.
+- **The paragraph about a wine, and the notes research found, say when a
+  model wrote or translated them**: «Written by an AI model from the cited
+  sources» under a paragraph a model composed, «Translated by an AI model; the
+  original is at the source» under text it translated, on the evidence page
+  and in Vicenç's summary. Each fact in the API now carries `modelText`
+  (`composed` or `translated`) when a model touched its wording. Paragraphs
+  and notes researched before 22 December 2026 did not record this and stay
+  unlabelled until the wine is researched again.
 
 ### The library
 

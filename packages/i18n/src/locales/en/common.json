@@ -897,6 +897,8 @@
     "sourceDetails": "Source",
     "highlightsTitle": "What we found",
     "summaryTitle": "About this wine",
+    "modelComposed": "Written by an AI model from the cited sources.",
+    "modelTranslated": "Translated by an AI model; the original is at the source.",
     "comparison": {
       "title": "Your tasting against the sources",
       "empty": "No comparison yet. Once the wine has been researched — or its grapes are in the library — and someone has tasted it, a paragraph setting the two side by side can be written here.",

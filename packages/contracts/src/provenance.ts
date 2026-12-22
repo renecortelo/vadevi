@@ -224,6 +224,10 @@ export const FactSchema = z
     createdAt: ResourceTimestampSchema,
     evidenceClass: EvidenceClassSchema,
     id: ResourceIdSchema,
+    /** Set when a language model wrote the text shown: "composed" when it wrote
+     *  it from the cited material, "translated" when it translated it. Absent
+     *  when no model is known to have touched the wording (EU AI Act art. 50). */
+    modelText: z.enum(["composed", "translated"]).optional(),
     observedByUserId: ResourceIdSchema.nullable(),
     predicate: FactPredicateSchema,
     researchMethod: z.string().nullable(),

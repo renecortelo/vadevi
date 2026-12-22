@@ -13,7 +13,7 @@ import { ulid } from "ulid";
 
 import { sha256Base64Url } from "../security/opaque-token";
 import type { FirebasePrincipal } from "../types";
-import { localizeFacts } from "./fact-translations";
+import { localizeFacts, modelTextOf } from "./fact-translations";
 import { jsonList } from "../services/sql-list";
 
 type CommandResult<T> =
@@ -97,12 +97,14 @@ function sourceResource(row: SourceRow): Source {
 }
 
 function factResource(row: FactRow, citations: Fact["citations"]): Fact {
+  const modelText = modelTextOf(row.research_method);
   return {
     citations,
     confidenceMilli: row.confidence_milli,
     createdAt: row.created_at,
     evidenceClass: row.evidence_class,
     id: row.id,
+    ...(modelText === undefined ? {} : { modelText }),
     observedByUserId: row.observed_by_user_id,
     predicate: row.predicate,
     researchMethod: row.research_method,

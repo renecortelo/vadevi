@@ -83,6 +83,17 @@ function EvidenceChip({ fact }: { fact: Fact }) {
   );
 }
 
+/** Says so when a language model wrote or translated the text shown. */
+export function ModelTextNote({ fact }: { fact: Fact }) {
+  const { t } = useTranslation();
+  if (fact.modelText === undefined) return null;
+  return (
+    <p className="section-help model-text-note">
+      {t(fact.modelText === "composed" ? "evidence.modelComposed" : "evidence.modelTranslated")}
+    </p>
+  );
+}
+
 function highlightParts(fact: Fact): { answer: string; key: string } | null {
   if (fact.predicate !== "curiosity.highlight" || typeof fact.value !== "string") return null;
   const separator = fact.value.indexOf(": ");
@@ -136,6 +147,7 @@ export function FactCard({
           <p className="fact-card__note-text" id={valueId}>
             {String(fact.value)}
           </p>
+          <ModelTextNote fact={fact} />
           {citation === undefined ? null : (
             <a
               className="fact-card__note-source"
@@ -663,6 +675,8 @@ export function WineEvidencePage() {
         <section aria-labelledby="research-narrative" className="research-narrative">
           <h2 id="research-narrative">{t("evidence.summaryTitle")}</h2>
           <p className="research-narrative__text">{String(narrative.value)}</p>
+          {/* EU AI Act art. 50: say when a model wrote or translated the words. */}
+          <ModelTextNote fact={narrative} />
           <div className="research-narrative__footer">
             {narrative.citations[0] === undefined ? null : (
               <a href={narrative.citations[0].source.canonicalUrl} rel="noreferrer" target="_blank">
